@@ -309,7 +309,7 @@
 % ══════════════════════════════════════════════════════════
 \usepackage[hidelinks]{hyperref}
 \usepackage[nameinlink, capitalize]{cleveref}
-\hypersetup{pdftitle={Probabilistic Models -- Study Notes and Worked Examples},
+\hypersetup{pdftitle={Probabilistic Models -- Master Summary},
   pdfauthor={Stefan Eder}, bookmarksdepth=2}
 
 
@@ -317,7 +317,7 @@
 %  DOCUMENT METADATA  (fill in for each new subject)
 % ══════════════════════════════════════════════════════════
 \newcommand{\coursetitle}{Probabilistic Models}
-\newcommand{\documenttype}{Study Notes and Worked Examples}
+\newcommand{\documenttype}{Master Summary}
 \newcommand{\authorname}{Stefan Eder}
 \newcommand{\basedon}{Based on the lecture \emph{Probabilistic Models} (G.~Widmer, JKU Linz), WS 2026/27}
 
@@ -575,6 +575,11 @@
   \medskip
   Corrections and contributions are welcome at
   \href{https://github.com/steveTgit/AI_Master}{\textbf{github.com/steveTgit/AI\_Master}}.
+
+  \medskip
+  \color{gray!60!black}
+  Good study materials should be shared, not gatekept.
+  If this helped you, take it as a reason to help the next colleague you see struggling with something.
 \end{minipage}
 \end{center}
 
@@ -586,7 +591,7 @@
 % ──────────────────────────────────────────────────────────
 %  TABLE OF CONTENTS
 % ──────────────────────────────────────────────────────────
-\setcounter{tocdepth}{1}  % Print sections; PDF bookmarks also include subsections.
+\setcounter{tocdepth}{2}  % Print chapters, sections and subsections.
 
 \begingroup
   \let\cleardoublepage\relax
@@ -2225,7 +2230,7 @@ nothing                         & $P(i^1)$                   & $0.3$   & --- \\
 grade C                         & $P(i^1 \given g^3)$        & $0.079$ & evidential \\
 grade C                         & $P(d^1 \given g^3)$        & $0.63$  & evidential \\
 \midrule
-grade C, high SAT               & $P(i^1 \given g^3, s^1)$   & $0.578$ & evidential \\
+grade C, high SAT               & $P(i^1 \given g^3, s^1)$   & $0.578$ & intercausal example, step 1 \\
 grade C, high SAT               & $P(d^1 \given g^3, s^1)$   & $0.76$  & intercausal (explaining away) \\
 \bottomrule
 \end{tabular}
@@ -2259,7 +2264,9 @@ grade? Look at the CPDs: unmotivated students almost never get high SAT scores
 ($P(s^1 \given i^0) = 0.05$), while motivated students can still get a C
 (especially in hard courses). But something else happens too: $P(d^1 \given
 g^3, s^1) = 0.76$, up from $0.63$. The SAT score tells us about motivation,
-and motivation --- \emph{together with the known grade} --- tells us about
+an evidential update from an observed effect to its cause. Slides 18--19 of
+set 03 group both updates under intercausal reasoning. The second update
+connects the two causes: motivation, \emph{together with the known grade}, tells us about
 difficulty. One cause of the grade (interest) gives us information about
 another cause of the grade (difficulty). A poor grade can be due to low
 motivation or to a hard course; once we learn that Joe is probably motivated,
@@ -2397,12 +2404,12 @@ A \emph{Bayesian network structure} $\mathcal{G}$ is a directed acyclic graph
 (DAG) whose nodes represent random variables $\Xall = \{X_1, \ldots, X_n\}$.
 The graph encodes the following \emph{local independencies}:
 \[
-  (X_i \indep \NonDesc(X_i) \given \Pa(X_i)) \qquad\text{for all } X_i \in \Xall,
+  (X_i \indep \NonDesc(X_i) \given \Pa(X_i)) \qquad\text{for all } X_i \in \Xall.
 \]
-where $\Pa(X_i)$ are the parents of $X_i$ in $\mathcal{G}$ and
-$\NonDesc(X_i)$ are the other nodes outside its descendants (one can omit the parents already conditioned on).
-In words: \emph{every variable is conditionally independent of its
-non-descendants, given its parents.}
+Here $\Pa(X_i)$ is the set of parents of $X_i$. To find
+$\NonDesc(X_i)$, cross out $X_i$ and every node you can reach by following
+arrows forward from it. The nodes left are its non-descendants. Its parents
+belong to this set and are already fixed by the conditioning.
 \end{defbox}
 
 \Cref{fig:local-markov} illustrates the definition for $G$, and
@@ -2799,8 +2806,8 @@ just two parents, cardiac output and peripheral resistance.
 this matters. A change in stroke volume can alter our prediction for blood
 pressure through cardiac output. Once both immediate parents are known,
 stroke volume supplies no further information about blood pressure in this model.
-You can trace the other branches in the
-\href{https://www.bnlearn.com/bnrepository/discrete-medium.html#alarm}{full ALARM network}.
+The full network has 37 variables, 46 arrows and 509 free parameters,
+as catalogued in the \href{https://www.bnlearn.com/bnrepository/discrete-medium.html#alarm}{bnlearn repository entry for ALARM}.
 
 \begin{figure}[htbp]
 \centering
@@ -2816,9 +2823,9 @@ You can trace the other branches in the
   \node[organ,fill=figamber!23] (b) at (2,-2.6) {Blood pressure};
   \foreach \a/\z in {h/v,l/v,v/c,r/c,c/b,p/b} \draw[edge] (\a) -- (\z);
 \end{tikzpicture}
-\caption{Seven of the 37 variables in ALARM. The two blue nodes select the
-row of the blood-pressure CPD. The full graph has 46 arrows and 509 free
-parameters (Beinlich et al., 1989, set 03, slide 44).}
+\caption{The blood-pressure branch of ALARM, redrawn from slide 44 of
+set 03 after Beinlich et al.\ (1989). The two blue nodes select the row of
+the blood-pressure CPD.}
 \label{fig:alarm}
 \end{figure}
 
@@ -2938,34 +2945,37 @@ CPDs, tree and rule CPDs, hybrid discrete--continuous models, logistic models,
 \ldots).
 
 % ----------------------------------------------------------
+\clearpage
 \section{Chapter Checklist}
 % ----------------------------------------------------------
 
-Cover \cref{fig:student} and sketch the five nodes from memory. Ask a
-colleague to point to a prediction, a diagnosis and an example of explaining
-away. The same arrows support all three. Two further checks test whether
-you can turn the drawing into a model.
+Slide 54 of set 03 asks you to be able to:
+\begin{itemize}
+  \item identify the query, the evidence and the hidden variables, and
+    recognise causal, evidential and intercausal reasoning;
+  \item specify a BN by its DAG and local CPDs, then read a local
+    conditional independence from the graph;
+  \item derive the BN chain rule in a topological order, multiply factors for
+    an atomic event and sum over hidden values for a partial event;
+  \item count the free parameters in a CPD and explain why factorisation can
+    make the joint distribution compact (15 parameters in the student network);
+  \item describe a linear Gaussian CPD: changing the parent values moves
+    the conditional mean while the conditional variance stays fixed.
+\end{itemize}
 
-\paragraph{Can you rebuild its numbers?} Start from the ordinary chain
-rule in a topological order. Which earlier variables can you remove from
-each conditioning set using the local Markov property? You should get five
-factors. For the three-valued grade with two binary parents, four parent
-settings need two free probabilities each. Including the other four nodes
-brings the total to 15. Use the five factors to compute an atomic event,
-then sum out a variable for a partial event (\cref{sec:bn-event-probs}).
+\paragraph{Try it on Joe.} Sketch the five nodes from memory.
+You know Joe's grade. Does his SAT score still help you predict his letter?
+The letter's only parent is the grade, so the SAT score adds no information.
+Now start again, knowing only course difficulty and motivation. Could seeing
+the letter still tell you something about the grade? Yes. The letter is a
+child of the grade, and an A and a C give very different chances of a strong
+letter. Check your arrows against \cref{fig:student}.
 
-\paragraph{Which extra observation matters?} You know Joe's grade. Does
-his SAT score change your prediction for his letter? The letter's only
-parent is the grade. Once that is fixed, the SAT carries no extra
-information about the letter. Turn the question around: if you know the
-course difficulty and Joe's motivation, could seeing his letter still tell
-you something about his grade? Yes. It is a child of the grade, and in
-these CPDs an A and a C have very different chances of producing a strong
-letter. Knowing the parents shields a node from its other non-descendants.
-
-For a continuous child, explain what replaces the finite rows of a CPD.
-In the cyclist example, changing the parents moves the centre of a Gaussian
-while its conditional variance stays fixed (\cref{sec:bn-continuous}).
+Now cover the table of grades. A grade has three possible values and two
+binary parents. How many probabilities must you supply? There are four
+parent settings. In each row the third entry follows from the first two,
+so the grade alone needs $4\times2=8$ free parameters. Can you account for
+the other seven in the student network?
 
 % ==========================================================
 %  CHAPTER 4 — INFERENCE IN BAYESIAN NETWORKS   (VO 4--5,
@@ -2978,18 +2988,24 @@ Joe has a C and a high SAT score. How likely is it that his course was
 hard? The graph on your desk already contains everything you need. The
 question for this chapter is how much work it takes to get the answer out.
 
-Start with \cref{sec:enum-example}. There are few enough possible records in this
-imaginary world that you can add up every matching case. In a bigger
-network you will notice yourself doing the same addition again and again.
-Variable elimination saves each partial answer for the next time it is
-needed (\cref{sec:ve}). That is the idea behind slide set 4a.
+\paragraph{Part 1. Exact inference (set 04a)} Add up the probabilities of
+all records that match Joe's evidence. You can do this by hand in
+\cref{sec:enum-example}. In a bigger network you will notice yourself doing
+the same addition again and again. Variable elimination stores each partial
+answer where the next calculation can reuse it (\cref{sec:ve}).
 
-Set 4b takes a different approach. Use the same graph to generate a thousand
-imaginary student records. Keep the records that fit what you know about
-Joe and see how many came from hard courses. What if only two records
+\paragraph{Part 2. Approximate inference (set 04b)} Use the same graph to
+generate a thousand imaginary students. Keep the records matching Joe's
+evidence and see how many came from hard courses. What if only two records
 survive? Rejection sampling, likelihood weighting and Gibbs sampling each
-handle that mismatch differently. For revision, compare their sampling rules in \cref{tab:inference-overview} after working through
-\cref{sec:rejection,sec:lw,sec:gibbs}.
+handle that mismatch differently (\cref{tab:inference-overview}).
+
+You can see the distinction with two independent fair dice. Exactly 11 of
+the 36 equally likely pairs contain at least one six. Counting those pairs
+gives $11/36$. Rolling the dice a hundred times and counting the fraction
+of rolls with at least one six gives an estimate. In a BN the possible
+records can have very different probabilities, but the same two routes
+are open to us.
 
 % ----------------------------------------------------------
 \section{The Probabilistic Query, Revisited}
@@ -5034,18 +5050,22 @@ handful of sweeps, \cref{fig:gibbs}a); in a big network with strong
 dependencies, a chain can get stuck in one region of the state space for a
 very long time.
 
-\paragraph{2. How to get (nearly) independent samples?} Consecutive samples of
-a chain can be strongly correlated. In \cref{fig:gibbs}(b), the first ten
-samples all have $I=i^1$. Ten copies of the same value tell us little about
-how often it occurs in the long run. Once the chain is stationary, each
-draw has the correct marginal distribution, so the usual sample average is
-unbiased. Positive autocorrelation increases its variance. An unrepresentative
-starting state is a separate source of bias.
+\paragraph{2. When should we record the next draw?}
+Slide 58 of set 04b warns that successive draws can be strongly correlated
+and describes estimates from those draws as biased. Its practical advice
+is to allow burn-in, then record every $d$-th state (\emph{thinning}).
+The slide recommends spacing the recorded draws as far apart as the budget
+allows and points out that the appropriate spacing depends on mixing.
+In \cref{fig:gibbs}(b), for example, the first
+ten draws all have $I=i^1$. Ten consecutive observations there tell us less
+than ten independent draws would.
 
-The slides suggest \emph{thinning}, keeping every $d$-th draw. That spaces
-out stored samples and can help when storage is limited. For a fixed run,
-discarding intermediate draws can also discard information. Judge precision
-using the effective sample size for the quantity being estimated.
+\emph{When is the sample mean biased?} At stationarity, each draw
+has the correct marginal expectation, so their average does too. Positive
+autocorrelation increases the variance of that average. Starting far from
+the target can introduce bias in a finite run. Thinning can reduce
+correlation between retained draws. For a fixed number of transitions it
+also discards observations, so a larger $d$ need not give a more precise mean.
 
 \subsection{Many hills: when MCMC gets stuck}
 \label{sec:mcmc-multimodal}
@@ -5160,7 +5180,7 @@ Variable elimination & --- (exact) & --- & intermediate factors can be exponenti
 \midrule
 Forward sampling & $P_{\mathcal{B}}(\Xall)$ & --- & rare events receive few hits \\
 Rejection sampling & $P_{\mathcal{B}}(\Xall)$ & discard samples & keeps a fraction $P(\be)$ on average \\
-Likelihood weighting & $P_{\mathcal{B}_{\bE = \be}}$ & weights $\prod P(e_i \given \pa(E_i))$ & a few large weights can dominate \\
+Likelihood weighting & $P_{\mathcal{B}_{\bE = \be}}$ & weights $\prod P(e_i \given \pa(E_i))$ & clamping guides draws only downstream of evidence. A few weights can dominate \\
 Importance sampling & proposal $Q$ covering the target support & weights $\tilde P/Q$ & rarely proposed regions may carry substantial target mass \\
 Gibbs sampling & Markov chain $\to P(\bY \given \be)$ & --- & burn-in, correlated samples, unknown mixing time \\
 \bottomrule
@@ -5493,8 +5513,10 @@ High likelihood on the training data is not the same as being right.
 \subsection{Overfitting and model complexity}
 
 Suppose a model reproduces all eight training records exactly. Does it
-deserve our trust on the ninth? Flexibility gives a model more ways to fit
-chance patterns in a small dataset. Constraining the model can reduce that
+deserve our trust on the ninth? Slide 13 of set 05 observes that
+overfitting models are \emph{usually} complex. Extra free parameters
+can give the model more ways to fit a chance pattern in the
+training data. Constraining the model can reduce that
 risk. A constraint that rules out a real dependency, however, makes a
 systematic error even with ample data.
 For Bayesian networks, complexity is directly tied to the edges of the graph.
@@ -5582,7 +5604,10 @@ models.
     variance: there may be many models that fit the data ``by chance''.
 \end{itemize}
 Finding a good place on this continuum for a given problem and dataset is the
-job of the system designer. Held-out observations let us estimate how well each choice predicts new data.
+job of the system designer. Slide 17 of set 05 stresses that there is no
+universal theoretical rule for choosing the right complexity for a given
+dataset. In practice, held-out observations let us compare how well the
+candidate models predict fresh data.
 \end{thmbox}
 
 \begin{intbox}[unbreakable]
@@ -7278,19 +7303,38 @@ complex for us here''. The overall message of the lecture is a positive one,
 though: structure and parameter learning together \emph{are} feasible.
 
 % ----------------------------------------------------------
+\clearpage
 \section{Chapter Checklist}
 % ----------------------------------------------------------
 
-Try these with the student records covered. For each answer, explain what
-stays fixed and what the learner is allowed to change.
+The lecture gives three revision lists, on slide 19 of set 05, slide 39 of
+set 05a and slide 70 of set 05b.
 
-\paragraph{The graph is given (sets 05 and 05a).}
-Why can you fit one CPD row at a time? The log-likelihood of independent,
-fully observed records splits into terms for each variable and its parents.
-Each discrete row uses just the cases with those parent values. For Gaussian
-data, recover the sample mean and the variance with denominator $M$.
-Then explain how two models can tie on training likelihood yet predict
-differently on fresh data (\cref{sec:overfitting,sec:ml-estimation,sec:ml-gaussian}).
+\begin{itemize}
+  \item \textbf{Learning from examples (05).} Formulate learning as
+    optimisation. Explain likelihood and log-likelihood, generalisation and
+    overfitting, and how restricting the model trades variance for bias.
+  \item \textbf{Fitting parameters (05a).} Compute ML estimates for discrete
+    distributions and Gaussians. For a fully observed BN, fit each CPD row
+    using the cases with those parent values. Explain data fragmentation
+    and what a pseudocount does to a sparse or empty row.
+  \item \textbf{Bayesian estimation (05a).} Explain why a prior helps,
+    what makes it conjugate and what the MAP estimate and posterior mean
+    each represent. \emph{Slide 39 says the exam requires understanding
+    these Bayesian concepts. Memorising their detailed formulas is
+    unnecessary.} The ML calculations above are a separate learning objective.
+  \item \textbf{Scoring structures (05b).} Distinguish constraint-based
+    and score-based learning. Explain the idea of a $\chi^2$ independence
+    test, why regularisation matters, and how BIC balances the cost of
+    encoding the model and the data (the slide's \emph{minimum message length}
+    intuition). \Cref{sec:structure-learning} identifies the
+    detailed slides marked \emph{Ignore for Exam}.
+  \item \textbf{Searching structures (05b).} Describe the search space
+    of DAGs and its add, delete and reverse moves. Compare three routes:
+    constructing a graph from independence tests, searching all allowed
+    families in a fixed node order, and using local search over DAGs.
+    Explain why the last route can stop at a local optimum.
+\end{itemize}
 
 \paragraph{Two zeros with different stories.}
 A binary CPD row has two observations, both false. A second row has no
@@ -7298,26 +7342,16 @@ observations at all. What does ML say about the probability of true?
 The first estimate is zero. In the second row, any probability gives the
 same training likelihood. Add one pseudocount per outcome and the two
 answers become $1/4$ and $1/2$. Explain how a Beta prior keeps track of
-the difference in evidence, what the MAP and posterior mean pick out, and
-how averaging predictions uses the whole posterior
-(\cref{sec:smoothing,sec:bayes-estimation}).
+the difference in evidence (\cref{sec:smoothing,sec:bayes-estimation}).
 
-\paragraph{The graph is unknown (set 05b).}
-One more arrow can improve the training likelihood because the larger table
-can reproduce the old one and can also fit chance fluctuations. Decide
-which family pays for the new parameters. Can its log-likelihood gain cover
-the BIC penalty? Explain how that trade-off also appears when describing
-the model and the data with a code. Relate it to the regression example,
-where a Gaussian prior leads to an L2 penalty (\cref{sec:regularisation,sec:bic}).
-
-\paragraph{What can the search promise?}
-Contrast testing conditional independencies with scoring whole graphs.
-For a fixed variable order and a decomposable score, the best allowed
-parents can be chosen separately for each node. In an unrestricted greedy
-search, adding, removing or reversing an edge must preserve acyclicity,
-and a locally best graph can still lose to a different one. Explain how
-sampling noise can mislead either approach. The exam markings for set 05b
-are given in \cref{sec:structure-learning}.
+\paragraph{Would you keep one more arrow?}
+An extra binary parent for a binary root node adds one free parameter.
+Suppose that on 100 records the best log-likelihood rises by 2 natural
+log units. Does BIC favour the new graph? With the higher-is-better
+convention in \cref{sec:bic}, the penalty rises by
+$\tfrac12\ln 100\approx2.30$. The new graph fits the training cases better,
+yet loses about $0.30$ in BIC. That is a decision you can make about one
+move even if the search never reaches the best graph overall.
 
 % ==========================================================
 %  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9, slide set 6)
@@ -8014,30 +8048,58 @@ $0.495/(0.495+0.0225)\approx0.957$. This is what the filter carries forward.
 One approach would be to unroll the whole car network. To locate the car
 at tick 100, a direct enumeration would sum over four hidden variables in
 each of 100 previous slices and three others in the final slice.
-Instead, collect all the earlier evidence into the current distribution
-$f_t(s)=P(\mathbf{S}^{(t)}=s\given\mathbf{o}^{(1:t)})$, the lecture's
-$\mathbf{f}^{(1:t)}$. Here $s$ can stand for a joint assignment to several
-state variables. Given $s$, the Markov assumption tells us how to move
-forward whatever route led there. Given the new state $s'$, the observation
-model tells us how likely the new reading is. These two independencies
-let us repeat exactly the two steps we just did by hand.
+The filter carries a single table from one tick to the next, the
+\emph{forward message} $\mathbf{f}^{(1:t)} =
+P(\mathbf{S}^{(t)}\given\mathbf{o}^{(1:t)})$. Each entry gives the
+probability of one state assignment after the readings through $t$.
+At time zero the observation history is empty, so
+$\mathbf{f}^{(1:0)}=P(\mathbf{S}^{(0)})$. Here is how that table changes
+when the clock advances and the receiver reports again. The line numbers
+follow slides 36--39 of set 06.
 
-\begin{thmbox}[title={One forward step}, unbreakable]
-Start with the initial model $f_0(s)=P(\mathbf{S}^{(0)}=s)$. For a reading
-$o$ at time $t+1$:
+\paragraph{First let the clock advance.}
+Before the new reading, the car can reach the same state by several routes.
+Add their probabilities:
 \begin{align*}
- q_{t+1}(s') &= \sum_s P(s'\given s)\, f_t(s)
-       && \text{propagate the state},\\
- u_{t+1}(s') &= P(o\given s')\, q_{t+1}(s')
-       && \text{apply the observation model},\\
- f_{t+1}(s') &= u_{t+1}(s')/Z_{t+1},\qquad
- Z_{t+1}=\sum_r u_{t+1}(r)
-       && \text{normalise the weights}.
+P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t)})
+ &= \sum_{\mathbf{s}^{(t)}} P(\mathbf{S}^{(t+1)}\given\mathbf{s}^{(t)},\mathbf{o}^{(1:t)})
+                         P(\mathbf{s}^{(t)}\given\mathbf{o}^{(1:t)}) \tag{1}\\
+ &= \sum_{\mathbf{s}^{(t)}} P(\mathbf{S}^{(t+1)}\given\mathbf{s}^{(t)})
+                         P(\mathbf{s}^{(t)}\given\mathbf{o}^{(1:t)}). \tag{2}
 \end{align*}
-The first line uses total probability, the last two use Bayes' rule.
-In the lecture's notation $\textsc{Forward}(\mathbf{f}^{(1:t)},o)$
-returns the vector $u_{t+1}$ before normalisation.
-\end{thmbox}
+Line (1) uses total probability to sum over every possible state at $t$.
+In (2) the Markov assumption removes the old readings from the transition
+probability once the current state is given. The second factor is the
+corresponding entry of the stored forward message. The result is the
+\textbf{prior belief state} for $t+1$. It already includes earlier evidence
+and is the prediction \emph{before this tick's reading}. For the first GPS
+tick it is $(0.55,0.45)$ in moving/stopped order.
+
+\paragraph{Now look at the receiver.}
+The GPS reports movement. Bayes' rule tells us how much of our predicted
+probability to assign to each explanation after this reading:
+\begin{align*}
+P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t+1)})
+ &= P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t)},\mathbf{o}^{(t+1)}) \tag{3}\\
+ &= \frac{P(\mathbf{o}^{(t+1)}\given\mathbf{S}^{(t+1)},\mathbf{o}^{(1:t)})
+          P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t)})}
+         {P(\mathbf{o}^{(t+1)}\given\mathbf{o}^{(1:t)})} \tag{4}\\
+ &= \frac{P(\mathbf{o}^{(t+1)}\given\mathbf{S}^{(t+1)})
+          P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t)})}
+         {P(\mathbf{o}^{(t+1)}\given\mathbf{o}^{(1:t)})} \tag{5}\\
+ &= \frac{1}{Z}\,P(\mathbf{o}^{(t+1)}\given\mathbf{S}^{(t+1)})
+                  P(\mathbf{S}^{(t+1)}\given\mathbf{o}^{(1:t)}). \tag{6}
+\end{align*}
+Line (3) singles out the newest reading. Line (4) applies Bayes' rule with
+all earlier readings held fixed. In (5) the new state screens the sensor
+off from earlier readings. In (6) the denominator is the same for every
+candidate state. Call it $Z$ and compute it by summing the numerator over
+those states. Here $Z=0.495+0.0225=0.5175$.
+
+After seeing the GPS report, the \textbf{posterior belief state} for that
+tick is $(0.957,0.043)$. This is the next forward message
+$\mathbf{f}^{(1:t+1)}$. The lecture's \textsc{Forward} operation returns
+the weights in the numerator of (5). Divide by $Z$ to obtain the message.
 
 \begin{exbox}[title={Forward pass for the moving/stopped car}]
 Use the probabilities from \cref{sec:dbn-example} for the readings
@@ -8154,31 +8216,58 @@ that earlier moment. Keep the filter's two explanations on the table and
 ask of each: if that explanation were true, how likely would the rest of
 the trip have looked?
 
-For a state assignment $s$ at time $k$, the forward message $f_k(s)$ already
-accounts for the readings through $k$. The \emph{backward message}
-$b_k(s)=P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)}=s)$ measures how well
-that state explains everything observed afterwards. The lecture writes this
-vector as $\mathbf{b}^{(k+1:T)}$. The Markov assumption lets the current
-state separate those two stretches of the trip. Bayes' rule then gives
-\[
- P(\mathbf{S}^{(k)}=s\given\mathbf{o}^{(1:T)})
-   = \frac{f_k(s)\,b_k(s)}{\sum_r f_k(r)\,b_k(r)} .
-\]
+\paragraph{Where do the two messages meet?}
+Split the readings at the moment we want to revisit. Slides 47--48 of
+set 06 show how to reuse the filter's work:
+\begin{align*}
+P(\mathbf{S}^{(k)}\given\mathbf{o}^{(1:T)})
+ &= P(\mathbf{S}^{(k)}\given\mathbf{o}^{(1:k)},\mathbf{o}^{(k+1:T)}) \tag{7}\\
+ &= \tfrac{1}{Z}\,P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)},\mathbf{o}^{(1:k)})
+                  P(\mathbf{S}^{(k)}\given\mathbf{o}^{(1:k)}) \tag{8}\\
+ &= \tfrac{1}{Z}\,P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)})
+                  P(\mathbf{S}^{(k)}\given\mathbf{o}^{(1:k)}) \tag{9}\\
+ &= \tfrac{1}{Z}\,P(\mathbf{S}^{(k)}\given\mathbf{o}^{(1:k)})
+                  P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)}) \tag{10}\\
+ &= \tfrac{1}{Z}\,\mathbf{f}^{(1:k)}\times\mathbf{b}^{(k+1:T)}. \tag{11}
+\end{align*}
+Line (7) splits the trip into observations through $k$ and observations
+after $k$. Line (8) applies conditional Bayes, with
+$Z=P(\mathbf{o}^{(k+1:T)}\given\mathbf{o}^{(1:k)})$.
+In (9) the current state separates future readings from past readings.
+Line (10) swaps the factors so the forward message comes first.
+In (11) the second factor gets its name, the \emph{backward message}.
+For each possible state at $k$, it gives the likelihood of seeing the
+rest of the trip from that state. Multiply matching entries of the two
+messages, then divide by the sum of those products.
 
 \paragraph{How do we get the backward likelihood?}
-At the final tick there is nothing left to explain, so $b_T(s)=1$ for every
-state. One tick earlier, imagine each possible next state $s'$ in turn.
-It must be reached, produce the next reading $o^{(k+1)}$, and account for
-the remaining readings. Multiply those three factors along a route and
-sum over the routes:
-\[
- b_k(s)=\sum_{s'} \underbrace{P(s'\given s)}_{\text{move}}\,
-           \underbrace{P(o^{(k+1)}\given s')}_{\text{read}}\,
-           \underbrace{b_{k+1}(s')}_{\text{rest of trip}} .
-\]
-This recursion is the lecture's $\textsc{Backward}$ operation. With $T$
-readings, one pass in each direction gives a smoothed estimate for every
-tick. For a fixed finite state space the work grows linearly with $T$.
+At the final tick, every state explains the empty stretch of road ahead
+equally well, so $\mathbf{b}^{(T+1:T)}=\mathbf{1}$. To move back one
+tick, imagine each possible successor state in turn. It has to be reached,
+produce the next reading, and account for the rest. Slides 49--50 work out
+what each route contributes:
+\begin{align*}
+\mathbf{b}^{(k+1:T)}
+ &= P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)}) \tag{12}\\
+ &= \sum_{\mathbf{s}^{(k+1)}} P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)},\mathbf{s}^{(k+1)})
+                             P(\mathbf{s}^{(k+1)}\given\mathbf{S}^{(k)}) \tag{13}\\
+ &= \sum_{\mathbf{s}^{(k+1)}} P(\mathbf{o}^{(k+1:T)}\given\mathbf{s}^{(k+1)})
+                             P(\mathbf{s}^{(k+1)}\given\mathbf{S}^{(k)}) \tag{14}\\
+ &= \sum_{\mathbf{s}^{(k+1)}} P(\mathbf{o}^{(k+1)},\mathbf{o}^{(k+2:T)}\given\mathbf{s}^{(k+1)})
+                             P(\mathbf{s}^{(k+1)}\given\mathbf{S}^{(k)}) \tag{15}\\
+ &= \sum_{\mathbf{s}^{(k+1)}} P(\mathbf{o}^{(k+1)}\given\mathbf{s}^{(k+1)})
+                             P(\mathbf{o}^{(k+2:T)}\given\mathbf{s}^{(k+1)})
+                             P(\mathbf{s}^{(k+1)}\given\mathbf{S}^{(k)}). \tag{16}
+\end{align*}
+Line (12) defines the backward message. Line (13) sums over all possible
+successors by total probability. In (14) the successor state screens
+the remaining readings off from the previous state. Line (15) splits off
+the reading at $k+1$. In (16) that reading and the later readings are
+conditionally independent given the successor. This leaves an observation
+probability, one entry of the already computed $\mathbf{b}^{(k+2:T)}$,
+and a transition probability. That sum is the lecture's
+$\textsc{Backward}$ operation. With a fixed finite state space, visiting each
+tick once in each direction makes the work linear in the trip length $T$.
 
 \begin{thmbox}[title={The forward--backward algorithm for smoothing}, unbreakable]
 \textbf{Goal:} compute $P(\mathbf{S}^{(k)} \given \mathbf{o}^{(1:T)})$ for all
@@ -8197,6 +8286,8 @@ $k$.
       \item pass the backward message on:
         $\mathbf{b}^{(k:T)} = \textsc{Backward}(\mathbf{b}^{(k+1:T)}, \mathbf{o}^{(k)})$.
     \end{enumerate}
+  \item If the initial state is also of interest, normalise
+    $\mathbf{f}^{(1:0)} \times \mathbf{b}^{(1:T)}$ to get its smoothed distribution.
 \end{itemize}
 \end{thmbox}
 

@@ -19,10 +19,16 @@ For group revision, try **The Blank Projector** at the end of the PDF. Draw the 
 
 ## Lecture scope and examples
 
-- In set 05a, slide 39 emphasises the concepts behind Bayesian estimates. In set 05b, slides 9–22 and 65–69 carry the “Ignore for Exam” marking for WS 2026. Slide 70 still lists the broad strategies and the idea of an independence test. Chapter 5 distinguishes the overview from the marked details.
+- Set 05a, slide 39 asks you to compute discrete and Gaussian ML estimates. For Bayesian estimation it asks for the concepts behind conjugate priors, MAP and the posterior mean. You can leave the detailed Bayesian formulas out of your memorisation list. In set 05b, slides 9–22 and 65–69 carry the “Ignore for Exam” marking for WS 2026. Slide 70 still lists the broad strategies and the idea of an independence test.
 - Chapter 4 uses fixed-seed sampling runs alongside exact probabilities. Chapter 6 adds a two-state car with explicit transition and observation probabilities so that filtering and smoothing can be checked by hand.
 - The ALARM diagram redraws the blood-pressure part of the network on slide 44 of set 03. The full model is available from the [Bayesian Network Repository](https://www.bnlearn.com/bnrepository/discrete-medium.html#alarm).
 
 ## Build
 
 Run `latexmk -pdf summary.tex` in this folder. The plots are in [figures/](figures/). The network diagrams are drawn in the LaTeX source. Commit the rebuilt PDF with any source or figure changes.
+
+## Notes for editing
+
+- Follow the lecture notation. Use `\Xall` for the full variable set, `\bX` and `\bE` for groups of variables, and `\Pa`, `\NonDesc`, `\indep` and `\given` for parents, non-descendants, independence and conditioning. Superscripts such as `x^0` label values. Parenthesised superscripts such as `x^{(2)}` index time in chapter 6.
+- The optional local `scripts/` folder holds the numerical checks. `compute.py` enumerates student-network queries and checks inference tables, `compute5.py` and `compute5b.py` check learning examples, and `compute6.py` checks the car's forward and backward passes. Chapter 4's sampling counts come from fixed-seed runs in `sim.py`.
+- The plot scripts use the course palette. For example, from this folder `python3 scripts/figs6.py figures` regenerates the car plots. The committed figure files are all that the LaTeX build needs as image inputs.
