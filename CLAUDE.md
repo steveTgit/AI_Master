@@ -38,6 +38,10 @@ in `.gitignore`.
 - **Accent color:** `#1B3A5C` (deep navy) — never change this.
 - **Philosophy:** running prose is the default; boxes are landmarks, not
   the primary content carrier. When in doubt, write prose.
+- **Standalone notes:** the PDF never refers to slides, recordings, lecturers,
+  exercise sheets or course organisation. Write the content itself; mark points
+  the lecturers stress for the exam with `\keystar` / `\titlestar`. Slide
+  errata and lecture mapping go into the course README or LaTeX comments.
 
 ### Box types (summary.tex)
 
@@ -55,7 +59,7 @@ the signalling value of all boxes.
 ### Length and exam-driven trimming
 
 - Use the lectures for topic coverage and past papers for emphasis and worked examples.
-  Cite explicit exam-scope announcements by slide or date. Keep the concepts a
+  Record explicit exam-scope announcements (slide or date) in the course README. Keep the concepts a
   reader needs even if the available papers have never tested them.
 - Build a chapter around a concrete question where helpful. Introduce a formula
   when it answers part of that question and interpret the result.

@@ -10,7 +10,7 @@ Chapters 1–16 cover all eight available lecture sets. Chapter 17 previews phyl
 
 | Chapter | Topic | Lecture |
 |---------|-------|------------------------------------------|
-| 1 | Course overview, motivation | VO01 `VO01_bio-intro-1` |
+| 1 | Why sequence analysis? Motivation | VO01 `VO01_bio-intro-1` |
 | 2 | Biology I: cell, central dogma, DNA, RNA | VO01 `VO01_bio-intro-1` |
 | 3 | Biology II: proteins, transcription, translation, splicing | VO02 `VO02_bio-intro-2` |
 | 4 | Alignments, similarity and evolution | VO03 `VO03_scoring-1` |
@@ -49,23 +49,23 @@ All eleven original figure placeholders are filled. New diagrams show the transc
 
 ## Notes for editing
 
-- The notes combine the slides with what was said in the recordings. Side remarks and exam hints from the lecturers are included as such.
-- Editorial corrections are made explicit in footnotes or the text:
+- The notes combine the slides with what was said in the recordings, but the PDF reads as standalone notes. It does not refer to slides, recordings, lecturers, exercise sheets or course organisation (see the [house style](../../docs/style-guide.md)). Points the lecturers stressed as exam-relevant are marked with ★ (`\keystar`, `\titlestar`). The source of each chapter is kept in the LaTeX comments and in the table above.
+- Slide errata are corrected in the PDF without pointing at the slide. For readers who compare with the slides:
+  - one slide gives 500 Earth–Sun round trips for the stretched-out DNA; 200 matches the cell count (VO01)
   - the genome diagram distinguishes transposable-element DNA from its retroviral subset (VO01 slide 55)
-  - the alignment score on the slide (−7 vs −8)
-  - the match count of one example alignment
+  - the shift alignment ACGA- scores −8, not −7, and the ungapped opening alignment has 3 matches, not 2 (VO03)
   - Dayhoff's database was PIR, not the PDB
   - NCBI does not run the PDB
   - "1 PAM ≈ 1 million years" is only a rough simplification
-  - two gaps and one remaining mismatch in the opening example (VO05 slide 4)
+  - "one gap eliminates six mismatches": there is one gap in each row, and one T/G mismatch remains (VO05 slide 4)
   - the swapped left/up output rule and two cells of the SEND/AND Needleman–Wunsch matrix (VO05 slide 53)
   - the "two paths lead to −18" remark in the THISLINE/ISALIGNED example (VO05 slide 46)
   - the BLAST word list for RQCSAGW (threshold > 8 vs ≥ 8, missing HC, s(S,Q) = 0; VO06 slide 12)
-  - the PROSITE translation of `[AS]`, the FASTA date and the insulin reversal (VO06 slides 43, 6 and 50)
-  - 19/22 positives round to 86%, and single-letter surprise differs from entropy (VO07 slides 13 and 31)
+  - `[AS]` means Ala or Ser, not Ala or Gly; FASTA dates from 1988 (FASTP 1985, Wilbur–Lipman 1983); reversing the insulin segment gives EVLHS, not EVHLS (VO06 slides 43, 6 and 50)
+  - 19/22 positives round to 86%, not 90%; the log2 N next to the entropy question is the surprise of the rare letter, not the column entropy (VO07 slides 13 and 31)
   - VO07 slide 33 leaves costs unspecified. Unit costs give 14 and 15 for its two MSAs.
   - the extreme-value result concerns a maximum segment score (VO08 slide 22)
-- PAM is written with rows = "from" (rows sum to 1). The slides use the transposed convention; the scores are the same.
+- PAM is written with rows = "from" (rows sum to 1). The slides use the transposed convention; the scores are the same. The slides call the traceback matrix B (with Ω for "done"); the notes use T and mention B.
 - All worked numbers were re-computed by script:
   - the log-odds example
   - the three-letter PAM example, including 10/50/100/250 PAM and the identity-decay curve

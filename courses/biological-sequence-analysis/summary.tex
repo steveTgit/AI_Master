@@ -284,11 +284,14 @@
 \titlespacing*{\subsection}{0pt}{2.6ex plus 1ex minus .2ex}{1.4ex plus .2ex}
 
 % Run-in paragraph label — useful for named sub-items in a derivation.
+\usepackage{xstring}
+\newcommand{\paratitle}[1]{\saveexpandmode\noexpandarg
+  \IfEndWith{#1}{?}{#1}{#1.}\restoreexpandmode}
 \titleformat{\paragraph}[runin]
   {\normalfont\small\bfseries}
   {}
   {0em}
-  {}[.\enspace]
+  {\paratitle}[\enspace]
 \titlespacing{\paragraph}{0pt}{1.2ex plus .5ex minus .2ex}{0.5em}
 
 
@@ -322,7 +325,7 @@
 %  DOCUMENT METADATA  (fill in for each new subject)
 % ══════════════════════════════════════════════════════════
 \newcommand{\coursetitle}{Biological Sequence Analysis}
-\newcommand{\documenttype}{Study Notes -- Working Draft}
+\newcommand{\documenttype}{Study Notes}
 \newcommand{\authorname}{Stefan Eder}
 \newcommand{\basedon}{Based on the lecture \emph{Biological Sequence Analysis} (365.060; P.~Seidl, G.~Klambauer, A.~Regl; JKU Linz), WS 2026/27}
 
@@ -447,9 +450,10 @@
 \newcommand{\PAM}[1]{\mathrm{PAM}#1}
 \newcommand{\BLOSUM}[1]{\mathrm{BLOSUM}#1}
 
-% Lecture reference in chapter openings
-\newcommand{\lectureref}[1]{%
-  \par{\small\color{gray!70!black}\textit{Lecture:} #1}\par}
+% Star for points that are especially important for the exam.
+% \keystar in running text, \titlestar in box titles (white on colour).
+\newcommand{\keystar}{\textcolor{figamber}{\ensuremath{\bigstar}}\nobreak\hspace{0.3em}}
+\newcommand{\titlestar}{\ensuremath{\bigstar}\ }
 
 % ── Figure colours (aliases of the template palette) ──────
 \colorlet{figblue}{def@frame}
@@ -544,26 +548,7 @@
 
 \begin{center}
 \begin{minipage}{0.84\textwidth}
-  \small\color{gray!80!black}
-  These notes are written for people who, like the author, come to this
-  course from computer science and not from biology. Every biological idea is
-  explained from scratch, with analogies to things a programmer already
-  knows, and every scoring idea comes with a small example with actual
-  numbers. The notes combine the lecture slides with what was \emph{said} in
-  the recorded lectures --- explanations, side remarks, and hints about what
-  matters for the exam. All worked numbers were re-computed by script.
-  Use the notes as a study aid alongside the slides, not as a replacement for
-  them.
-
-  \medskip
-  \textbf{Working draft:} Chapters 1--16 (lectures 1--8: biology intro,
-  scoring, PAM, BLOSUM, tools, pairwise and multiple alignment) are written
-  out. Chapters 10--16 are based on the slides and the lecture script only,
-  as no recordings were available yet. The last slides of VO08 introduce
-  phylogenetics in Chapter 17. The later chapters outline the upcoming
-  HMM and AI-based sequence-model lectures.
-
-  \medskip
+  \small\color{gray!80!black}\raggedright
   If you spot an error or a gap, please open an issue or pull request at
   \textbf{github.com/steveTgit/AI\_Master} --- corrections are always welcome.
 
@@ -571,6 +556,10 @@
   \color{gray!60!black}
   Good study materials should be shared, not gatekept.
   If this helped you, take it as a reason to help the next colleague you see struggling with something.
+
+  \medskip
+  \color{gray!80!black}
+  \keystar marks points that are especially important for the exam.
 \end{minipage}
 \end{center}
 
@@ -594,117 +583,25 @@
 
 
 % ==========================================================
-%  CHAPTER 1 — COURSE OVERVIEW AND MOTIVATION
+%  CHAPTER 1 — WHY SEQUENCE ANALYSIS?
 %  Lecture VO01 (5.10., in person), first ~20 minutes
 %  Slides: slides/VO01_bio-intro-1.pdf, p. 1--22
 % ==========================================================
-\chapter{Course Overview and Motivation}
+\chapter{Why Sequence Analysis?}
 \label{ch:intro}
 
-\lectureref{VO01 (Bio-Intro I), slides 1--22. Recording: first 20 minutes.}
+\section{Why Should We Care?}
 
-This course is about \emph{biological sequences} --- long strings over small
-alphabets that encode how living things are built --- and about the
-algorithms we use to compare them. Before any of that makes sense we need
-two things: a rough idea of what the course looks like, and a reason to care.
-This chapter provides both.
-
-\section{What Is Sequence Analysis?}
-
-The slides open with a definition:
-
-\begin{defbox}[title={Sequence analysis}]
-Sequence analysis is the ``process of applying analytical methods to DNA,
-RNA, or protein sequences to retrieve meaningful information. Among the
-sequence analysis methods, sequence alignment and similarity analysis are
-widely used \ldots{} The main goal of sequence alignment and similarity
-analysis is to show similarities and differences among biological
-sequences.''
-\end{defbox}
-
-The field was born when DNA was discovered and people suddenly had a new kind
-of data --- strings of the letters \seq{A}, \seq{C}, \seq{G}, \seq{T} ---
-and needed methods to analyse it. It is now a sub-field of bioinformatics.
-The main focus is DNA and everything derived from it: RNA is copied from DNA,
-and proteins are built according to RNA (\cref{ch:bio1}). But most methods in
-this course work on \emph{any} kind of sequence; if you understand them for
-DNA, you understand them for text, time series or source code.
-
-\begin{intbox}
-Think of sequence analysis as \emph{diff for biology}. When you run
-\texttt{diff} on two versions of a file, you want to know which lines were
-kept, changed, inserted or deleted. Aligning two DNA or protein sequences
-asks exactly the same question --- except that the ``versions'' are the
-same gene in two species, separated by millions of years of evolution, and
-we want to know how closely related they are.
-\end{intbox}
-
-\section{Organisation of the Course}
-
-\begin{itemize}
-  \item \textbf{People.} Philipp Seidl leads the course in WS 2026/27,
-    together with Günter Klambauer (on sabbatical this year, so everything
-    goes through Philipp). Earlier editions were taught by Florian Sestak and
-    by Alois Regl, who still gives the scoring lectures and whose slides much
-    of the course is based on.
-  \item \textbf{Format.} A full distance-learning lecture: 13 lectures, two of
-    them in person (Bio-Intro~I and the AI-based sequence models), the rest as
-    video releases, with a Zoom Q\&A roughly every third week. All material
-    is on Moodle; general questions go to the Moodle forum, personal ones to
-    \texttt{seidl@ml.jku.at}.
-  \item \textbf{Exam.} Written, pen and paper, \textbf{in person} (Linz, or
-    the distance-learning centres in Bregenz and Vienna). First date: Monday
-    25.01.2027; retry exams about a month later; a third one only on request.
-    No registration means no grade.
-  \item \textbf{Exercise.} Separate course (UE), weekly, mostly Python;
-    students present their solutions. The exercise may run a bit ahead of
-    the lecture.
-\end{itemize}
-
-\Cref{tab:roadmap} maps the WS 2026/27 lecture plan to the chapters
-of these notes.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}llll@{}}
-\toprule
-\textbf{Date} & \textbf{Topic} & \textbf{Lecture / files} & \textbf{Chapter} \\
-\midrule
-5.10.  & Bio-Intro I                         & VO01 \texttt{bio-intro-1}  & \ref{ch:intro}, \ref{ch:bio1} \\
-12.10. & Bio-Intro II                        & VO02 \texttt{bio-intro-2}  & \ref{ch:bio2} \\
-19.10. & Scoring: PAM                        & VO03 \texttt{scoring-1}    & \ref{ch:alignment}, \ref{ch:scoring}, \ref{ch:logodds} \\
-9.11.  & Scoring: BLOSUM                     & VO04 \texttt{scoring-2}    & \ref{ch:logodds}--\ref{ch:tools} \\
-16.11. & Pairwise alignment I                & VO05 \texttt{pairwise-alignment-1} & \ref{ch:gaps-dotplots}--\ref{ch:local} \\
-23.11. & Pairwise alignment II               & VO06 \texttt{pairwise-alignment-2} & \ref{ch:fast-search}, \ref{ch:significance} \\
-30.11. & Multiple alignment I                & VO07 \texttt{multiple-alignment-1} & \ref{ch:msa} \\
-7.12.  & Multiple alignment II               & VO08 \texttt{multiple-alignment-2} & \ref{ch:msa-algorithms} \\
-14.12. & Phylogenetics                       & --                          & \ref{ch:phylo} (preview) \\
-21.12. & HMM basics                          & --                          & \ref{ch:hmm} (outline) \\
-11.01., 18.01. & AI-based biological sequence models & --              & \ref{ch:ai} (outline) \\
-25.01. & Exam                                & & \\
-\bottomrule
-\end{tabular}
-\caption{Course schedule (WS 2026/27) and where to find each lecture in these
-notes. VO04 also contains the ``add-ons'' (tools and a case study,
-\cref{ch:tools}).}
-\label{tab:roadmap}
-\end{table}
-
-\section{Why Should We Care? Motivation}
-
-\subsection{Sequences Are the Languages of Life}
-
-The lecture starts with the 2024 Nobel Prize in Chemistry, awarded to David
-Baker, Demis Hassabis and John Jumper --- the latter two for
-\textbf{AlphaFold}. Given the sequence of amino acids of a protein,
-AlphaFold predicts the three-dimensional shape the protein will fold into.
-This was a famously hard problem: people spent entire PhDs determining the 3D
-structure of a single protein experimentally. Knowing the shape matters,
-because the shape determines what a protein does --- and therefore how
-diseases work and how drugs could act on them. As we will see in
-\cref{sec:alphafold-msa}, AlphaFold's success rests heavily on the topic of
-this course: it searches for \emph{similar sequences} and aligns them.
+In 2024 the Nobel Prize in Chemistry went to David Baker, Demis Hassabis and
+John Jumper --- the latter two for \textbf{AlphaFold}. Given the sequence of
+amino acids of a protein, AlphaFold predicts the three-dimensional shape the
+protein will fold into. This was a famously hard problem: people spent entire
+PhDs determining the 3D structure of a single protein experimentally. Knowing
+the shape matters, because the shape determines what a protein does --- and
+therefore how diseases work and how drugs could act on them. And AlphaFold's
+success rests heavily on the topic of these notes: before it predicts
+anything, it searches for \emph{similar sequences} and aligns them
+(\cref{sec:alphafold-msa}).
 
 Life on Earth is old: single-celled organisms (prokaryotes) appeared
 billions of years ago, then cells with a nucleus (eukaryotes), then fungi,
@@ -714,6 +611,15 @@ species appeared; why it happened so suddenly is still not fully understood.
 Compared with all of this, our own existence is a tiny sliver of time. And a
 remarkable amount of what an organism is --- how it looks, which diseases it
 is prone to --- is encoded in its DNA.
+
+\section{Sequences Are the Languages of Life}
+
+If you sequenced your own genome, you would get roughly 3\,GB of text over
+the alphabet $\{\seq{A}, \seq{C}, \seq{G}, \seq{T}\}$; compressed, about
+1\,GB, because much of it is repetitive. Imagine being the first person to
+look at that string: it is like an alien code, and we had to learn how to read
+it. Proteins are a second language, written in amino acids, and molecules
+can be written as strings too (SMILES), see \cref{fig:languages}.
 
 \begin{figure}[htbp]
 \centering
@@ -735,18 +641,37 @@ is prone to --- is encoded in its DNA.
     {\scriptsize (here: aspirin)}};
 \end{tikzpicture}
 \caption{Three ``languages of life'' that can be written as strings: DNA,
-proteins and small molecules. This course deals with the first two.}
+proteins and small molecules. These notes deal with the first two.}
 \label{fig:languages}
 \end{figure}
 
-If you sequenced your own genome, you would get roughly 3\,GB of text over
-the alphabet $\{\seq{A}, \seq{C}, \seq{G}, \seq{T}\}$; compressed, about
-1\,GB, because much of it is repetitive. Imagine being the first person to
-look at that string: it is like an alien code, and we had to learn how to read
-it. Proteins are a second language, written in amino acids, and molecules
-can be written as strings too (SMILES), see \cref{fig:languages}.
+\section{What Is Sequence Analysis?}
 
-\subsection{Genotype and Phenotype}
+\begin{defbox}[title={Sequence analysis}]
+\textbf{Sequence analysis} means applying analytical methods to DNA, RNA or
+protein sequences to extract meaningful information from them. Its most widely
+used tools are \textbf{sequence alignment} and \textbf{similarity analysis},
+which show where biological sequences agree and where they differ.
+\end{defbox}
+
+The field was born when DNA was discovered and people suddenly had a new kind
+of data --- strings of the letters \seq{A}, \seq{C}, \seq{G}, \seq{T} ---
+and needed methods to analyse it. It is now a sub-field of bioinformatics.
+The main focus is DNA and everything derived from it: RNA is copied from DNA,
+and proteins are built according to RNA (\cref{ch:bio1}). But most methods in
+these notes work on \emph{any} kind of sequence; if you understand them for
+DNA, you understand them for text, time series or source code.
+
+\begin{intbox}
+Think of sequence analysis as \emph{diff for biology}. When you run
+\texttt{diff} on two versions of a file, you want to know which lines were
+kept, changed, inserted or deleted. Aligning two DNA or protein sequences
+asks exactly the same question --- except that the ``versions'' are the
+same gene in two species, separated by millions of years of evolution, and
+we want to know how closely related they are.
+\end{intbox}
+
+\section{Genotype and Phenotype}
 
 \begin{defbox}[title={Genotype vs.\ phenotype}]
 The \textbf{genotype} is the genetic information an organism carries in its
@@ -756,7 +681,7 @@ present in the DNA without being expressed (for example a recessive gene),
 and the environment influences the phenotype as well.
 \end{defbox}
 
-\subsection{Questions Sequence Analysis Can Answer}
+\section{What Sequence Analysis Can Tell Us}
 
 Sequence analysis gives us the tools to decode, compare and infer function
 from this huge amount of data; phylogenetics (\cref{ch:phylo}) traces the
@@ -770,7 +695,7 @@ evolutionary relationships between organisms. Typical questions:
     their sequence variations?
 \end{itemize}
 
-And some concrete applications mentioned in the lecture:
+And some concrete applications:
 \begin{itemize}
   \item \textbf{Epidemiology.} Sequencing the DNA/RNA found in sewage water
     reveals which coronavirus variants circulate in a city --- often before
@@ -808,13 +733,13 @@ sterile, so horses and donkeys are different species.
 \section{Chapter Checklist}
 
 \begin{itemize}
+  \item why sequences matter: AlphaFold, and DNA, proteins and small
+    molecules as ``languages of life'';
   \item what sequence analysis is, and that alignment and similarity analysis
     are its core tools;
-  \item course organisation: distance learning, in-person written exam,
-    separate Python exercise;
-  \item why the topic matters: AlphaFold, sequences as languages of life,
-    and applications from epidemiology to forensics;
-  \item genotype vs.\ phenotype; the fertile-offspring definition of a species.
+  \item genotype vs.\ phenotype;
+  \item typical questions and applications, from epidemiology to forensics;
+    the fertile-offspring definition of a species.
 \end{itemize}
 
 % ==========================================================
@@ -824,10 +749,7 @@ sterile, so horses and donkeys are different species.
 \chapter{Biology Basics I: Cells, the Central Dogma, DNA and RNA}
 \label{ch:bio1}
 
-\lectureref{VO01 (Bio-Intro I), slides 23--59. Recording from about 17:00.}
-
-You do not need to become a biologist for this course --- the lecturers
-say so explicitly. But every algorithm we will meet makes biological
+You do not need to become a biologist to follow these notes. But every algorithm we will meet makes biological
 assumptions (``mutations are rare'', ``some substitutions are more likely
 than others'', ``proteins are read in triplets''), and they only make sense
 if you know what the strings represent. This chapter covers the first half
@@ -840,7 +762,7 @@ A mental model that carries surprisingly far: a cell is a tiny
 on a protected hard drive. Copies of individual ``files'' (genes) are made as
 \textbf{RNA} and sent to the factory floor, where \textbf{ribosomes} read them
 and assemble \textbf{proteins} --- the machines that do practically all the
-work. Most of the biology in this course is about this pipeline.
+work. Most of the biology in these notes is about this pipeline.
 \end{intbox}
 
 \section{The Cell}
@@ -878,7 +800,7 @@ From DNA to protein & directly: transcription and translation in the same space 
 \textbf{Archaea} deserve a special mention: they are prokaryotes that live in
 places where you would not expect life at all, for example near deep-sea
 hydrothermal vents at temperatures above 100\,\textdegree C. Among the
-eukaryotes, the slides contrast three kinds of cells:
+eukaryotes, three kinds of cells are worth contrasting:
 \begin{itemize}
   \item \textbf{animal cells}: flexible boundary, no cell wall --- built for
     mobility and consumption;
@@ -887,7 +809,7 @@ eukaryotes, the slides contrast three kinds of cells:
   \item \textbf{fungal cells}: rigid cell wall (chitin) --- built to penetrate
     their environment and absorb nutrients.
 \end{itemize}
-A question from the lecture: are animal cells more closely related to plant
+Quick question: are animal cells more closely related to plant
 cells or to fungal cells? Surprisingly, to \textbf{fungi}: in the tree of life,
 animals and fungi share a more recent common ancestor than either does with
 plants.
@@ -921,8 +843,7 @@ cytoplasm & the fluid filling the cell --- crowded with proteins and other molec
 plasma membrane & boundary that protects the inside & walls \\
 \bottomrule
 \end{tabular}
-\caption{The organelles of a eukaryotic cell (after slide 27 and the
-lecture's explanations).}
+\caption{The organelles of a eukaryotic cell and what they do.}
 \label{tab:organelles}
 \end{table}
 
@@ -1014,8 +935,7 @@ nothing like a resting one.
     Over all cells, that adds up to about 200 round trips from the Earth to
     the Sun.\footnote{$3 \times 10^{13}$ cells $\times$ 2\,m $= 6 \times
     10^{13}$\,m, and one round trip is $2 \times 1.5 \times 10^{11}$\,m, so
-    about 200. Another slide says 500; the 200 is consistent with the cell
-    count.}
+    about 200.}
   \item Every day, 50--70 billion of our cells die in a controlled way
     (\emph{apoptosis}, programmed cell death) --- about 10\,g of tissue.
   \item The first cells appeared about 3.5 billion years ago; cells were
@@ -1074,7 +994,7 @@ to other proteins.}
 \end{figure}
 
 \paragraph{Why ``dogma''}
-Francis Crick named it so in the late 1950s. As the lecture tells it, he
+Francis Crick named it so in the late 1950s. The story goes that he
 misunderstood the word: in science one talks of hypotheses and theories, and
 ``dogma'' sounds almost religious. The name stuck anyway --- biology is full
 of such historical names (``chromosome'' means ``coloured body'', because
@@ -1295,7 +1215,7 @@ identical DNA can be so different (\cref{sec:expression}).
 Humans have \textbf{46 chromosomes, in 23 pairs}: one chromosome of each
 pair comes from the mother, one from the father. 22 pairs are the same in
 both sexes; the 23rd pair determines biological sex (XX: female, XY: male).
-Some facts mentioned in the lecture:
+A few more facts:
 \begin{itemize}
   \item The familiar X shape only appears after the DNA has been copied, just
     before cell division (two identical copies joined in the middle). Most of
@@ -1349,7 +1269,7 @@ difficult to sequence.
 \section{Single Nucleotide Polymorphisms}
 
 No two genomes are identical (except, almost, those of identical twins), yet
-about 99.9\,\% of the DNA is shared in the lecture's simple comparison. The percentage depends on
+about 99.9\,\% of the DNA is shared if we compare single letters. The percentage depends on
 whether we also count insertions, deletions and larger changes.\footnote{See
 the \href{https://www.genome.gov/about-genomics/educational-resources/fact-sheets/human-genomic-variation}{NHGRI overview of human genomic variation}
 for the effect of counting different kinds of variants.}
@@ -1357,8 +1277,8 @@ for the effect of counting different kinds of variants.}
 \begin{defbox}[title={Single Nucleotide Polymorphism (SNP)}]
 A \textbf{SNP} (``snip'') is a position in the genome where a single base
 varies within a population, and where the less common variant is present in
-about 1\,\% or more of the population, using the course's frequency
-convention. The broader term \textbf{single-nucleotide variant} (SNV)
+about 1\,\% or more of the population (a common frequency
+convention). The broader term \textbf{single-nucleotide variant} (SNV)
 also covers rare variants.
 \end{defbox}
 
@@ -1421,7 +1341,7 @@ enough.) There are several types of RNA:
 Only a small part of our genome codes for proteins. Early papers called the
 rest ``junk DNA''. Some non-coding DNA regulates gene expression,
 produces functional RNAs or helps organise chromosomes. Other stretches
-have no known function. \Cref{fig:genome} shows the lecture's approximate
+have no known function. \Cref{fig:genome} shows an approximate
 breakdown.
 
 \begin{figure}[htbp]
@@ -1437,7 +1357,7 @@ breakdown.
     (2,6) (50,5) (26,4) (10,3) (10,2) (2,1)};
 \end{axis}
 \end{tikzpicture}
-\caption{Approximate categories from VO01 slide 55. About half of the
+\caption{Approximate composition of the human genome. About half of the
 genome consists of sequences derived from transposable elements (DNA
 that can copy or move to new positions). Inherited retroviral elements
 make up a smaller subset, about 8\,\% of the genome. The categories are
@@ -1451,7 +1371,7 @@ The genome looks a lot like an old, grown codebase: only about 2\,\% is the
 actual ``business logic'' (the $\sim$20,000 protein-coding genes), surrounded
 by configuration and control flow (regulatory regions), modularisation
 (introns), and a lot of legacy code that is commented out but never deleted.
-One reason given in the lecture: cutting things out of the genome is risky
+One reason: cutting things out of the genome is risky
 and costly, so it is often ``cheaper'' to keep them.
 \end{intbox}
 
@@ -1469,7 +1389,7 @@ because the bound state is energetically favourable, it stays there.
 
 \section{Chapter Checklist}
 
-The lecturer's tip: write the whole course onto one sheet of paper, by hand
+Study tip: write the whole course onto one sheet of paper, by hand
 --- it helps to see where each piece fits. For this chapter you should know:
 \begin{itemize}
   \item prokaryotes vs.\ eukaryotes (nucleus!), and what the main organelles
@@ -1494,10 +1414,6 @@ The lecturer's tip: write the whole course onto one sheet of paper, by hand
 \chapter{Biology Basics II: From Genes to Proteins}
 \label{ch:bio2}
 
-\lectureref{VO02 (Bio-Intro II), slides 50--86 of the deck. The recording
-starts with a few minutes of technical problems; the lecture proper begins
-at about 3:45.}
-
 The first biology chapter followed the information from the nucleus to the
 RNA. This chapter follows it all the way to the machine: what proteins are
 made of, how they fold, and how the cell turns a gene into a protein
@@ -1514,7 +1430,7 @@ are called \emph{peptides} or \emph{polypeptides}. Proteins are the molecular
 machines of the cell: they are involved in practically every process.
 \end{defbox}
 
-Examples from the lecture show how different their jobs are: the spike
+A few examples show how different their jobs are: the spike
 protein of SARS-CoV-2 (the target of the vaccines), the serotonin receptor
 (which modulates mood and digestion), \textbf{hemoglobin} (transports oxygen
 in the blood), cytokines (modulate immune defences), collagen (gives
@@ -1587,7 +1503,7 @@ phenylalanine & Phe F & & & & & & \\
 \bottomrule
 \end{tabular}
 \caption{The 20 standard amino acids with three- and one-letter codes,
-grouped by the chemistry of their side chain as on slide 57. Non-polar side
+grouped by the chemistry of their side chain. Non-polar side
 chains are \emph{hydrophobic} (they avoid water); polar and charged ones are
 \emph{hydrophilic}.}
 \label{tab:aminoacids}
@@ -1724,10 +1640,9 @@ traces from \href{https://www.rcsb.org/structure/4HHB}{PDB 4HHB}
 \label{fig:structure-real}
 \end{figure}
 
-\begin{notebox}[title={Exam hint from the lecture}]
-When showing the amino acids and the structure levels, the lecturer said:
-``please remember this picture \ldots{} it is also important for the exam,
-and that's really what you should take with you from the course.'' Be able to
+\begin{notebox}[title={\titlestar Remember the four levels of structure}]
+The amino acids and the four levels of structure are core exam material ---
+if you take one thing away from the biology part, take this. Be able to
 name and explain the four levels, give examples of secondary-structure
 elements, and explain that the side chains determine the chemistry.
 \end{notebox}
@@ -1801,7 +1716,7 @@ this level of detail is enough.
 \end{tikzpicture}
 \caption{Read from the $5'$ end of the template and its sequence is
 \seq{TTAAGCCAT}. Reverse-complement it and replace \seq{T} with \seq{U}
-to obtain \seq{AUGGCUUAA} for the transcription exercise (UE03).}
+to obtain the mRNA \seq{AUGGCUUAA}.}
 \label{fig:transcription-direction}
 \end{figure}
 
@@ -1933,8 +1848,7 @@ thanks to the redundancy of the code.
 \section{Protein Folding}
 
 Why does a chain fold into one particular shape? Many effects play a role;
-the lecture highlights one of the most important ones,
-\textbf{hydrophobicity}. Hydrophobic (``water-fearing'', non-polar) side
+one of the most important ones is \textbf{hydrophobicity}. Hydrophobic (``water-fearing'', non-polar) side
 chains tend to collapse towards the interior of the protein, where they are
 shielded from the surrounding water; hydrophilic (polar and charged) side
 chains face outward, towards the water. It is the same effect that makes oil
@@ -2034,8 +1948,8 @@ daughter cell gets one copy. An enzyme called \textbf{helicase} unwinds the
 double helix, and \textbf{DNA polymerase} builds a new partner strand for
 \emph{each} of the two old strands, using base pairing as the template. So,
 unlike in transcription, two strands are produced, and each new double helix
-consists of one old and one new strand. Helicase is fast: the slides compare
-it with a jet engine, both rotating at around 10,000 revolutions per minute.
+consists of one old and one new strand. Helicase is fast: think of a
+jet engine, both rotating at around 10,000 revolutions per minute.
 
 \section{Sequencing and the Human Genome Project}
 
@@ -2056,7 +1970,7 @@ dollars in 2022, much faster than Moore's law would predict.
 \section{Mutations, Disease and Gene Expression}
 \label{sec:expression}
 
-A change of a single letter can have dramatic consequences. The lecture's
+A change of a single letter can have dramatic consequences. A well-known
 example is the \textbf{BRCA1} and \textbf{BRCA2} genes: more than 60\,\% of
 women who inherit a harmful change in one of them develop breast cancer during
 their lifetime, compared with about 13\,\% in the general population. For men,
@@ -2069,10 +1983,10 @@ every gene is expressed in every cell}. A lung cell and a liver cell
 produce very different amounts of specific proteins, and that is what makes
 them different.
 
-\section{Outlook: What This Course Is About}
+\section{Outlook: Comparing Sequences}
 \label{sec:alphafold-msa}
 
-The rest of the course is about \textbf{comparing sequences}. A typical
+The rest of these notes is about \textbf{comparing sequences}. A typical
 picture is a \emph{multiple sequence alignment}: the same protein from
 mouse, rat, human, pig, dog, chicken and frog written one below the other, so
 that corresponding positions are in the same column. Some columns are
@@ -2086,8 +2000,7 @@ and builds a multiple sequence alignment, which enriches the information it
 feeds into its neural network. Since this database search is expensive, a
 current trend is to replace it with \emph{protein language models} --- neural
 networks trained on huge amounts of sequence data, whose internal
-representations are used instead. The institute behind this course
-contributes to this line of work, for example with Bio-xLSTM, trained on DNA
+representations are used instead. One example is Bio-xLSTM, trained on DNA
 and protein sequences (more in \cref{ch:ai}).
 
 \section{Chapter Checklist}
@@ -2097,8 +2010,8 @@ and protein sequences (more in \cref{ch:ai}).
   \item amino-acid structure (backbone + side chain), the 20 amino acids,
     their one-letter codes and chemical groups (non-polar, polar, charged);
   \item the peptide bond, why proteins are linear chains, N- and C-terminus;
-  \item the four levels of protein structure ($\alpha$-helix, $\beta$-sheet,
-    loops) and why structure determines function --- \emph{exam-relevant};
+  \item \keystar the four levels of protein structure ($\alpha$-helix, $\beta$-sheet,
+    loops) and why structure determines function;
   \item transcription (initiation, elongation, termination; template vs.\
     coding strand) and translation (ribosome, tRNA, codons, start and stop
     codons, redundancy of the code); translate a short sequence by hand;
@@ -2115,22 +2028,17 @@ and protein sequences (more in \cref{ch:ai}).
 \chapter{Alignments, Similarity and Evolution}
 \label{ch:alignment}
 
-\lectureref{VO03 (Scoring, part 1, Alois Regl), slides 1--16. Recording
-0:00--27:00.}
-
-With the biology in place, we can now ask the central question of the
-course: \emph{how similar are two sequences, and what does that tell us?}
+With the biology in place, we can now ask the central question of
+sequence analysis: \emph{how similar are two sequences, and what does that tell us?}
 This chapter explains what an alignment is, why similarity between sequences
 is evidence for evolutionary relationship, and where that reasoning reaches
 its limits. The next chapters then turn ``similarity'' into numbers.
 
-The scoring part of the course is given by Alois Regl, who taught the whole
-course for many years. His outline: first why we need alignments and a
-scoring system, then scoring for DNA (``the easiest of all \ldots{} very
-primitive''), then scoring for proteins with the two classical methods PAM
-and BLOSUM. In practice, he says, 99.99\,\% of all protein alignments use one
-of those two. This lays the groundwork for the alignment algorithms later in
-the course (\cref{ch:global,ch:local,ch:msa}).
+The road ahead: first why we need alignments and a scoring system, then
+scoring for DNA (the simplest case), then scoring for proteins with the two
+classical methods, PAM and BLOSUM. In practice, practically all protein
+alignments use one of those two. This lays the groundwork for the alignment
+algorithms in \cref{ch:global,ch:local,ch:msa}.
 
 \section{What Is an Alignment?}
 
@@ -2159,7 +2067,7 @@ A column with two gaps is never allowed.
 \section{How Sequences Change: Mutations}
 
 Alignments are interesting because sequences change over time through
-\textbf{mutations}. The slides illustrate the types with a word:
+\textbf{mutations}. A single word illustrates the types:
 
 \begin{table}[htbp]
 \centering
@@ -2200,7 +2108,7 @@ a more similar pair usually shares a more recent common ancestor.
 
 The rate at which mutations accumulate is called the \textbf{molecular
 clock}, and the simplest assumption is that it ``ticks'' at a constant speed.
-Rough estimates from the slides: in mammals about 1 mutation per $10^9$ base
+Rough estimates: in mammals about 1 mutation per $10^9$ base
 pairs per year; mitochondrial DNA about 100 times faster; viruses $10^3$ to
 $10^5$ times faster; bacteria somewhere in between.
 
@@ -2223,7 +2131,7 @@ fish (PDB entry \seq{1PBX}) and from humans (\seq{1A3N}) look almost the same
 at first sight, but on closer inspection there are many small differences ---
 and their number tells us how long ago fish and humans shared an ancestor.
 
-The lecture compares the $\beta$ subunit of hemoglobin (gene \emph{HBB}) of
+Let us compare the $\beta$ subunit of hemoglobin (gene \emph{HBB}) of
 three organisms: human, chimpanzee (\emph{Pan troglodytes}) and chicken. What
 do we expect? High similarity between human and chimpanzee (their common
 ancestor lived only a few million years ago --- nothing compared with the
@@ -2264,8 +2172,8 @@ difference, because in a tree the distance between two leaves is split along
 the path between them.
 \end{exbox}
 
-\paragraph{Why do all three start with M}
-The lecturer asked this in the lecture, and nobody knew. The start codon
+\paragraph{Why do all three start with M?}
+The start codon
 \seq{AUG} codes for methionine (\cref{sec:translation}), so every protein is
 \emph{made} starting with M. Many proteins lose this first methionine
 afterwards (\emph{post-translational modification}), but these three still
@@ -2370,7 +2278,7 @@ structures is shown in \cref{sec:chimerax}.
 \end{notebox}
 
 So there are two kinds of similarity: \textbf{sequence similarity} (compare the
-strings) and \textbf{structural (3D) similarity}. This course covers the
+strings) and \textbf{structural (3D) similarity}. These notes cover the
 first; structural similarity is the topic of structural bioinformatics.
 
 \section{Chapter Checklist}
@@ -2392,8 +2300,6 @@ first; structural similarity is the topic of structural bioinformatics.
 % ==========================================================
 \chapter{Scoring Alignments: The Basics and DNA}
 \label{ch:scoring}
-
-\lectureref{VO03 (Scoring, part 1), slides 15--33. Recording 25:00--71:00.}
 
 To find the ``best'' alignment, we must first say what ``best'' means. This
 chapter introduces scores for matches, mismatches and gaps, shows how they add
@@ -2423,8 +2329,7 @@ AGG-CCAGCA}
 \end{minipage}
 \medskip
 
-Which one is better?\footnote{The slide counts 2 matches and 7 mismatches for
-the left alignment; position 5 (\seq{C}/\seq{C}) is also a match.} The right
+Which one is better? The right
 one has many more matches --- and matches are good, because they mean the
 sequence has not changed. But it needs gaps, and mutations that insert or
 delete letters are \emph{rare} events compared with substitutions. Is one gap
@@ -2499,7 +2404,7 @@ job of the alignment algorithms in \cref{ch:global,ch:local}.
 \subsection{Shifting Without Gaps}
 
 Are \seq{ATCGA} and \seq{GTTCG} similar? Without gaps, all we can do is shift
-one sequence along the other and score each position. The lecture uses
+one sequence along the other and score each position. Let us use
 match $= +1$, mismatch $= -2$, and --- implicitly --- charges $-1$ for every
 letter that sticks out without a partner.
 
@@ -2560,15 +2465,14 @@ alignment & columns & score \\
 \medskip
 The best of these is \seq{ATCGA} over \seq{A-CGA}: delete the \seq{T}, and
 everything else matches. A dynamic-programming search over \emph{all}
-alignments confirms that $+1$ is the optimum.\footnote{The slide lists $-7$ for
-\seq{ACGA-}; with these scores it is $-8$.}
+alignments confirms that $+1$ is the optimum.
 \end{exbox}
 
 \section{How Many Alignments Are There?}
 
 How many ways can we choose which letters face one another? For two
 length-$n$ sequences, choose $k$ positions in each and pair them in order.
-Summing over $k$ gives the lecture's count
+Summing over $k$ gives the count
 \[
   \sum_{k=0}^n \binom{n}{k}^2 = \binom{2n}{n}
   \approx \frac{4^n}{\sqrt{\pi n}} .
@@ -2630,9 +2534,8 @@ T & $-2$ & $-2$ & $-2$ & 1 \\
 \end{tabular}
 \end{center}
 
-Alois Regl calls this ``in my opinion, an unforgivable oversimplification''
---- the numbers come ``out of the gut'', without statistical or scientific
-reasoning, and it would be interesting to see how the zillions of past
+This is a serious oversimplification: the numbers come from gut feeling,
+without statistical or scientific reasoning, and it would be interesting to see how the zillions of past
 alignments would change with a better scheme.
 
 \subsection{Transitions and Transversions}
@@ -2676,7 +2579,7 @@ less: \seq{A} is a better replacement for \seq{G} than for \seq{C} or
   \node[font=\small, anchor=west, align=left] at (7.0,0.8) {\textcolor{gray!60!black}{\textbf{transversions}} (others):\\ 37.4\,\%};
 \end{tikzpicture}
 \caption{Observed substitutions between the four bases in genes of the malaria
-mosquito \emph{Anopheles} (data from the slides, Wondji et al.\ 2007). There
+mosquito \emph{Anopheles} (data from Wondji et al.\ 2007). There
 are two kinds of transitions but four kinds of transversions; per kind,
 transitions are about $31.3 / 9.35 \approx 3.3$ times as frequent.}
 \label{fig:transitions}
@@ -2736,7 +2639,7 @@ The same idea returns for proteins as the choice between PAM and BLOSUM
 matrices for different evolutionary distances (\cref{sec:choose-matrix}).
 \end{intbox}
 
-\paragraph{A question from the lecture: are these matrices always symmetric}
+\paragraph{Are these matrices always symmetric?}
 In practice yes: $S(a,b) = S(b,a)$. In principle one could penalise
 $\seq{A} \to \seq{C}$ differently from $\seq{C} \to \seq{A}$, but when we look
 at two sequences we cannot tell which one was the original (\cref{sec:pam}).
@@ -2770,8 +2673,8 @@ easier.
 
 \paragraph{Chemical considerations}
 But structure is not everything. Valine is \emph{non-polar} (hydrophobic) and
-threonine is \emph{polar} (hydrophilic) --- in Regl's words, ``like God and
-the devil''. Polar amino acids sit on the outside of the protein, where the
+threonine is \emph{polar} (hydrophilic) --- chemically, they are as
+different as oil and water. Polar amino acids sit on the outside of the protein, where the
 water is; non-polar ones hide inside. So swapping valine for threonine causes
 no conformational stress but a \emph{chemical} stress, and is unlikely. Changes
 that tend to preserve the chemical properties of the residue, on the other
@@ -2842,13 +2745,10 @@ more sophisticated).
 \chapter{Log-Odds Scores: Turning Counts into Scores}
 \label{ch:logodds}
 
-\lectureref{End of VO03 (from 71:00) and VO04 (31:00--50:00), slides 34--39
-of the scoring deck.}
-
 The recipe from the last chapter ends with ``convert the counts into a
 statistical score''. Both PAM and BLOSUM do this in the same way: with
-\emph{log-odds} scores. This chapter explains what that means. Regl called
-these slides the most important ones of his part of the course --- once you
+\emph{log-odds} scores. This chapter explains what that means.
+\keystar It is the most important chapter of the scoring part --- once you
 understand the score of a single pair of amino acids, PAM and BLOSUM are just
 two ways of collecting the data.
 
@@ -2907,9 +2807,9 @@ throwing two fours is $\frac16 \times \frac16$. Comparing what we
 question: a pair enriched in the related set is evidence of evolutionary constraint.
 
 \begin{notebox}[title={Strictly speaking, not ``odds''}]
-Regl points out that observed/expected is a \emph{likelihood ratio}, not a
+Observed/expected is a \emph{likelihood ratio}, not a
 ratio of success to failure. Everybody calls it ``log-odds'' anyway, and so do
-we. He is also not happy with the rounding: matrix entries are small integers
+we. The rounding is also rougher than it looks: matrix entries are small integers
 (mostly between about $-5$ and $+10$), so rounding 2.6 to 3 or 1.4 to 1 is a
 substantial change --- but everybody does it.
 \end{notebox}
@@ -2926,8 +2826,8 @@ Both use this formula. They differ in \emph{which} sequences they count:
 \section{A Complete Example}
 \label{sec:logodds-example}
 
-This is the example Regl called ``for sure the most important one'' of his
-lectures. Our ``database'' is a tiny multiple alignment of four sequences over
+\keystar This is the most important worked example of the scoring part ---
+make sure you can do it by hand. Our ``database'' is a tiny multiple alignment of four sequences over
 a three-letter alphabet:
 
 \alnblock{%
@@ -2943,7 +2843,7 @@ There are $4 \times 3 = 12$ characters: 5 A, 5 B, 2 C. So
   p(B) = \tfrac{5}{12} \approx 0.417, \qquad
   p(C) = \tfrac{2}{12} \approx 0.167 .
 \]
-(The slides round these to 0.41, 0.41 and 0.17.) The expected frequency of a
+The expected frequency of a
 pair is the product, e.g.\ $p(A)\,p(C) \approx 0.069$ and
 $p(A)\,p(B) \approx 0.174$.
 
@@ -2986,12 +2886,11 @@ which gives $-\infty$ --- a sign that 4 sequences of length 3 are far too
 little data.
 
 \begin{notebox}[title={How much data is enough}]
-A question from the lecture: two sequences would be ``crazy''; is there a
-minimum? Regl knows no formal rule; his gut feeling is at least 50--100,
-better 200 sequences --- and in general, use as many as you can, the software
-does not care whether it processes 10 or 10,000. Real matrices also never
-usually avoid $-\infty$ by estimating probabilities from more data
-or using smoothing. Note too that
+There is no formal minimum, but two sequences would be far too few. As a
+rule of thumb, use at least 50--100, better 200 sequences --- and in general
+as many as you can: the software does not care whether it processes 10 or
+10,000. Real matrices avoid $-\infty$ by estimating probabilities from more
+data or by smoothing. Note too that
 BLOSUM computes the expected frequency of an unordered pair $a \ne b$ as
 $2\,p(a)\,p(b)$ (the pair can arise as $ab$ or as $ba$), which lowers the
 off-diagonal scores by one bit (\cref{sec:blosum-final}).
@@ -3076,8 +2975,8 @@ $\log_{10}$:
 
 \begin{exbox}[title={Score 3}]
 With $\mathrm{Score} = 3$ and $p_a = p_b = 0.02$:
-$\obs = 10^3 \times 0.02 \times 0.02 = 0.4$. (This is the slide's illustration
-without scaling. BLOSUM62 uses half-bit units, so a rounded score
+$\obs = 10^3 \times 0.02 \times 0.02 = 0.4$. (This is a simplified illustration
+with base-10 logarithms and no scaling. BLOSUM62 uses half-bit units, so a rounded score
 of 3 corresponds to odds near $2^{3/2}\approx 2.8$.)
 \end{exbox}
 
@@ -3097,10 +2996,6 @@ of 3 corresponds to odds near $2^{3/2}\approx 2.8$.)
 \chapter{PAM Matrices}
 \label{ch:pam}
 
-\lectureref{VO04 (Scoring, part 2), slides 40--63 of the deck. Recording
-49:00--64:00. In the lecture, Regl skipped most of the derivation slides
-(``you should believe me''); this chapter goes through them step by step.}
-
 PAM was the first substitution matrix for proteins built from data, and it
 is still in use half a century later. The idea: look at closely related
 proteins, count which amino acids were replaced by which during evolution,
@@ -3114,10 +3009,10 @@ PAM goes back to \textbf{Margaret Dayhoff} (1925--1983), Georgetown University
 Medical Center. Her activities spanned far beyond bioinformatics --- planetary
 atmospheres, chemical bonding, phylogeny, even neural networks and pattern
 recognition. She founded the \emph{Protein Information Resource} (PIR), one
-of the first protein sequence databases.\footnote{The slide calls it ``the
-precursor of today's PDB''. More precisely, PIR is a \emph{sequence} database
-that later became part of UniProt; the PDB, the \emph{structure} database, was
-founded independently in 1971.} In the 1970s (the slides say 1974) she
+of the first protein sequence databases.\footnote{PIR is a \emph{sequence}
+database that later became part of UniProt. It is not the precursor of the
+PDB, the \emph{structure} database, which was founded independently in
+1971.} In the 1970s she
 developed the substitution matrix for proteins that is still in use today.
 
 \begin{defbox}[title={PAM = ``Point Accepted Mutation''}]
@@ -3139,7 +3034,7 @@ mutations'' was also used, which comes close.)
 substitutions from them.'' The important twist: the mutation probabilities
 are scaled so that they represent a fixed \emph{amount of evolution},
 namely \textbf{one accepted mutation per 100 amino acids} (1\,\% change).
-This unit is called \textbf{1 PAM}. Regl translates it, very roughly, into
+This unit is called \textbf{1 PAM}. Very roughly, it corresponds to
 about one million years --- a gross oversimplification, since the speed of
 evolution is not constant, but it gives an idea.
 
@@ -3241,8 +3136,8 @@ matrix is made symmetric:
 \section{The Mutation Probability Matrix}
 
 Now we turn counts into probabilities. Let $M(a,b)$ be the probability that
-amino acid $a$ is replaced by $b$ within the time span of 1 PAM.\footnote{The
-slides write the same formulas with the roles of the indices exchanged
+amino acid $a$ is replaced by $b$ within the time span of 1 PAM.\footnote{Some
+texts write the same formulas with the roles of the indices exchanged
 ($M(i,j)$ as the probability that $j$ mutates into $i$, so that columns sum
 to one). The convention used here --- rows sum to one --- matches the
 Markov-chain view in \cref{sec:markov}; the resulting scores are the same.}
@@ -3377,7 +3272,7 @@ power, $T^k$.
   \node[anchor=west, font=\small] at (8.0,0.2) {%
     $T = \begin{pmatrix} 0.23 & 0.77 & 0 \\ 0 & 0.65 & 0.35 \\ 0.95 & 0 & 0.05 \end{pmatrix}$};
 \end{tikzpicture}
-\caption{A three-state Markov chain (the slide's example) and its transition
+\caption{A three-state Markov chain and its transition
 matrix; rows and columns in the order S, R, F.}
 \label{fig:markov}
 \end{figure}
@@ -3411,13 +3306,13 @@ mutations.
 \end{thmbox}
 
 \begin{notebox}[title={Power of the probabilities, not of the scores}]
-``$n\mathrm{PAM} = 1\mathrm{PAM}^n$'' on the slides refers to the \emph{mutation
+The shorthand ``$n\mathrm{PAM} = 1\mathrm{PAM}^n$'' refers to the \emph{mutation
 probability matrix} $M$. Raising the integer \emph{score} matrix to the $n$-th
 power would be meaningless --- scores are logarithms. Compute $M^n$ first,
 then take logs.
 \end{notebox}
 
-\paragraph{Does 100PAM mean 100\,\% changed? And 250PAM}
+\paragraph{Does 100PAM mean 100\,\% changed? And 250PAM?}
 No. Over long time spans, some residues change several times, some change back
 to their original, and some do not change at all. The higher $n$, the more the
 mutation probabilities approach 100\,\% --- but only \emph{asymptotically}.
@@ -3468,8 +3363,7 @@ The longer the time span, the less a match is worth and the less a mismatch
 hurts --- exactly the NCBI intuition from \cref{sec:transitions}.
 \end{exbox}
 
-\begin{notebox}[title={Exam-style question: what does 0PAM look like? And 10,000,000PAM}]
-Regl used to give extra points for a quick answer:
+\begin{notebox}[title={\titlestar Exam-style question: what do 0PAM and 10,000,000PAM look like?}]
 \begin{itemize}
   \item \textbf{0PAM}: no time has passed, nothing has changed --- $M^0$ is the
     \textbf{identity matrix} (1 on the diagonal, 0 elsewhere). Every amino
@@ -3486,8 +3380,7 @@ Regl used to give extra points for a quick answer:
 \section{PAM in Practice}
 
 Always use a PAM that fits your project: to compare humans with chimpanzees,
-use a low PAM (the slides suggest 20PAM or 50PAM; Regl also mentions 5PAM or
-10PAM); to compare humans with fish, use 250PAM.
+use a low PAM (20PAM or 50PAM, or even 5PAM or 10PAM); to compare humans with fish, use 250PAM.
 
 \paragraph{What 250PAM looks like}
 In the 250PAM matrix, all diagonal entries are positive. Cysteine (C, 12),
@@ -3495,9 +3388,9 @@ tryptophan (W, 17) and tyrosine (Y, 10) have particularly high diagonal values:
 they strongly resist mutation. Phenylalanine and tyrosine (F--Y, $+7$) replace
 each other easily, both being large aromatic amino acids.
 
-\paragraph{Minitask from the slides: find the error}
-The slides show a short MATLAB program that computes 1PAM for six amino acids
-and ask who finds the error. The relevant line is
+\paragraph{Minitask: find the error}
+A short MATLAB program computes 1PAM for six amino acids, and one line
+contains a bug. Can you find it?
 \begin{center}
 \verb|p(i,j) = tsym(i,j) / 100 * frel(i) * ss;|
 \end{center}
@@ -3506,9 +3399,7 @@ $\lambda = 0.01\,N/\verb|ss|$, so the intended value is
 $\lambda A(i,j)/n(i) = A(i,j) / (100 \cdot f(i) \cdot \verb|ss|)$. Because of
 operator precedence, the code \emph{multiplies} by \verb|frel(i) * ss|
 instead of dividing --- the parentheses are missing. (The diagonal also needs
-special treatment, $1 - \lambda m$, rather than the same formula.) A full
-worked PAM example is in the lecture notes (``Bioinformatics I'' script,
-Appendix C.1.1).
+special treatment, $1 - \lambda m$, rather than the same formula.)
 
 \section{Problems with PAM}
 
@@ -3535,11 +3426,6 @@ instead (\cref{ch:blosum}).
 \chapter{BLOSUM Matrices and How to Choose a Matrix}
 \label{ch:blosum}
 
-\lectureref{VO04 (Scoring, part 2), slides 64--120 of the deck. Recording
-64:50--78:00. As with PAM, the lecture skipped the derivation (``these are all
-the details how you would do that; we will skip them''); this chapter works
-through them with a complete small example.}
-
 BLOSUM is the second big family of substitution matrices and the one you will
 use in practice: it is the default in BLAST and most other tools. It uses the
 same log-odds idea as PAM (\cref{ch:logodds}); what changes is the data it
@@ -3550,7 +3436,7 @@ counts.
 When two related proteins are compared, the similarity is usually \emph{not}
 spread evenly along the sequence. In many cases it is concentrated in a few
 short regions --- \emph{blocks} --- separated by stretches that are much less
-similar. The slides show this for the two DNA clamps from \cref{ch:alignment}
+similar. You can see this for the two DNA clamps from \cref{ch:alignment}
 (BLASTing 1MMI against 1AXC) and for the human TATA-box binding protein
 compared with other organisms: high similarity appears as isolated red blocks.
 
@@ -3748,7 +3634,7 @@ an extreme case: almost their entire sequence is ``API'', and they are among
 the most highly conserved proteins known.
 \end{intbox}
 
-The slides' example is \textbf{vitronectin}, an essential part of human blood
+A good example is \textbf{vitronectin}, an essential part of human blood
 serum that is also found in the bone matrix: a mutation in one region has
 little or no effect on its function, a mutation in another possibly a
 disastrous one.
@@ -3793,9 +3679,8 @@ similar (or identical). Blocks
   \item all have the \textbf{same length} (they are truncated if necessary), and
   \item contain \textbf{no insertions or deletions} --- only substitutions.
 \end{enumerate}
-If one sequence has a gap inside a region, it is simply left out of that block
-(on the slide, the beetle genera \emph{Pseudomorpha} and \emph{Carenum} are
-dropped from one block each because of their gaps). How the underlying multiple
+If one sequence has a gap inside a region, it is simply left out of that
+block. How the underlying multiple
 alignment is made in the first place is the topic of \cref{ch:msa}.
 
 \subsection{``Closely Related, but Not Too Close''}
@@ -3844,7 +3729,7 @@ Seven sequences of length 4; ``75\,\% identity'' means 3 of 4 positions agree.
 Sequences 1 and 2 differ only in the last position, and so do 5, 6 and 7.
 Elimination keeps the first one of each cluster. Similarization takes the
 majority in each column: \seq{VLLV} wins 2:1 in the second cluster; in the
-first, the last position is a tie, and the slide keeps \seq{L}. Weighting can
+first, the last position is a tie; we keep \seq{L}. Weighting can
 also be read as one sequence per cluster with a ``fractional'' last letter:
 \seq{VII}[50\,\% L, 50\,\% I] and \seq{VLL}[33\,\% I, 67\,\% V].
 \end{exbox}
@@ -3861,7 +3746,7 @@ opposite: a high number means a long distance (\cref{fig:pam-blosum-axis}).
 \section{Building a BLOSUM, Step by Step}
 \label{sec:blosum-steps}
 
-The procedure on the slides, for sequences from the BLOCKS database with
+The procedure, for sequences from the BLOCKS database with
 about $x\,\%$ identity:
 \begin{enumerate}
   \item cluster the sequences and merge those with more than $x\,\%$ identity;
@@ -4033,8 +3918,7 @@ D--F & 0     & $2p_Dp_F = 1/6$          & 0   & $-\infty$ & $-\infty$ \\
 N--D gets the highest score: in our data, N and D are aligned three times as
 often as chance predicts. The $-\infty$ entries show again that a real matrix
 needs vastly more data --- with many blocks, the counts $C$ are simply summed
-over all of them (the course script, formulas 3.22--3.24, covers several
-blocks; a larger worked example is in its Appendix C.1.2).
+over all of them.
 \end{exbox}
 
 \section{What BLOSUM62 Looks Like}
@@ -4915,7 +4799,7 @@ than by chance), red = negative.}
 \end{itemize}
 
 \paragraph{Conformational aspects}
-The slides check some entries against chemistry:
+Some entries are easy to check against chemistry:
 \begin{itemize}
   \item leucine $\to$ isoleucine: $+2$ --- both large hydrophobic, almost the
     same shape;
@@ -4948,9 +4832,9 @@ higher number = more closely related \\
 \end{center}
 
 Both have the same goal, and for every PAM there is a BLOSUM ``partner'' that
-leads to similar results. Different sources pair them differently; the
-slides list three versions. Regl recommends the following one, because it is
-based on matrices with similar \emph{relative entropy}:
+leads to similar results. Different sources pair them differently. The pairing below is the
+recommended one, because it is based on matrices with similar
+\emph{relative entropy}:
 
 \begin{figure}[htbp]
 \centering
@@ -4967,7 +4851,7 @@ based on matrices with similar \emph{relative entropy}:
   \node[anchor=east, figred, font=\scriptsize] at (-0.1,-1.05) {number shrinks $\rightarrow$};
 \end{tikzpicture}
 \caption{Corresponding PAM and BLOSUM matrices along the evolutionary
-distance axis (the pairing recommended in the lecture). PAM numbers increase
+distance axis (pairing by similar relative entropy). PAM numbers increase
 with distance, BLOSUM numbers decrease.}
 \label{fig:pam-blosum-axis}
 \end{figure}
@@ -5011,10 +4895,9 @@ answers.
 
 \subsection{Which One? BLOSUM}
 
-\begin{notebox}[title={Regl's advice --- likely exam material}]
-``Clearly BLOSUM!'' Both have pros and cons, but PAM is around mainly for
-historical reasons (``maybe people use PAM because they were always using
-PAM'') and has the drawbacks listed in \cref{ch:pam}. NCBI agrees: ``A number
+\begin{notebox}[title={\titlestar Clearly BLOSUM}]
+Both have pros and cons, but PAM is around mainly for historical reasons ---
+people keep using PAM because they always have --- and it has the drawbacks listed in \cref{ch:pam}. NCBI agrees: ``A number
 of tests \ldots{} suggest that the BLOSUM matrices \ldots{} are superior to
 the PAM matrices for detecting biological relationships'' (NCBI's BLAST
 tutorial).
@@ -5024,8 +4907,7 @@ tutorial).
 In BLAST (\cref{sec:blast}), the matrix is chosen under ``Algorithm parameters
 $\to$ Scoring parameters''. The choice is surprisingly small: PAM30, PAM70,
 PAM250, BLOSUM45, BLOSUM50, BLOSUM62 (the default), BLOSUM80 and BLOSUM90.
-Regl would drop the PAMs, offer more BLOSUMs and allow uploading your own
-matrix. ChimeraX (\cref{sec:chimerax}) offers many more PAMs and BLOSUMs: its
+ChimeraX (\cref{sec:chimerax}) offers many more PAMs and BLOSUMs: its
 3D ``matchmaker'' starts with a \emph{sequence} alignment, because regions with
 high sequence similarity are the ones it tries to superimpose first --- and a
 sequence alignment needs a scoring matrix. The standard matrices can be
@@ -5096,8 +4978,8 @@ is available in BLAST. Everybody uses BLOSUM (and some still use PAM).
 \label{sec:more-alignment}
 
 So far, every column of an alignment is scored with the \emph{same} matrix,
-and alignments compare two sequences. The last slides of the scoring part
-point beyond that; the details follow in later chapters.
+and alignments compare two sequences. Several ideas go beyond that; the
+details follow in later chapters.
 
 \begin{itemize}
   \item \textbf{Profile-based scoring}: the alignment concentrates on
@@ -5142,7 +5024,7 @@ gaps.}
 \label{fig:overlap}
 \end{figure}
 
-``This is not the end'': there are also \emph{repeated matches} and
+And this is not the end: there are also \emph{repeated matches} and
 \emph{nonlinear matches}, all implemented by small changes to the alignment
 algorithms.
 
@@ -5172,14 +5054,9 @@ algorithms.
 \chapter{Tools in Practice: From Sequence to Structure}
 \label{ch:tools}
 
-\lectureref{VO04, ``add-ons'' deck (18 slides). Recording 00:00--31:00: a live
-demo of UniProt, BLAST, AlphaFold and ChimeraX with human and bovine insulin,
-followed by a real research case (METTL3 in bladder cancer).}
-
 The previous chapters explained \emph{how} sequences are compared. This chapter
 shows the tools you actually click on. They come up again and again in the rest
-of the course, and Regl's question about BLAST is a classic in exams. The
-running example asks a simple question: \emph{how similar are human and bovine
+of these notes. The running example asks a simple question: \emph{how similar are human and bovine
 insulin?} Insulin has the same function in humans and in cows, but over time
 mutations have appeared.
 
@@ -5195,7 +5072,7 @@ mutations have appeared.
   \draw[flow] (u) -- (b); \draw[flow] (b) -- (a); \draw[flow] (a) -- (c);
   \draw[flow, dashed] (p) -| (c);
 \end{tikzpicture}
-\caption{The workflow of the lecture demo --- and, as we will see, of a real
+\caption{The workflow of this chapter --- and, as we will see, of a real
 research project. Sequence first, then structure.}
 \label{fig:tool-workflow}
 \end{figure}
@@ -5256,10 +5133,10 @@ statistics on how significant they are. Variants: \texttt{blastp} for proteins,
 \texttt{blastn} for nucleotides, and a few more.
 \end{defbox}
 
-\begin{notebox}[title={Exam classic}]
-Regl once asked a student in a bachelor exam whether BLAST produces local or
-global alignments, and she did not know. The answer is in the name: Basic
-\textbf{Local} Alignment Search Tool.
+\begin{notebox}[title={\titlestar Exam classic}]
+Does BLAST produce local or global alignments? Surprisingly many people get
+this wrong, yet the answer is in the name: Basic \textbf{Local} Alignment
+Search Tool.
 \end{notebox}
 
 Normally BLAST checks your sequence against a whole database (``which known
@@ -5422,7 +5299,7 @@ In a compact core, hydrogen bonds and van der Waals contacts with nearby
 atoms constrain the position of each residue. A flexible loop has fewer
 contacts and can take several shapes, so it often scores lower. Even a
 short helix may be orange if the model has little confidence in it. The
-workflow shown in the lecture returns five predictions per run. Comparing
+AlphaFold Server returns five predictions per run. Comparing
 them helps you see which parts of the prediction are stable.
 
 Check this intuition against \cref{fig:af-insulin}. The most confident
@@ -5445,8 +5322,7 @@ that stretch gives little information about the mature hormone's shape.
 
 \textbf{ChimeraX} (\url{cgl.ucsf.edu/chimerax}), maintained by UCSF, is
 state-of-the-art molecular visualisation and analysis software: 3D matching of
-several proteins and ``tons of chemical calculations''. It is free --- Regl's
-recommendation: ``Just download it, you will use it over and over again.''
+several proteins and ``tons of chemical calculations''. It is free --- just download it, you will use it over and over again.
 Don't confuse it with \emph{Chimera}, its predecessor.
 
 \paragraph{Superimposing two structures with matchmaker}
@@ -5493,7 +5369,7 @@ sequence similarity, but only two proteins at a time.
 \label{sec:mettl3}
 
 The insulin comparison is a toy example. The same workflow is used in a
-current research project in which Regl is involved: a group of medical doctors
+current research project: a group of medical doctors
 from the UK and Austria researching bladder cancer.
 
 \paragraph{The starting point}
@@ -5556,7 +5432,7 @@ METTL3: \textbf{one arginine (R) is missing} compared with the \emph{wild type}
 (Since there are two R's in a row, the gap could equally be placed under the
 other one; both alignments have the same score.) The question: \emph{does this
 deletion influence the binding of the complex to RNA?} The doctors had no
-experience with bioinformatics tools, so they asked Regl.
+experience with bioinformatics tools, so they asked a bioinformatician for help.
 
 \paragraph{The approach}
 Exactly the insulin workflow (\cref{fig:tool-workflow}), first for METTL3 only:
@@ -5602,7 +5478,7 @@ So the connecting sequences were cut out, and the analysis concentrated on the
 \textbf{large domain}: it gives the best 3D prediction, and it contains the
 functional site --- and the mutation. Aligning wild type and mutant first
 showed a striking dissimilarity, but it seems to be caused by the uncertainties
-in the connecting parts. In the lecture comparison, the mutant \textbf{prediction shows a short
+in the connecting parts. In the comparison, the mutant \textbf{prediction shows a short
 $\alpha$-helix} near the missing arginine. That is a hypothesis to test
 in the complex.
 
@@ -5626,9 +5502,6 @@ models and use experimental evidence to test the proposed effect.
 % ==========================================================
 \chapter{Gaps and Dotplots}
 \label{ch:gaps-dotplots}
-
-\lectureref{VO05 (Pairwise alignment, part 1), slides 3--29. Written from the
-slides and the script (Ch.~3.2); no recording yet.}
 
 So far we have scored \emph{columns} in which two letters face each other
 (\cref{ch:scoring,ch:pam,ch:blosum}). Real sequences also gain and lose
@@ -5661,9 +5534,7 @@ AGG-CCAGCA}
 \medskip
 
 Allowing gaps takes us from three matches and six mismatches to
-seven matches, one mismatch and two gaps.\footnote{VO05 slide 4 says one gap
-eliminates six mismatches. There is one gap in each row, and the second
-column still pairs \seq{T} with \seq{G}.} Whether that is a
+seven matches, one mismatch and two gaps. Whether that is a
 good deal depends on \emph{how nature treats gaps}: if insertions and
 deletions (\textbf{indels}, \cref{tab:mutations}) are common, alignment~2 is
 the better story; if they are very rare, alignment~1 is. So gaps need scores
@@ -5690,8 +5561,8 @@ explanations. An affine penalty captures this by charging more for the
 first dash than for each additional dash in that gap.
 \end{intbox}
 
-The lecture uses empirical rules of thumb for these costs. The script gives
-a probabilistic intuition. If opening has probability $2^{-d}$ and each
+In practice, gap costs are empirical rules of thumb. A probabilistic view
+gives some intuition. If opening has probability $2^{-d}$ and each
 continuation has probability $2^{-e}$, the log base 2 of the product for
 $l$ dashes is $-d-(l-1)e$. This accounts for opening and continuing. A
 full probability model would also specify how the gap ends.
@@ -5743,7 +5614,7 @@ further dash cheaper still.}
 \end{figure}
 
 \Needspace{10\baselineskip}
-\begin{exbox}[title={Linear vs affine on the same alignment (VO05, slide 8)}]
+\begin{exbox}[title={Linear vs affine on the same alignment}]
 Take
 
 \alnblock{%
@@ -5763,9 +5634,9 @@ $s(\mathrm{C},\mathrm{C}) + s(\mathrm{A},\mathrm{A}) + s(\mathrm{C},\mathrm{C})
 + s(\mathrm{C},\mathrm{G}) = 9 + 4 + 9 - 3 = 19$, so the alignment scores
 $19 - 20 = -1$ with the linear and $19 - 18 = +1$ with the affine
 penalty.\footnote{The letters are read as amino acids here, just to have
-numbers; the slide leaves the substitution part open.}
+numbers.}
 
-A second example (slide 7) with many small gaps,
+A second example with many small gaps,
 \seq{CA----TTG-C-C--T}: affine ($d = 5$, $e = 2$) charges
 $(5+2+2+2) + 5 + 5 + (5+2) = 28$, linear ($d = 3$) charges $8 \cdot 3 = 24$.
 Affine punishes many short gaps and forgives few long ones.
@@ -5787,14 +5658,14 @@ Each choice has a catch:
     for example, in BLAST.
 \end{itemize}
 
-VO05 slide 10 recommends \textbf{concave} penalties for the best results
-and \textbf{affine} penalties for the best trade-off between speed and
-quality. It advises avoiding constant and linear penalties in practice.
+The rule of thumb: \textbf{concave} penalties give the best results,
+\textbf{affine} penalties the best trade-off between speed and quality.
+Avoid constant and linear penalties in practice.
 
 In NCBI BLAST the gap costs are chosen from a short menu, and \emph{which}
 costs are offered depends on the substitution matrix you picked --- gap
 penalties only make sense relative to the scale of the substitution
-scores.\footnote{Not on the slides, but a classic trap: BLAST writes gap costs
+scores.\footnote{A classic trap: BLAST writes gap costs
 as ``existence $a$, extension $b$'' and charges $a + b\,l$ for a gap of length
 $l$. The default for BLOSUM62, ``11, 1'', therefore corresponds to $d = 12$,
 $e = 1$ in the $-d - (l-1)e$ notation of these notes.}
@@ -5802,10 +5673,10 @@ $e = 1$ in the $-d - (l-1)e$ notation of these notes.}
 \subsection{Gap Penalties Change the Alignment}
 
 How strongly the gap penalty shapes the result is best seen on a real pair of
-protein fragments. The script aligns the same two sequences globally with
+protein fragments. Here the same two sequences are aligned globally with
 BLOSUM62 and three gap settings:
 
-\begin{exbox}[title={Same sequences, three gap penalties (VO05 slide 12, script Ch.~3.2)}]
+\begin{exbox}[title={Same sequences, three gap penalties}]
 \small
 Affine, $d = 20$, $e = 1$ --- \emph{one} long gap, many mismatches:
 
@@ -5829,7 +5700,7 @@ All three are optimal for their setting (scores 66, 98 and 73; for the two
 linear settings there are a few other alignments with the same score).
 \end{exbox}
 
-VO05 slide 13 asks what happens as you turn the gap penalty up:
+What happens as you turn the gap penalty up?
 \begin{description}[nosep]
   \item[Too low] Gaps appear everywhere to avoid mismatches, making the alignment useless.
   \item[Just right] The penalty gives the best compromise between gaps and mismatches.
@@ -5967,7 +5838,7 @@ stretch also matches its own reverse complement, the two diagonals form an
 X over that stretch (a DNA \textbf{palindrome}). A block moved elsewhere
 (a \textbf{translocation}) still draws a diagonal, but out of order.
 
-\begin{exbox}[title={Predict the dotplot! (VO05, slide 22)}]
+\begin{exbox}[title={Predict the dotplot!}]
 Sequence $B$ is built from $A$ by three edits: a piece of $A$ is
 \textbf{deleted}, a later piece is \textbf{inverted}, and a piece near the end
 is \textbf{duplicated}. Try to sketch the dotplot before looking at
@@ -6097,7 +5968,7 @@ The axes follow our matrix convention throughout.}
     and flipped --- many genes stayed on the same arm but were
     rearranged inside it by many inversions (\cref{fig:drosophila-dotplot}).
   \item \textbf{Even languages:} a dotplot of the same text in two languages
-    in the lecture shows more shared stretches for German and English
+    shows more shared stretches for German and English
     than for Spanish and English. The choice of text matters too.
 \end{itemize}
 
@@ -6174,7 +6045,7 @@ pair on average (BLOSUM62). Computed from UniProt
     }
   \end{scope}
 \end{tikzpicture}
-\caption{Schematic of the pattern in Clark et al.\ (2007), VO05 slide 28.
+\caption{Schematic of the pattern in Clark et al.\ (2007).
 Columns follow \emph{D.~melanogaster} gene order on arms B and C, rows the
 named species. Even when blocks flip (red) or change order, most stay
 within their arm. Segments illustrate the pattern, not measured coordinates.}
@@ -6193,7 +6064,7 @@ alignment is the best path.
   \item what one gap is (a run of dashes) and why gaps stand for indels;
   \item linear $-ld$ vs affine $-d-(l-1)e$, plus constant and concave; why
     affine is biologically more plausible; compute both for a given alignment;
-  \item the lecture's recommendation (concave best, affine best trade-off,
+  \item the rule of thumb (concave best, affine best trade-off,
     avoid constant and linear); gap penalties are heuristics;
   \item what happens with gap penalties that are too low or too high;
   \item how a dotplot is built; $k$-mers and similarity for long sequences;
@@ -6207,9 +6078,6 @@ alignment is the best path.
 % ==========================================================
 \chapter{Global Alignment: Dynamic Programming and Needleman--Wunsch}
 \label{ch:global}
-
-\lectureref{VO05 (Pairwise alignment, part 1), slides 30--53. Written from the
-slides and the script (Ch.~3.3.1); no recording yet.}
 
 \Cref{tab:num-alignments} showed that two sequences of length 100 allow more than
 $10^{58}$ pairings --- trying them all is out of the question. And yet the
@@ -6376,11 +6244,11 @@ align. To recover the columns that earned those points, follow the
 winning moves back to the origin. There are two ways to recover them.
 
 \begin{enumerate}
-  \item \textbf{Keep track while filling.} Set up a second matrix $T$ (called $B$ on the slides) of the
+  \item \textbf{Keep track while filling.} Set up a second matrix $T$ (often called $B$) of the
     same size and store in $T(i,j)$ \emph{where} the maximum came from
     (\emph{diag}, \emph{up} or \emph{left}). The borders get $T(i,0) =
     \textit{up}$, $T(0,j) = \textit{left}$ and $T(0,0) = \textit{done}$
-    ($\Omega$ on the slides), so that a path that hits the border slides
+    (often written $\Omega$), so that a path that hits the border slides
     along it to the corner.
   \item \textbf{Re-calculate on the way back.} No $T$ needed: at $(i,j)$,
     recompute the three candidates and check which one gives the stored
@@ -6420,7 +6288,7 @@ $(i,j) \gets (n,m)$\;
 \subsection{Ties: More Than One Optimal Alignment}
 
 Sometimes two of the three candidates are equally good. Say we are filling
-$S(i,j)$ with the illustrative candidates from slide 41, a mismatch
+$S(i,j)$ with some illustrative candidate values, a mismatch
 with $s(a_i,b_j) = -2$ and $d = 4$:
 \[
   S(i,j) = \max\{35 - 2,\; 37 - 4,\; 26 - 4\} = \max\{33, 33, 22\} = 33 .
@@ -6445,7 +6313,7 @@ $(0,0)$. It aligns the two sequences \textbf{end to end} --- every letter of
 both sequences appears in the alignment.
 \end{defbox}
 
-\begin{exbox}[title={Needleman--Wunsch by hand: \seq{SEND} vs \seq{AND} (VO05, slides 49--53)}]
+\begin{exbox}[title={Needleman--Wunsch by hand: \seq{SEND} vs \seq{AND}}]
 \textbf{Givens:} $B$ = \seq{SEND} (columns), $A$ = \seq{AND} (rows),
 BLOSUM62, linear gap penalty $d = 10$. Use this slice
 of the scoring matrix. Try filling $S$ before looking at \cref{fig:send-and}.
@@ -6493,12 +6361,7 @@ SEND}
 
 Check: $s(\mathrm{S},\mathrm{A}) - d + s(\mathrm{N},\mathrm{N}) +
 s(\mathrm{D},\mathrm{D}) = 1 - 10 + 6 + 6 = 3$. This alignment is the only
-optimal one.\footnote{On slide 53 two cells of the completed matrix are off:
-row \seq{N}, column \seq{E} shows $-1$ instead of $1$ (diagonal
-$1 + s(\mathrm{N},\mathrm{E}) = 1 + 0$), and row \seq{D}, column \seq{E} shows
-$-11$ instead of $-7$ (diagonal $-9 + s(\mathrm{D},\mathrm{E}) = -9 + 2$). The
-highlighted traceback and final score are correct. The slide's output
-rule swaps left and up. With $A$ on rows, a left step emits a gap in $A$.}
+optimal one.\footnote{With $A$ on the rows, a left step emits a gap in $A$.}
 \end{exbox}
 
 \begin{figure}[htbp]
@@ -6555,7 +6418,7 @@ bottom-right corner to $(0,0)$; the horizontal step is the gap opposite
 
 \subsection{A Bigger Example: THISLINE vs ISALIGNED}
 
-The summary example of the slides aligns \seq{THISLINE} with
+A bigger example aligns \seq{THISLINE} with
 \seq{ISALIGNED}, again with BLOSUM62, but with a much cheaper linear gap
 penalty $d = 4$. \Cref{fig:thisline} shows the full matrix. The optimal
 score is 7, and the traceback gives
@@ -6569,13 +6432,7 @@ for five gap positions. Reading the path in \cref{fig:thisline} from the top:
 \seq{T} and \seq{H} are skipped (two vertical steps along column 0),
 \seq{IS} matches \seq{IS}, a gap opens in \seq{THISLINE} between \seq{S} and
 \seq{L} (opposite \seq{A}), \seq{LI} matches, another gap opposite \seq{G},
-\seq{NE} matches, and the final \seq{D} hangs over the end.\footnote{The slide
-remarks that two paths lead to the $-18$ in row \seq{H}, column \seq{N}
-(``aligning N with H, or a gap above N''). With $d = 4$ only the diagonal gives
-$-18$ ($-19 + s(\mathrm{H},\mathrm{N}) = -19 + 1$); the left neighbour gives
-$-17 - 4 = -21$. A genuine tie sits one cell to the left: the $-17$ in row
-\seq{H}, column \seq{G} is reached diagonally ($-15 - 2$) and from the left
-($-13 - 4$). Neither cell lies on the optimal path.}
+\seq{NE} matches, and the final \seq{D} hangs over the end.
 
 \begin{figure}[htbp]
 \centering
@@ -6770,9 +6627,6 @@ of \seq{ISALIGNED}.}
 % ==========================================================
 \chapter{Local Alignment, Affine Gaps and Other Variants}
 \label{ch:local}
-
-\lectureref{VO05 (Pairwise alignment, part 1), slides 54--69. Written from the
-slides and the script (Ch.~3.3.1--3.3.2); no recording yet.}
 
 Needleman--Wunsch insists on aligning \emph{everything}. Often that is
 exactly wrong: a gene sits somewhere inside a long genome, two proteins share
@@ -7088,9 +6942,8 @@ would still find the mathematical optimum, but its biological interpretation
 would suffer. For exact log-odds scores the background mean is minus a
 relative entropy (\cref{ch:logodds}), up to a positive scale factor.
 
-Like NW, SW guarantees the best score under the chosen rules. VO05
-slide 59 says local alignment is used by a wide margin more often than
-global alignment, since most projects look for local matches. A classic
+Like NW, SW guarantees the best score under the chosen rules. In practice,
+local alignment is used far more often than global alignment, since most projects look for local matches. A classic
 question is whether a gene has a homolog in another genome. When
 searching a large database, we often trade the guarantee for speed
 (\cref{ch:fast-search}).
@@ -7138,7 +6991,7 @@ propagate three:
   \item $G_A(i,j)$: best score up to $(i,j)$ ending with a \textbf{gap in
     $A$} (the last column is a dash over $b_j$).
 \end{itemize}
-(The script calls them $G_d$, $G_y$ and $G_x$.)
+(Other texts call them $G_d$, $G_y$ and $G_x$.)
 
 \begin{thmbox}[title={Recursions with affine gap penalty (global)}]
 \begin{align*}
@@ -7181,7 +7034,7 @@ hidden Markov model in \cref{ch:hmm}.}
 \label{fig:gotoh-states}
 \end{figure}
 
-The script forbids switching directly between opposite gaps. This is a
+These recursions forbid switching directly between opposite gaps. This is a
 \emph{model choice}. The earlier scan over all lengths allows such a
 switch.\footnote{To allow it here, include $G_A(i-1,j)-d$ in the maximum
 for $G_B$ and $G_B(i,j-1)-d$ in that for $G_A$. Comparing a mismatch
@@ -7222,7 +7075,7 @@ story than two independent deletions --- exactly what the affine penalty
 was designed to express.
 \end{exbox}
 
-\paragraph{Implementation detail beyond the slides}
+\paragraph{Implementation detail (optional)}
 For \textbf{local affine alignment}, give $G_D$ zero borders and a zero
 restart option. Leave both gap-state borders at $-\infty$. With positive
 opening cost we can start traceback at the largest $G_D$ entry and stop
@@ -7365,7 +7218,7 @@ a non-empty overlap. For instance, \seq{GACT} and \seq{CTAG} share
       {right/bottom border to\\ top/left border};
   \end{scope}
 \end{tikzpicture}
-\caption{Where the traceback starts and ends (after VO05, slide 69). Global:
+\caption{Where the traceback starts and ends. Global:
 always from the bottom-right to the top-left corner. Local: from the maximum
 to the first zero. End-to-end: from a cell in the right or bottom border to a
 cell in the top or left border.}
@@ -7375,7 +7228,7 @@ cell in the top or left border.}
 \Needspace{12\baselineskip}
 \subsection{Practice: Same Pair, Four Alignments}
 
-Use the scoring scheme from UE04 on $A=\seq{TAGC}$ and $B=\seq{TAGCCA}$.
+Try all four variants on $A=\seq{TAGC}$ and $B=\seq{TAGCCA}$.
 Matches score $+2$ and mismatches $-1$. Use $d=2$ for both gap models
 and $e=1$ for affine gaps. Find all optimal tracebacks in each case.
 
@@ -7439,9 +7292,6 @@ them can be combined with linear or affine gap penalties.}
 \chapter{Fast Database Search: FASTA, BLAST and BLAT}
 \label{ch:fast-search}
 
-\lectureref{VO06 (Pairwise alignment, part 2), slides 2--26. Written from the
-slides; no recording yet.}
-
 In \cref{sec:blast} we read a BLAST alignment. How did the program find
 it among millions of sequences? Imagine searching a book for a half-remembered
 sentence. A few distinctive words can point you straight to the right page.
@@ -7458,7 +7308,7 @@ missing the optimum.
 \section{The Key Observation: Seeds}
 
 Alignments of real, clearly related sequences nearly always contain short
-stretches that match \emph{perfectly}, without any gap. The slides show two
+stretches that match \emph{perfectly}, without any gap. Take two
 proteins with a common fold called a TIM barrel (\cref{fig:tim-barrel}) from remotely related organisms
 with only 45\,\% overall identity --- and still several gapless identical runs
 of four or more amino acids. \Cref{fig:insulin-seeds} shows the same effect
@@ -7544,7 +7394,7 @@ Slide a window of length $k$ across the query one position at a time.
 Look for these overlapping words (\textbf{$k$-mers}) in the database.
 Each hit gives a pair of starting coordinates. Extend promising hits in
 both directions, score the surrounding letters and see which stretches can
-be joined. The lecture uses $k=2$ for proteins and $k=6$ for DNA in FASTA.
+be joined. Typical word sizes in FASTA are $k=2$ for proteins and $k=6$ for DNA.
 
 \begin{figure}[htbp]
 \centering
@@ -7588,7 +7438,7 @@ score seen so far, the extension stops (it is not worth pursuing), and the
 alignment is trimmed back to the position of the \textbf{maximum}. This is
 called \textbf{X-drop} extension.
 
-\begin{exbox}[title={X-drop extension to the left (VO06, slide 7)}]
+\begin{exbox}[title={X-drop extension to the left}]
 \textbf{Givens:} a seed ending in \seq{QEH}/\seq{QEH}, extended to the left.
 Scores from BLOSUM62, threshold $X = 2$ (stop once the score is more than 2
 below the best so far).
@@ -7639,15 +7489,15 @@ which falls more than $X = 2$ below the maximum.}
 \paragraph{Gaps during extension}
 Extending a seed letter by letter along its diagonal gives an
 \textbf{ungapped} extension. A \textbf{gapped} extension allows the path to
-leave the diagonal. The lecture draws a band around the seed
+leave the diagonal. The simplest version is a band around the seed
 (\cref{sec:banded}). In gapped BLAST the score drop limits which cells
 are explored, so that region can widen and narrow.
 
 \section{FASTA}
 
-FASTA (Pearson and Lipman)\footnote{The slide dates FASTA to 1983; that is
-the year of the word-based method of Wilbur and Lipman it builds on. FASTA's
-predecessor FASTP appeared in 1985, FASTA itself in 1988.} was the original
+FASTA (Pearson and Lipman)\footnote{FASTA builds on the word-based method
+of Wilbur and Lipman (1983). Its predecessor FASTP appeared in 1985, FASTA
+itself in 1988.} was the original
 idea to speed up alignment by checking only ``promising'' candidates. Its
 four steps are best shown on a dotplot (\cref{fig:fasta-steps}):
 
@@ -7703,7 +7553,7 @@ four steps are best shown on a dotplot (\cref{fig:fasta-steps}):
   \end{scope}
 \end{tikzpicture}
 \caption{FASTA's four steps, drawn as dotplots of query against one database
-sequence (VO06 slide~9). The star marks the strongest region.}
+sequence. The star marks the strongest region.}
 \label{fig:fasta-steps}
 \end{figure}
 
@@ -7725,7 +7575,7 @@ neighbourhoods, then scans the database for exact occurrences of the
 listed words. Each hit points back to a query position.
 \end{defbox}
 
-\begin{exbox}[title={BLAST word list for \seq{RQCSAGW} (VO06, slide 12)}]
+\begin{exbox}[title={BLAST word list for \seq{RQCSAGW}}]
 \textbf{Givens:} query \seq{RQCSAGW}, $k = 2$, BLOSUM62, keep words with
 score $> T = 8$. The six query words are \seq{RQ}, \seq{QC}, \seq{CS},
 \seq{SA}, \seq{AG}, \seq{GW}; each is compared with all $20^2 = 400$ 2-mers.
@@ -7760,13 +7610,7 @@ word & self-score & neighbourhood (score $> 8$) \\
 \end{center}
 
 With the strict cut-off we obtain $1+9+9+0+1+13=33$ entries.
-Using $\ge 8$ instead gives 49, including \seq{SA}.\footnote{The slide
-says ``keep all with a score $> T = 8$'' in one place and ``score
-$\ge 8$'' in another; its lists follow ``$> 8$''. The \seq{QC} list on the slide
-lacks \seq{HC} ($s(\mathrm{Q},\mathrm{H}) + s(\mathrm{C},\mathrm{C}) = 0 + 9 =
-9$), and the check ``CS--CQ: $9 + 5 = 14$'' uses a wrong value for
-$s(\mathrm{S},\mathrm{Q})$, which is 0 in BLOSUM62 --- the pair scores 9, still
-enough to be kept.}
+Using $\ge 8$ instead gives 49, including \seq{SA}.
 \end{exbox}
 
 \begin{intbox}
@@ -7788,8 +7632,8 @@ BLAST, 1997) is the basis of today's NCBI web service and adds two ideas:
     distance (40 positions in the original paper). Single random hits are
     ignored, which saves most of the extension work;
   \item \textbf{gapped alignment:} promising ungapped hits are extended with a
-    restricted dynamic programme around the seed (drawn as banded SW
-    on the slides).
+    restricted dynamic programme around the seed (think of it as
+    banded SW).
 \end{itemize}
 Compatible nearby pieces can then be joined if the intervening
 alignment scores well enough.
@@ -7855,9 +7699,8 @@ Seed        & Exact words          & High-scoring words   & Indexed genomic word
 Extension   & Banded alignment     & Ungapped or gapped   & Chains local matches \\
 \bottomrule
 \end{tabular}
-\caption{The lecture comparison (VO06 slide 17), followed by algorithm
-details. Slide 18 orders the methods from slow to fast as exhaustive
-search, NW/SW, FASTA, BLAST, BLAT.}
+\caption{FASTA, BLAST and BLAT compared, followed by algorithm details.
+From slow to fast: exhaustive search, NW/SW, FASTA, BLAST, BLAT.}
 \label{tab:fasta-blast-blat}
 \end{table}
 In an actual search, sensitivity and speed depend on the input, the
@@ -7907,7 +7750,7 @@ organisms to include \emph{before} examining the hits. Select the expected
 similarity range, then check the matrix, gap costs and repeat filters.
 A smaller search space changes the E-value (\cref{sec:evalue}).
 
-\begin{exbox}[title={Where can we find homeoboxes? (VO06, slide 24)}]
+\begin{exbox}[title={Where can we find homeoboxes?}]
 A \textbf{homeobox} encodes a protein region called the \textbf{homeodomain}.
 Many homeobox genes regulate development. For example, Hox genes help
 specify which body segments of a fly become head, thorax or abdomen.
@@ -7947,9 +7790,6 @@ query positions aligned at least once.
 % ==========================================================
 \chapter{Is the Hit Real? Significance, Homology and Remote Relatives}
 \label{ch:significance}
-
-\lectureref{VO06 (Pairwise alignment, part 2), slides 27--54. Written from the
-slides; no recording yet.}
 
 An alignment can score well even when the sequences are unrelated.
 A large database gives chance many opportunities to surprise us. So the real question after every search is:
@@ -8014,8 +7854,8 @@ common ancestry.
   \node[font=\scriptsize, accent, anchor=west] at (axis cs:30,88) {curve: $480\,L^{-0.32(1+e^{-L/1000})}$};
 \end{axis}
 \end{tikzpicture}
-\caption{Can we infer homology from identity? Rule of thumb after Rost (1999),
-illustrating VO06 slide 28. Above the curve, homology is likely. Below it lies
+\caption{Can we infer homology from identity? Rule of thumb after Rost (1999).
+Above the curve, homology is likely. Below it lies
 the twilight zone; below about 20\,\% identity (midnight zone), sequence alone
 cannot tell. The curve gives about 72\,\% for $L = 20$, 29\,\% for $L = 100$ and
 22\,\% for $L = 200$.}
@@ -8030,7 +7870,7 @@ Conversely, short or repetitive sequences can look similar by chance.
 \label{sec:evalue}
 
 Every BLAST hit comes with an \textbf{E-value}, and every user knows ``the
-lower, the better''. For example (from the slides):
+lower, the better''. For example:
 
 \begin{center}
 \ttfamily\footnotesize
@@ -8051,7 +7891,7 @@ size turn up something equally good in unrelated sequences?
 \begin{defbox}[title={One comparison versus a whole search}]
 For one random comparison, $p=\Pr(\text{score}\ge x\mid\text{null model})$
 is the tail probability at the observed score $x$. Count one hit each
-time a comparison reaches $x$. In the lecture's model of $N$ comparisons
+time a comparison reaches $x$. In a simple model of $N$ comparisons
 with the same $p$, the expected count is
 \[
   E= Np. \qquad \text{For unequal probabilities, } E=\sum_{r=1}^N p_r.
@@ -8080,7 +7920,7 @@ Only for small $E$ is this probability close to $E$. Neither number gives
 the probability that the observed sequences are unrelated.
 \end{notebox}
 
-\paragraph{BLAST search space (beyond the lecture)}
+\paragraph{BLAST search space (optional)}
 BLAST estimates the number of high-scoring local matches. In the standard
 approximation, $E\approx K m_{\rm eff}n_{\rm eff}e^{-\lambda x}
 =m_{\rm eff}n_{\rm eff}2^{-b}$, where $b=(\lambda x-\ln K)/\ln 2$
@@ -8092,17 +7932,17 @@ search space, one extra bit halves $E$.
 \centering\small
 \begin{tabular}{@{}lp{10cm}@{}}
 \toprule
-\textbf{E-value} & \textbf{Lecture rule of thumb for large databases} \\
+\textbf{E-value} & \textbf{Rule of thumb for large databases} \\
 \midrule
 $10^{-50}$, $10^{-100}$ & Sequences close to identical. \\
 $<10^{-30}$ & ``Makes me happy.'' \\
 $10^{-30}$ to $0.01$ & Acceptable, potentially homologous genes. A long
 list with gradually weaker E-values may point to a gene family. Look
 more closely around $10^{-5}$ to $10^{-4}$. \\
-$>0.01$ & ``Away with it.'' Above $0.1$, the slide treats the alignment as useless. \\
+$>0.01$ & ``Away with it.'' Above $0.1$, the alignment is useless. \\
 \bottomrule
 \end{tabular}
-\caption{Practical cut-offs for typical large databases (VO06 slide 33).}
+\caption{Practical cut-offs for typical large databases.}
 \label{tab:evalue}
 \end{table}
 
@@ -8116,8 +7956,8 @@ also tend to give larger E-values because they can earn fewer points.
 Even a perfect match to \seq{RRRKR} may recur in many unrelated proteins.
 
 \paragraph{Reproducing a database search}
-In UE05, the apparent origin of a sequence changes depending on how
-it is searched. Record the query accession or sequence, the program
+The same query can seem to come from different organisms, depending on the
+program, the database and the date of the search. Record the query accession or sequence, the program
 variant, database and date, matrix, gap penalties and filters. When the
 top hit is engineered or covers just a short region, inspect the aligned
 coordinates and annotation before drawing a conclusion about the organism.
@@ -8135,7 +7975,7 @@ positions tolerate change. This can reveal more distant relatives.
 
 \subsection{What Is a Profile?}
 
-\begin{exbox}[title={From sequences to a profile (VO06, slide 37)}]
+\begin{exbox}[title={From sequences to a profile}]
 Take some related sequences, align them (a multiple alignment,
 \cref{ch:msa}) and count the relative frequencies in every column (gaps are
 omitted here). Entries are percentages.
@@ -8193,13 +8033,13 @@ in \cref{sec:pssm}.
     {first round: close relatives\\ later rounds: more distant hits};
 \end{tikzpicture}
 \caption{PSI-BLAST: each round's hits are turned into a profile, which is
-used for the next search (VO06, slide 36). Only hits meeting the
+used for the next search. Only hits meeting the
 inclusion criterion contribute to the update.}
 \label{fig:psiblast}
 \end{figure}
 
-Stop when no new sequences qualify for inclusion. The lecture suggests
-checking after five to seven rounds. Convergence is not guaranteed.
+Stop when no new sequences qualify for inclusion. As a rule of thumb,
+check after five to seven rounds. Convergence is not guaranteed.
 PSI-BLAST runs, for example, at NCBI (choose ``PSI-BLAST'' as the algorithm
 in protein BLAST) and at EMBL-EBI.
 
@@ -8240,16 +8080,15 @@ families (\url{prosite.expasy.org}), writes such patterns in a simple grammar.
 
 \begin{exbox}[title={Reading PROSITE patterns}]
 \begin{itemize}
-  \item \texttt{S-G(2)-[AS]}: Ser, Gly, Gly, then Ala or Ser.\footnote{The
-    slide translates \texttt{[AS]} as ``Ala or Gly''; \texttt{S} is Ser.}
+  \item \texttt{S-G(2)-[AS]}: Ser, Gly, Gly, then Ala or Ser.
   \item \texttt{N-\{P\}-[ST]-\{P\}}: Asn, anything but Pro, Ser or Thr,
     anything but Pro --- the classic site where sugar chains are attached to
     proteins (N-glycosylation).
   \item \texttt{[AC]-x-V-x(4)-\{ED\}}: Ala or Cys, any, Val, four arbitrary
     residues, then anything but Glu or Asp.
 \end{itemize}
-Quick check with the HoxA11 pattern \texttt{Y-S-[SA]-x-[LVIM]} from the
-slides: \seq{YSAGL} and \seq{YSSWV} match; \seq{YSTGL} does not (\seq{T} is not
+Quick check with the HoxA11 pattern \texttt{Y-S-[SA]-x-[LVIM]}:
+\seq{YSAGL} and \seq{YSSWV} match; \seq{YSTGL} does not (\seq{T} is not
 in \texttt{[SA]}), and neither does \seq{YASGL} (the order matters).
 \end{exbox}
 
@@ -8288,16 +8127,15 @@ GSHLVEALYLVCGERGFFYTPKTFVNQHLC}
 
 A global path cannot match both pieces in their new order. Two local
 matches can reveal the move, but BLAST does not label the rearrangement.
-Now reverse letters 3--26 instead.\footnote{VO06 slide 50 prints
-\seq{EVHLS}. Reversing the indicated segment gives \seq{EVLHS}.
-This is a string exercise. A DNA inversion takes the reverse complement.}
+Now reverse letters 3--26 instead.\footnote{This is a string exercise. A DNA
+inversion takes the reverse complement.}
 
 \alnblock{%
 FVNQHLCGSHLVEALYLVCGERGFFYTPKT\\
 FVYFFGREGCVLYLAEVLHSGCLHQNTPKT}
 
 The ends \seq{FV} and \seq{TPKT} survive, but the reversed block no
-longer runs in the direction a protein alignment follows. The slide's search highlights \seq{TPKT}. To spot rearrangements, inspect
+longer runs in the direction a protein alignment follows. A BLAST search of the two strings highlights \seq{TPKT}. To spot rearrangements, inspect
 both orientations in a dotplot (\cref{sec:dotplots}) or use a dedicated
 genome comparison tool such as Strudel.
 
@@ -8305,7 +8143,7 @@ genome comparison tool such as Strudel.
 Are PCNA (the human sliding clamp) and the $\beta$ subunit of
 \emph{E.~coli} DNA polymerase~III (the bacterial one) similar
 (\cref{fig:pcna})? By
-sequence alone the evidence is weak (slide 51 reports $E=0.18$). By 3D
+sequence alone the evidence is weak (BLAST reports $E=0.18$). By 3D
 structure: yes --- both form six-domain rings from different numbers of protein chains. If structure matters,
 \textbf{check structural similarity} (from PDB coordinates, or from a
 predicted structure, \cref{sec:alphafold}). Here PSI-BLAST can help to bridge
@@ -8313,7 +8151,7 @@ the gap at sequence level.
 
 \paragraph{A final warning: good alignment, but useless}
 Align \seq{wecansaythataloisreglisaniceguy} with
-\seq{noyoucannotsaythataloisisareallyniceguy}. VO06 slide 54 reports $E=2\cdot10^{-8}$ for these strings:
+\seq{noyoucannotsaythataloisisareallyniceguy}. BLAST reports $E=2\cdot10^{-8}$ for these strings:
 
 \alnblock{%
 -----WECAN---SAYTHATALOIS---REGLISANICEGUY\\
@@ -8348,9 +8186,6 @@ encoded, which may be quite different from the one we meant to ask.
 \chapter{Multiple Sequence Alignment I: What It Is and How to Score It}
 \label{ch:msa}
 
-\lectureref{VO07 (Multiple alignment, part 1), slides 1--33. Written from the
-slides and the script (Ch.~4, multiple alignment); no recording yet.}
-
 A pairwise alignment compares two sequences. But a single pair says little:
 is a conserved position conserved because it matters, or because these two
 happened to be close relatives? Line up \emph{many} members of a family and
@@ -8370,7 +8205,7 @@ All rows have length $L$, no column is entirely gaps, and residues in
 one \textbf{column} are assumed to share an evolutionary origin or role.
 \end{defbox}
 
-The lecture's example is the \textbf{TIM barrel}, named after the enzyme
+A classic example is the \textbf{TIM barrel}, named after the enzyme
 triose phosphate isomerase (TIM). It is one of the most common folds in
 nature: eight $\beta$-strands form a barrel surrounded by eight
 $\alpha$-helices, and variations of it are used by many unrelated enzymes.
@@ -8439,8 +8274,7 @@ of edits. Either way, the table can guide the order of alignment.
 \section{Scoring an MSA: The Problem}
 
 For two proteins we can count identities ($17/22\approx77\,\%$) or
-positives ($19/22\approx86\,\%$).\footnote{VO07 slide 13 gives
-$90\,\%$ for $19/22$. The fraction is $86.36\,\%$ to two decimals.}
+positives ($19/22\approx86\,\%$).
 But what should a column of \seq{A}, \seq{A}, \seq{C}, \seq{T}, \seq{A}
 earn? A matrix entry $s(a,b)$ takes only two letters. We could compare
 each letter with the most common one, measure the uncertainty in a column
@@ -8451,7 +8285,7 @@ or score every pair. Those choices answer different questions.
 \small
 \begin{tabular}{@{}p{2.4cm}p{6.2cm}p{5.3cm}@{}}
 \toprule
-\textbf{score} & \textbf{idea} & \textbf{verdict on the slides} \\
+\textbf{score} & \textbf{idea} & \textbf{verdict} \\
 \midrule
 sum of pairs & add up the pairwise scores of all pairs of rows; maximise &
   most ``natural'', simplest and by far the most used \\
@@ -8465,7 +8299,7 @@ others & NorMD (includes functional aspects and dotplot scores), many more
   heuristics & --- \\
 \bottomrule
 \end{tabular}
-\caption{Ways to score a multiple alignment (VO07, slide 15).}
+\caption{Ways to score a multiple alignment.}
 \label{tab:msa-scores}
 \end{table}
 
@@ -8486,7 +8320,7 @@ others & NorMD (includes functional aspects and dotplot scores), many more
 \end{itemize}
 \end{defbox}
 
-\begin{exbox}[title={Consensus score to a sequence (VO07, slide 17)}]
+\begin{exbox}[title={Consensus score to a sequence}]
 \textbf{Givens:} the MSA below; to have numbers: match $+1$, mismatch $-1$,
 letter against gap $-2$.
 
@@ -8503,7 +8337,7 @@ $s(\mathrm{G},\mathrm{G}) + s(-,\mathrm{G}) + s(\mathrm{G},\mathrm{G}) = 1 - 2 +
 = 0$. All six columns: $3 + 1 + 3 + 0 + 1 + 1 = 9$.
 \end{exbox}
 
-\begin{exbox}[title={Consensus score to a profile (VO07, slide 19)}]
+\begin{exbox}[title={Consensus score to a profile}]
 \textbf{Givens:} \seq{ATGG}, \seq{ATGA}, \seq{AGGA}, \seq{ATGG}; same scores.
 The profile consensus is \seq{A [.75T .25G] G [.5A .5G]}.
 
@@ -8565,7 +8399,7 @@ Every column with a 2:1 split has $-(\tfrac{2}{3}\log_2\tfrac{2}{3} +
 Entropy depends on frequencies and ignores the identities of the
 symbols. A 50:50 split is more uncertain than a 90:10 split. A column \seq{I}/\seq{L} (two similar hydrophobic amino acids)
 gets the same entropy as \seq{I}/\seq{D}. For proteins that throws away all
-the knowledge of PAM and BLOSUM --- which is why the slides recommend it for
+the knowledge of PAM and BLOSUM --- which is why it is recommended for
 DNA only.
 \end{notebox}
 
@@ -8588,7 +8422,7 @@ With linear costs we can sum by pairs or by columns. With affine costs,
 first remove double gaps in each projected pair, then score its gap runs.
 A double gap can hide the fact that two dashes belong to the same run.
 
-\begin{exbox}[title={Sum of pairs, column by column (VO07, slides 23--24)}]
+\begin{exbox}[title={Sum of pairs, column by column}]
 \textbf{Givens:}
 
 \alnblock{%
@@ -8686,8 +8520,7 @@ centre. Choosing the consensus as that centre recovers the consensus score.
 
 \begin{exbox}[title={One mutation, counted once or six times}]
 A column with \seq{N}, \seq{N}, \seq{N}, \seq{C}, \seq{C} in sequences 1--5,
-and a tree that groups 1, 2, 3 on one side and 4, 5 on the other (VO07,
-slide 28). With match $+1$ and mismatch $-1$:
+and a tree that groups 1, 2, 3 on one side and 4, 5 on the other. With match $+1$ and mismatch $-1$:
 \begin{itemize}
   \item \textbf{sum of pairs:} 3 \seq{N}/\seq{N} pairs, 1 \seq{C}/\seq{C} pair,
     $3 \cdot 2 = 6$ \seq{N}/\seq{C} pairs: $3 + 1 - 6 = -2$;
@@ -8762,9 +8595,7 @@ letter grows as $-\log_2(1/N)=\log_2 N$.
 \end{intbox}
 
 \begin{notebox}[title={Exam trap: surprise of one letter versus column entropy}]
-Column entropy averages surprise over all letters.\footnote{VO07
-slide 31 puts $\log_2 N$ next to the entropy question. That expression
-describes the surprise of the rare residue.}
+Column entropy averages surprise over all letters.
 Weight the \seq{D}'s surprise by $1/N$ and include the common \seq{C}.
 Entropy falls from $0.811$ bits for \seq{CCCD} to $0.081$ bits for 99
 copies of \seq{C} and one \seq{D}.
@@ -8774,8 +8605,8 @@ copies of \seq{C} and one \seq{D}.
 
 For two sequences, enumerating all alignments was already hopeless
 (\cref{tab:num-alignments}). For several sequences the growth is far more
-dramatic. VO07 slide 33 moves a few gaps and compares two candidates.
-We can check them under an explicit rule. Charge one per unequal pair
+dramatic. Move a few gaps and compare two candidates under an explicit
+rule. Charge one per unequal pair
 of symbols and zero for equal symbols, including two gaps.
 \begin{center}
 \begin{tabular}{cc}
@@ -8785,8 +8616,7 @@ of symbols and zero for equal symbols, including two gaps.
 $4+5+5=14$ & $4+6+5=15$
 \end{tabular}
 \end{center}
-The left alignment is cheaper.\footnote{The slide reports 14 and 16
-without specifying costs. The totals here use unit costs for both
+The left alignment is cheaper.\footnote{The totals use unit costs for both
 mismatches and gap--letter pairs.} How could we know whether a third
 choice is even better without listing them all?
 
@@ -8805,10 +8635,6 @@ choice is even better without listing them all?
 % ==========================================================
 \chapter{Multiple Sequence Alignment II: Algorithms and Profiles}
 \label{ch:msa-algorithms}
-
-\lectureref{VO07 (Multiple alignment, part 1), slides 32--38, and VO08
-(Multiple alignment, part 2), slides 1--26. Written from the slides and the
-script; no recording yet.}
 
 Suppose three sequences agree in pairs, but each pair wants a gap in
 a different place. Can we satisfy all three at once? We start with an
@@ -8836,7 +8662,7 @@ deep learning & learn to build alignments (e.g.\ reinforcement learning) &
   recent research \\
 \bottomrule
 \end{tabular}
-\caption{Families of MSA algorithms (VO07 slides 2 and 34).}
+\caption{Families of MSA algorithms.}
 \label{tab:msa-families}
 \end{table}
 
@@ -8877,7 +8703,7 @@ are $2^N-1$ non-empty subsets. At a boundary some moves are impossible.}
 \label{fig:cube}
 \end{figure}
 
-\begin{exbox}[title={A path through the cube (VO07, slide 37)}]
+\begin{exbox}[title={A path through the cube}]
 The sequences \seq{ACBE}, \seq{ABDE} and \seq{ADCEE} can be aligned as
 
 \alnblock{%
@@ -8991,7 +8817,7 @@ cell through which the first pair can score at most $-3$ is ruled out.
 
 A progressive method makes the easy decisions first. Align close
 relatives, then treat each finished group as a single input for the
-next merge. The lecture gives this outline for ClustalW and T-Coffee.
+next merge. ClustalW and T-Coffee both follow this outline.
 
 \begin{enumerate}
   \item perform a pairwise alignment for each pair of sequences;
@@ -9090,8 +8916,8 @@ can be higher.
 
 The guarantee assumes additive, non-negative, symmetric costs on letters
 \emph{and gaps}, zero cost for equal symbols and the triangle inequality
-$c(x,y)\le c(x,z)+c(z,y)$. Unit edit costs work. VO08 slide 10 shows
-a conversion from pairwise alignment scores to a cost:
+$c(x,y)\le c(x,z)+c(z,y)$. Unit edit costs work. Pairwise alignment scores can be converted into a
+cost:
 \[
   C(i,j)=S_{ii}-2S_{ij}+S_{jj}.
 \]
@@ -9106,7 +8932,7 @@ the center-star guarantee.
     gap is needed, insert a column of gaps in all previous rows.
 \end{enumerate}
 
-\begin{thmbox}[title={Center-star guarantee (VO08, Theorem 1)}]
+\begin{thmbox}[title={Center-star guarantee}]
 Counting each pair once, the cost $C$ of the resulting MSA satisfies
 \[
  C \le \frac{2(N-1)}{N}\,C^*,
@@ -9264,7 +9090,7 @@ parts, and solve the two sub-problems separately --- by recursion, or with an
 exact algorithm once the pieces are short enough.
 
 \paragraph{Deep learning}
-The approaches on VO08 slides 18--19 use reinforcement learning to
+Recent approaches use reinforcement learning to
 choose which sequence rows advance at each step. An alignment score can
 reward choices that line up a better block later. Liu et al.\ (2023) add
 positional encoding for residue order and attention to compare positions.
@@ -9336,13 +9162,13 @@ turns the product into a sum:
    =\sum_t s_t(a_t).
 \]
 
-\paragraph{Karlin--Altschul statistics (detail for VO08 slide 22)}
-VO08 slide 22 considers the related question of finding an unusually
-good stretch in a long random string. Suppose letters are independent
+\paragraph{Karlin--Altschul statistics}
+Consider the related question of finding an unusually good stretch in a
+long random string. Suppose letters are independent
 with distribution $p$, a fixed letter score $s(a)$ has negative mean,
 and some letter can score positively. Write $M_n$ for the
 \emph{maximum over contiguous segments} of the sum of their letter
-scores.\footnote{The extreme-value approximation on slide 22 concerns
+scores.\footnote{The extreme-value approximation concerns
 the best segment. The ordinary sum over a fixed length-$n$ sequence
 does not have this distribution.}
 For large $n$, with $\lambda$ the positive solution of
@@ -9380,8 +9206,8 @@ that differs most from the rest. Even the shark retains a long stretch
 that matches every mammal and bird here.
 
 To see the full alignment, choose Clustal Omega at
-\url{https://www.ebi.ac.uk/jdispatcher/msa} and use the nine
-$\alpha$B-crystallin sequences from VO08 slide 26. Compare the guide
+\url{https://www.ebi.ac.uk/jdispatcher/msa} and paste the full
+$\alpha$B-crystallin (CRYAB) sequences of these nine species from UniProt. Compare the guide
 tree with the pattern of substitutions. A guide tree specifies a merge
 order. Establishing evolutionary history takes more work (\cref{ch:phylo}).
 
@@ -9408,7 +9234,7 @@ order. Establishing evolutionary history takes more work (\cref{ch:phylo}).
     node[midway,above=4pt,font=\small] {shared by all nine};
 \end{tikzpicture}
 \caption{An ungapped window of $\alpha$B-crystallin, aligned by the shared
-\seq{HEERQDEHG} motif using the sequences in VO08 slide 26. Green columns
+\seq{HEERQDEHG} motif. Green columns
 are identical across all nine species. Compare the shark with the birds
 immediately before the motif.}
 \label{fig:crystallin-msa}
@@ -9438,9 +9264,6 @@ immediately before the motif.}
 % ==========================================================
 \chapter{Phylogenetics}
 \label{ch:phylo}
-
-\lectureref{Preview from VO08 slides 27--30 and the lecture script.
-The dedicated phylogenetics lecture is scheduled for 14.12.}
 
 \section{Reading a Tree}
 
@@ -9483,7 +9306,7 @@ copies. A species tree concerns the lineages of the organisms, so compare
 evidence across several genes. A guide tree from \cref{sec:progressive}
 specifies which alignments to merge first.
 
-The next lecture distinguishes \textbf{parsimony} (fewest changes),
+Tree-building methods fall into three families: \textbf{parsimony} (fewest changes),
 \textbf{distance methods} (fit a tree to pairwise distances) and
 \textbf{maximum likelihood} (find a tree under which the observed
 alignment has high likelihood given a model of substitutions).
@@ -9493,8 +9316,6 @@ minimum evolution, neighbour joining and maximum likelihood.}
 
 \chapter{Hidden Markov Models}
 \label{ch:hmm}
-
-\lectureref{Lecture on 21.12. --- not yet held. This chapter is an outline.}
 
 Markov chains already appeared with PAM (\cref{sec:markov}). Hidden Markov
 models add states that are not observed directly --- for example ``inside a
@@ -9506,10 +9327,7 @@ gene'' vs ``between genes'', or the positions of a protein family profile.
 \chapter{AI-Based Biological Sequence Models}
 \label{ch:ai}
 
-\lectureref{Lectures on 11.01. and 18.01. --- not yet held. This chapter is an
-outline.}
-
-The course ends where it began (\cref{ch:intro}): with machine learning on
+These notes end where they began (\cref{ch:intro}): with machine learning on
 the ``languages of life''.
 
 \planned{protein language models; how AlphaFold uses multiple sequence

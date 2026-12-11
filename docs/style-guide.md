@@ -32,6 +32,8 @@ Use `\begin{defbox}` for the first precise statement of a concept. Use `\begin{t
 - Where an example helps, follow one question from a concrete situation through the calculation to an interpretation. Introduce each formula when the reader has a reason to use it. Keep a section heading on the same page as its opening lines.
 - `\section{}` and `\subsection{}` within chapters.
 - No `\chapter{}` in `exams.tex` — it is article class.
+- Write each summary as standalone notes. Turn what the slides and lectures cover into plain content. Do not write "the slides show", "the lecturer said", slide numbers, recording times, exercise-sheet numbers or course organisation (people, format, exam dates). Image and data credits and literature references stay. Mark points the lecturers stress as especially important or exam-relevant with `\keystar` (in box titles `\titlestar`). Keep slide errata and the mapping to lectures in the course README or in LaTeX comments, not in the PDF.
+- The title page carries only the title block and a short note on how to report errors and share the notes. No working-draft or methodology paragraph.
 
 ---
 
@@ -40,8 +42,9 @@ Use `\begin{defbox}` for the first precise statement of a concept. Use `\begin{t
 Use the current lectures to decide which topics belong in the summary.
 Past papers show which skills students have been asked to use. Give those
 skills space for a worked example and keep the concepts needed to follow it.
-When lecturers explicitly narrow the exam scope, cite the slide or the date
-of the announcement so readers can distinguish it from past practice.
+When lecturers explicitly narrow the exam scope, record the slide or the date
+of the announcement in the course README so readers can distinguish it from
+past practice, and mark the affected points with `\keystar` in the summary.
 
 Aim for under 100 pages where practical, preferably under 120. When reviewing
 length, start with repeated explanations and examples that teach the same
