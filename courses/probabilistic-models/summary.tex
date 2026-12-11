@@ -309,13 +309,15 @@
 % ══════════════════════════════════════════════════════════
 \usepackage[hidelinks]{hyperref}
 \usepackage[nameinlink, capitalize]{cleveref}
+\hypersetup{pdftitle={Probabilistic Models -- Study Notes and Worked Examples},
+  pdfauthor={Stefan Eder}, bookmarksdepth=2}
 
 
 % ══════════════════════════════════════════════════════════
 %  DOCUMENT METADATA  (fill in for each new subject)
 % ══════════════════════════════════════════════════════════
 \newcommand{\coursetitle}{Probabilistic Models}
-\newcommand{\documenttype}{Study Notes -- Working Draft}
+\newcommand{\documenttype}{Study Notes and Worked Examples}
 \newcommand{\authorname}{Stefan Eder}
 \newcommand{\basedon}{Based on the lecture \emph{Probabilistic Models} (G.~Widmer, JKU Linz), WS 2026/27}
 
@@ -510,27 +512,6 @@
 \end{tikzpicture}%
 }
 
-% ── Placeholders ──────────────────────────────────────────
-% Figure placeholder (same signature as in other course notes).
-% #1 height, #2 concept, #3 what the picture should show + search hint,
-% #4 caption, #5 label.  Replace with \includegraphics{figures/...}
-% once a suitable image is in figures/.
-\newcommand{\figureplaceholder}[5]{%
-\begin{figure}[htbp]
-\centering
-\begin{tcolorbox}[unbreakable,width=\linewidth,height=#1,colback=accent!3,
-  colframe=accent!30,boxrule=0.5pt,arc=2.5mm,sharp corners=all,
-  valign=center,halign=center,fontupper=\small]
-{\bfseries\color{accent}Figure to insert: #2}\par\medskip
-{\color{gray!75!black}#3}
-\end{tcolorbox}
-\caption{#4}\label{#5}
-\end{figure}}
-
-% Outline text for chapters that are not written yet.
-\newcommand{\planned}[1]{%
-  \par{\small\color{gray!70!black}\textit{Planned content:} #1}\par}
-
 % Keep section headings together with the start of their text.
 \let\originalsection\section
 \renewcommand{\section}{\Needspace{7\baselineskip}\originalsection}
@@ -573,26 +554,27 @@
 \begin{center}
 \begin{minipage}{0.84\textwidth}
   \small\color{gray!80!black}
-  These notes try to make probabilistic models \emph{click}. Every idea is
-  introduced in plain words first, then as a formula, and whenever things get
-  abstract there is a small example with actual numbers. All worked numbers
-  were re-computed independently.
-  Use the notes as a study aid alongside the lecture slides, not as a
-  replacement for them.
+  A student gets a C. Then you learn the course was hard. The grade on the
+  transcript stays the same. What should change is your belief about the
+  student. That small revision is something you can draw, calculate, simulate
+  and eventually teach a model to learn from data.
 
   \medskip
-  \textbf{Working draft:} Chapters 1--5 are written out (except structure
-  learning in Chapter~5, slide set 5b). Chapters 6--8 are still outlines and
-  will be filled in as the lecture progresses.
+  Chapters 1--6 accompany the nine slide sets from the introduction through
+  dynamic Bayesian networks (VO~1--9, WS~2026/27). A short score-following
+  example previews hidden Markov models (HMMs). The dedicated lectures come
+  later in the course.
 
   \medskip
-  If you spot an error or a gap, please open an issue or pull request at
-  \textbf{github.com/steveTgit/AI\_Master} --- corrections are always welcome.
+  \textbf{For a study session together,} turn to
+  \hyperref[practice:projector]{The blank projector} on
+  p.~\pageref{practice:projector}. One person draws the model while the other
+  predicts what the next observation will change. Work through the case before
+  turning to its solutions.
 
   \medskip
-  \color{gray!60!black}
-  Good study materials should be shared, not gatekept.
-  If this helped you, take it as a reason to help the next colleague you see struggling with something.
+  Corrections and contributions are welcome at
+  \href{https://github.com/steveTgit/AI_Master}{\textbf{github.com/steveTgit/AI\_Master}}.
 \end{minipage}
 \end{center}
 
@@ -604,7 +586,7 @@
 % ──────────────────────────────────────────────────────────
 %  TABLE OF CONTENTS
 % ──────────────────────────────────────────────────────────
-\setcounter{tocdepth}{2}  % Show: chapters, sections, subsections only
+\setcounter{tocdepth}{1}  % Print sections; PDF bookmarks also include subsections.
 
 \begingroup
   \let\cleardoublepage\relax
@@ -623,17 +605,18 @@
 \chapter{Introduction: Why Probabilistic Models?}
 \label{ch:intro}
 
-Almost everything interesting that an intelligent system does involves
-information that is incomplete, noisy, or simply wrong. A sensor flickers, a
-symptom has five possible causes, a microphone picks up the audience coughing.
-This course is about one systematic answer to the question \emph{how should a
-machine reason when it cannot be sure?} The answer: describe the world with
-probabilities, organise those probabilities with a graph, and let
-general-purpose algorithms do the reasoning.
+The pianist plays a C. The page-turning software hears it perfectly.
+Unfortunately the next note on the page is \emph{also} a C. Has the pianist
+moved on, or is the microphone still picking up the first note? Even a
+perfect pitch detector can leave the question we care about unanswered.
 
-This first chapter sets the scene. We look at the kind of problems we want to
-solve, why logic alone does not get us there, and which three big problems the
-rest of the course is going to tackle.
+A probabilistic model gives each possible score position a share of our
+belief. A second later the pianist plays a G, and those shares change.
+Three questions are already on the table. What should count as a possible
+state? How should a new sound change our belief? Where do the numbers for
+that calculation come from? In this course those questions are called
+\emph{representation}, \emph{inference} and \emph{learning}. We will return to
+the pianist in \cref{sec:score-follower} and work out what that G tells us.
 
 \section{Reasoning Under Uncertainty}
 
@@ -733,32 +716,27 @@ future?
 \paragraph{Learning} How do we build models of complex worlds automatically
 from (lots of) observations?
 
-\Cref{tab:roadmap} shows how the chapters of these notes map to the lecture
-units. The course covers \emph{directed} models only: static Bayesian networks
-and temporal models (dynamic Bayesian networks, hidden Markov models and the
-Kalman filter). Undirected and semi-directed models (Markov networks, chain
-graphs) are not part of the course.
+\Cref{tab:roadmap} connects the chapters to the available slide sets.
+They follow directed models from a single snapshot to a sequence of
+observations. The course schedule continues with two HMM lectures (VO~10--11)
+and lists the Kalman filter as a supplementary video.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}clll@{}}
 \toprule
-\textbf{Chapter} & \textbf{Topic} & \textbf{Lecture units} \\
+\textbf{Chapter} & \textbf{Question} & \textbf{Slide sets} & \textbf{Units} \\
 \midrule
-\ref{ch:intro} & Introduction & VO 1 \\
-\ref{ch:prob}  & Fundamentals of probability: inference and independence & VO 1--2 \\
-\ref{ch:bn}    & Bayesian networks: representation and semantics & VO 3 \\
-\ref{ch:inference} & Inference in Bayesian networks: exact, approximate, MCMC & VO 4--5 \\
-\ref{ch:learning}  & Learning Bayesian networks: parameters and structure & VO 6--8 \\
-\ref{ch:dbn}   & Temporal models: dynamic Bayesian networks & VO 9 \\
-\ref{ch:hmm}   & Hidden Markov models: inference, learning, applications & VO 10--11 \\
-\ref{ch:kalman} & Continuous linear systems: the Kalman filter & video \\
+\ref{ch:intro} & What do we need to represent? & 01 & VO 1 \\
+\ref{ch:prob} & How does evidence change a probability? & 02 & VO 1--2 \\
+\ref{ch:bn} & What does an arrow let us assume? & 03 & VO 3 \\
+\ref{ch:inference} & How can we answer a query efficiently? & 04a, 04b & VO 4--5 \\
+\ref{ch:learning} & What can the data teach us about the graph and its numbers? & 05, 05a, 05b & VO 6--8 \\
+\ref{ch:dbn} & How do beliefs change as observations arrive? & 06 & VO 9 \\
 \bottomrule
 \end{tabular}
-\caption{Roadmap of the course. Representation, inference and learning first
-for static models (Chapters 3--5), then for models that evolve over time
-(Chapters 6--8).}
+\caption{Where to find each question in the notes and the lecture slides.}
 \label{tab:roadmap}
 \end{table}
 
@@ -868,19 +846,18 @@ With this structure the joint distribution needs only 17 numbers instead of 63
 \chapter{Fundamentals of Probability}
 \label{ch:prob}
 
-Everything later in the course is built from a surprisingly small toolbox:
-random variables, joint distributions, conditioning, a couple of rules for
-rewriting probabilities, and --- most importantly --- \emph{independence}. This
-chapter fixes the notation used in the lecture, refreshes the basics, and then
-makes two big points. First, \emph{any} probabilistic question can be answered
-from the full joint distribution with one simple algorithm, inference by
-enumeration. Second, that algorithm is hopelessly expensive unless we exploit
-(conditional) independencies --- which is the whole motivation for graphical
-models.
+Suppose our toy diagnosis model tells us that muscle pain is common among
+people with flu. A patient reports muscle pain. Does that make flu the most
+likely explanation? Before doing any arithmetic, imagine the waiting room:
+how many people came in with flu, and how many came in for other reasons?
+Both groups can contribute patients with muscle pain. Conditioning means
+keeping the people who fit the observation and working out the proportions
+\emph{inside that group}.
 
-If you are comfortable with probability, skim the first sections, but read
-\cref{sec:enumeration,sec:cond-indep} carefully: they are the foundation for
-everything that follows.
+We will do this with a small joint table first. By \cref{sec:enumeration} the
+same idea will answer a query involving several hidden variables. By
+\cref{sec:cond-indep} we will see when learning one more fact changes
+nothing at all.
 
 % ----------------------------------------------------------
 \section{Random Variables and Events}
@@ -897,7 +874,7 @@ three flavours:
 \begin{itemize}
   \item \textbf{Boolean} variables take values in $\{\vn{false}, \vn{true}\}$
     (or $\{0,1\}$).
-  \item \textbf{Discrete} (categorical) variables have a finite set of symbolic
+  \item \textbf{Discrete} variables take values in a finite or countable set. The categorical variables in our examples have finitely many
     values, e.g.\ $\Val(\vn{Season}) = \{\vn{spring}, \vn{summer}, \vn{fall},
     \vn{winter}\}$.
   \item \textbf{Continuous} variables take real values. Most real-world
@@ -1197,6 +1174,7 @@ P(\vn{flu} \given \vn{mp}) = \frac{P(\vn{flu}, \vn{mp})}{P(\vn{mp})}
 Learning about muscle pain raises the belief in flu from 15\,\% to 40\,\%.
 
 \subsection{The chain rule}
+\label{sec:chain-rule}
 
 Rearranging the definition of conditional probability gives the
 \emph{product rule}, $P(\alpha \cap \beta) = P(\alpha \given \beta)\,P(\beta)$.
@@ -1237,6 +1215,7 @@ savings come later, when independence lets us shorten those conditioning sets
 (\cref{sec:cond-indep} and \cref{ch:bn}).
 
 \subsection{The law of total probability}
+\label{sec:total-prob}
 
 \begin{thmbox}[title={Law of total probability}]
 For any event $\bX = \bx$ and any set of variables $\bY$:
@@ -1265,6 +1244,7 @@ $P(\vn{mp}) = P(\vn{mp} \given \vn{flu})\,P(\vn{flu}) + P(\vn{mp} \given
 \tfrac{0.15}{0.85} \cdot 0.85 = 0.25$.
 
 \subsection{Bayes' rule}
+\label{sec:bayes-rule}
 
 Write the product rule both ways round, $P(\alpha \cap \beta) =
 P(\alpha \given \beta)\,P(\beta) = P(\beta \given \alpha)\,P(\alpha)$, and
@@ -1641,7 +1621,7 @@ independence.
 The slides close this part with a self-test (motivated by a tutorial by Ali
 Taylan Cemgil). It introduces a few quantities --- maximum, mode and
 max-marginal --- that will come back when we look for the \emph{most likely}
-explanation of some evidence (\cref{ch:hmm}).
+explanation of some evidence (\cref{sec:score-follower}).
 
 \begin{exbox}[title={Self-test with $X_1, X_2 \in \{1, 2\}$}]
 \begin{center}
@@ -2008,9 +1988,11 @@ p(x) = \frac{1}{\sqrt{2\pi}\,\sigma}\; e^{-\frac{(x - \mu)^2}{2\sigma^2}} .
 The mean $\mu$ says where the bell is centred; the standard deviation $\sigma$
 says how wide it is (\cref{fig:gaussians}). A handy rule of thumb: about
 68\,\% of the probability mass lies within $\mu \pm \sigma$, about 95\,\%
-within $\mu \pm 2\sigma$. Gaussians are everywhere in this course's temporal
-part, because sums of many small random disturbances tend to look Gaussian and
-because they are mathematically very convenient (\cref{ch:kalman}).
+within $\mu \pm 2\sigma$. Gaussians are everywhere in practice, because sums
+of many small random disturbances tend to look Gaussian and because they are
+mathematically very convenient --- in this course they return in linear
+Gaussian models (\cref{sec:bn-continuous}) and in learning
+(\cref{sec:ml-gaussian,sec:regularisation}).
 
 \begin{figure}[htbp]
 \centering
@@ -2243,7 +2225,7 @@ nothing                         & $P(i^1)$                   & $0.3$   & --- \\
 grade C                         & $P(i^1 \given g^3)$        & $0.079$ & evidential \\
 grade C                         & $P(d^1 \given g^3)$        & $0.63$  & evidential \\
 \midrule
-grade C, high SAT               & $P(i^1 \given g^3, s^1)$   & $0.578$ & intercausal \\
+grade C, high SAT               & $P(i^1 \given g^3, s^1)$   & $0.578$ & evidential \\
 grade C, high SAT               & $P(d^1 \given g^3, s^1)$   & $0.76$  & intercausal (explaining away) \\
 \bottomrule
 \end{tabular}
@@ -2418,7 +2400,7 @@ The graph encodes the following \emph{local independencies}:
   (X_i \indep \NonDesc(X_i) \given \Pa(X_i)) \qquad\text{for all } X_i \in \Xall,
 \]
 where $\Pa(X_i)$ are the parents of $X_i$ in $\mathcal{G}$ and
-$\NonDesc(X_i)$ are the variables that are not descendants of $X_i$.
+$\NonDesc(X_i)$ are the other nodes outside its descendants (one can omit the parents already conditioned on).
 In words: \emph{every variable is conditionally independent of its
 non-descendants, given its parents.}
 \end{defbox}
@@ -2809,19 +2791,36 @@ explained.}
 \label{fig:car}
 \end{figure}
 
-The second example is a real one: the ALARM network for monitoring patients
-in an intensive care unit (Beinlich et al., 1989), with 37 variables. Despite
-its size, every variable depends directly on only a few others, which is
-exactly what keeps the model small enough to specify and to compute with.
+Suppose the blood-pressure reading in a monitoring system falls.
+Which part of the model do we actually need to specify the distribution of
+that reading? In the ALARM network (Beinlich et al., 1989), blood pressure has
+just two parents, cardiac output and peripheral resistance.
+\Cref{fig:alarm} follows one part of the graph far enough upstream to see why
+this matters. A change in stroke volume can alter our prediction for blood
+pressure through cardiac output. Once both immediate parents are known,
+stroke volume supplies no further information about blood pressure in this model.
+You can trace the other branches in the
+\href{https://www.bnlearn.com/bnrepository/discrete-medium.html#alarm}{full ALARM network}.
 
-\figureplaceholder{5.5cm}{The ALARM network for ICU monitoring}{A Bayesian
-network with 37 variables for monitoring ventilated patients
-(e.g.\ HYPOVOLEMIA, LVFAILURE, SAO2, HR, BP, VENTLUNG). Any clean rendering of
-the full graph works.\par\smallskip
-\textit{Search hint:} ``ALARM Bayesian network Beinlich 1989'' --- e.g.\ the
-graph on the bnlearn repository page for the ALARM network.}{The ALARM network
-(Beinlich et al., 1989): a realistic medical Bayesian network with 37
-variables, each with only a few parents.}{fig:alarm}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+   organ/.style={draw=accent, rounded corners=2mm, fill=accent!5,
+                 font=\small, align=center, inner xsep=7pt, inner ysep=5pt}]
+  \node[organ] (h) at (-3.75,1.4) {Low blood volume};
+  \node[organ] (l) at (0.55,1.4) {Left ventricular failure};
+  \node[organ] (v) at (-1.6,0) {Stroke volume};
+  \node[organ] (r) at (1.7,0) {Heart rate};
+  \node[organ,fill=figblue!16] (c) at (0,-1.3) {Cardiac output};
+  \node[organ,fill=figblue!16] (p) at (4.1,-1.3) {Peripheral resistance};
+  \node[organ,fill=figamber!23] (b) at (2,-2.6) {Blood pressure};
+  \foreach \a/\z in {h/v,l/v,v/c,r/c,c/b,p/b} \draw[edge] (\a) -- (\z);
+\end{tikzpicture}
+\caption{Seven of the 37 variables in ALARM. The two blue nodes select the
+row of the blood-pressure CPD. The full graph has 46 arrows and 509 free
+parameters (Beinlich et al., 1989, set 03, slide 44).}
+\label{fig:alarm}
+\end{figure}
 
 % ----------------------------------------------------------
 \section{Continuous Variables}
@@ -2928,9 +2927,9 @@ is measured in m$^2$ --- the standard deviation is $\sqrt{0.8} \approx
 Gaussian distributions, linear dependencies and a fixed variance are fairly
 severe restrictions. Some processes satisfy them and some do not. But they are
 reasonably good models of many physical phenomena, and --- the real selling
-point --- they support simple and elegant reasoning algorithms. We will meet
-a concrete one for a restricted family of such models in the chapter on the
-Kalman filter (\cref{ch:kalman}).
+point --- they support simple and elegant reasoning algorithms. The best
+known one is the Kalman filter for tracking continuous systems over time,
+which is not covered in this year's lecture.
 
 \paragraph{Beyond this chapter} The lecture explicitly leaves out a full
 analysis of independence in BN graphs, algorithms that construct a graph for a
@@ -2942,25 +2941,31 @@ CPDs, tree and rule CPDs, hybrid discrete--continuous models, logistic models,
 \section{Chapter Checklist}
 % ----------------------------------------------------------
 
-What you should take away from this chapter (following the lecture's own
-list):
-\begin{itemize}
-  \item the probabilistic query, and the typical reasoning patterns: causal,
-    evidential and intercausal (explaining away);
-  \item the definition of a Bayesian network, in both parts: the graph with
-    its local independencies, and the CPDs with the factorised distribution;
-  \item which independencies a BN encodes ---
-    $(X_i \indep \NonDesc(X_i) \given \Pa(X_i))$ --- and why descendants are
-    excluded;
-  \item the chain rule for Bayesian networks and its proof via a topological
-    ordering;
-  \item how to compute event probabilities from a BN;
-  \item the notion of independent (non-redundant) parameters, and how a BN
-    makes the representation of the full joint compact;
-  \item the basic idea of linear Gaussian models (details follow with the
-    Kalman filter).
-\end{itemize}
+Cover \cref{fig:student} and sketch the five nodes from memory. Ask a
+colleague to point to a prediction, a diagnosis and an example of explaining
+away. The same arrows support all three. Two further checks test whether
+you can turn the drawing into a model.
 
+\paragraph{Can you rebuild its numbers?} Start from the ordinary chain
+rule in a topological order. Which earlier variables can you remove from
+each conditioning set using the local Markov property? You should get five
+factors. For the three-valued grade with two binary parents, four parent
+settings need two free probabilities each. Including the other four nodes
+brings the total to 15. Use the five factors to compute an atomic event,
+then sum out a variable for a partial event (\cref{sec:bn-event-probs}).
+
+\paragraph{Which extra observation matters?} You know Joe's grade. Does
+his SAT score change your prediction for his letter? The letter's only
+parent is the grade. Once that is fixed, the SAT carries no extra
+information about the letter. Turn the question around: if you know the
+course difficulty and Joe's motivation, could seeing his letter still tell
+you something about his grade? Yes. It is a child of the grade, and in
+these CPDs an A and a C have very different chances of producing a strong
+letter. Knowing the parents shields a node from its other non-descendants.
+
+For a continuous child, explain what replaces the finite rows of a CPD.
+In the cyclist example, changing the parents moves the centre of a Gaussian
+while its conditional variance stays fixed (\cref{sec:bn-continuous}).
 
 % ==========================================================
 %  CHAPTER 4 — INFERENCE IN BAYESIAN NETWORKS   (VO 4--5,
@@ -2969,39 +2974,22 @@ list):
 \chapter{Inference in Bayesian Networks}
 \label{ch:inference}
 
-\Cref{ch:bn} showed that a Bayesian network \emph{is} a full joint
-distribution, so every query can in principle be answered by enumeration ---
-multiply CPD entries, sum over the hidden variables, normalise. In practice
-that is exponential in the number of variables. This chapter is about what to
-do instead, and it comes in two halves that match the two slide sets of the
-lecture.
+Joe has a C and a high SAT score. How likely is it that his course was
+hard? The graph on your desk already contains everything you need. The
+question for this chapter is how much work it takes to get the answer out.
 
-\textbf{Part 1, exact inference (slides 4a).} We first write enumeration down
-properly for BNs and see exactly where the exponential cost comes from. Then
-we notice that naive enumeration computes the same small sums over and over
-again, and fix that with \emph{variable elimination}: push the sums inwards,
-compute each piece once, store it, reuse it. Same answer, often dramatically
-less work --- but, sadly, still exponential in the worst case.
+Start with \cref{sec:enum-example}. There are few enough possible records in this
+imaginary world that you can add up every matching case. In a bigger
+network you will notice yourself doing the same addition again and again.
+Variable elimination saves each partial answer for the next time it is
+needed (\cref{sec:ve}). That is the idea behind slide set 4a.
 
-\textbf{Part 2, approximate inference (slides 4b).} When exact inference is
-hopeless, we stop computing and start \emph{simulating}: we let the network
-generate random examples (``samples'') and count. We build this up step by
-step --- forward sampling, rejection sampling, likelihood weighting --- then
-zoom out to the general principle behind the last one, \emph{importance
-sampling}, and finally meet a cleverer family of methods, \emph{Markov chain
-Monte Carlo}, with Gibbs sampling as the main example.
-
-\begin{intbox}[unbreakable]
-Imagine someone asks you: ``In this dice game, how often do you win?'' There
-are two honest ways to answer. You can sit down with pen and paper and go
-through every possible sequence of throws, adding up the probabilities of the
-winning ones --- that is \emph{exact inference}. Or you can play the game
-10\,000 times and count how often you win --- that is \emph{sampling}. The
-first gives the exact number but may take forever if the game is complicated.
-The second is quick and simple, but only approximately right, and it gets more
-accurate the more you play. This chapter is about both strategies, and about
-how to play the game cleverly when the event you care about is rare.
-\end{intbox}
+Set 4b takes a different approach. Use the same graph to generate a thousand
+imaginary student records. Keep the records that fit what you know about
+Joe and see how many came from hard courses. What if only two records
+survive? Rejection sampling, likelihood weighting and Gibbs sampling each
+handle that mismatch differently. For revision, compare their sampling rules in \cref{tab:inference-overview} after working through
+\cref{sec:rejection,sec:lw,sec:gibbs}.
 
 % ----------------------------------------------------------
 \section{The Probabilistic Query, Revisited}
@@ -3149,11 +3137,10 @@ times the age of the universe.
 \end{exbox}
 
 \begin{thmbox}[title={Complexity of exact inference}, unbreakable]
-\textbf{Bad news.} Exact inference in graphical models is \emph{NP-hard}: in
-the worst case, it requires exponential time (unless P $=$ NP).\par
-\textbf{Good news.} Many real-world networks are far from the worst case. For
-sparsely connected networks (few parents per variable), optimised algorithms
-such as variable elimination are often quite efficient.
+Exact inference in general discrete BNs is NP-hard. A polynomial-time
+exact algorithm for all such networks would imply P $=$ NP. Variable
+elimination can still be fast on a particular query when its intermediate
+tables stay small.
 \end{thmbox}
 
 % ----------------------------------------------------------
@@ -3287,7 +3274,7 @@ variables, so their results fit into small tables. \textbf{Caching:} by
 computing each such sub-expression once and storing it, we avoid computing it
 exponentially many times. Doing sums ``inside out'' and storing intermediate
 results is a form of \emph{dynamic programming} --- the same principle that
-will power the forward algorithm for HMMs (\cref{ch:hmm}).
+will power the forward algorithm for HMMs (\cref{sec:score-follower}).
 
 \begin{defbox}[title={Factor}]
 A \emph{factor} $\tau(\mathbf{U})$ over a set of variables $\mathbf{U}$ is a
@@ -3481,13 +3468,13 @@ $|\mathbf{U}|$. How large $M$ gets depends on the structure of the network and
 on the elimination order. A systematic analysis of this (and the search for
 good orders, which is itself a hard problem) is beyond this course.
 
-In short, VE turns ``exponential in the number of variables'' into ``exponential in the
-size of the biggest intermediate table''. In sparse networks with a good
-order, the biggest table is small and inference is fast (the chain: $M = k$).
-In densely connected networks, some intermediate table will inevitably
-involve many variables at once, and we are back to exponential cost. Exact
-inference is feasible in very sparse networks --- if we find a good order ---
-but remains intractable in general.
+In the chain example the cached message has $k$ entries, yet computing it
+touches a table of $k^2$ parent--child pairs. That distinction gives the
+$\bigO{N k^2}$ time bound. More generally, if the largest product before
+summing out a variable spans $w+1$ variables with $k$ values each, it has
+$k^{w+1}$ entries. The exponential is in the number of variables brought
+together at once. Even a graph with few parents per node can produce a large
+intermediate factor.
 
 \paragraph{Beyond this course} Exact inference is a large field. Not treated
 in the lecture: methods for finding good elimination orders, conditioning,
@@ -3790,11 +3777,10 @@ the correct answer.
 
 \paragraph{Cons} Wasteful. The expected number of samples that survive is
 $M \cdot P(\be)$. With $P(\be) = 0.001$ you would need to generate 100\,000
-samples to keep 100. And it gets worse quickly: every additional observed
-variable multiplies $P(\be)$ by another factor below one, so the probability
-of the evidence typically decreases \emph{exponentially} with the number of
-evidence variables $|\bE|$. With a dozen observations, almost every sample
-gets thrown away.
+samples to keep 100. And it gets worse quickly: each new observation contributes its probability
+conditional on the earlier evidence. For a dozen independent observations
+with probability $1/2$ each, only one sample in $2^{12}$ survives on average.
+An observation already implied by the others contributes a factor of one.
 
 \begin{intbox}[unbreakable]
 The source of the problem: we want samples from the \emph{posterior}
@@ -3848,7 +3834,7 @@ the variables are sampled independently, the weight of the whole sample is
 the product of these factors.
 
 \begin{thmbox}[title={Likelihood weighting (LW)}]
-\textbf{Drawing one weighted sample (\textsc{Sample-LW}).} Given a BN and
+\textbf{Drawing one weighted sample} (\textsc{Sample-LW}). Given a BN and
 fixed evidence $\bE = \be$:
 \begin{enumerate}
   \item Choose a topological ordering $X_1, \ldots, X_N$; set $w \leftarrow 1$.
@@ -4115,24 +4101,22 @@ $\tilde P(\vn{rain}, \vn{wet}) = 0.0001$ and $\tilde P(\neg\vn{rain}, \vn{wet})
 = 0.00005$, and normalising them gives $P(\vn{rain} \given \vn{wet}) = 2/3$
 directly.
 
-\subsection{Why samples escape the curse of dimensionality}
+\subsection{What does dimension cost a sampler?}
 
-A frequency estimate from $M$ samples has an error of about
-$\sqrt{p(1-p)/M}$ (\cref{sec:forward-sampling}) --- and nothing in this
-formula depends on the number of dimensions. 10\,000 samples estimate a
-probability to within about $\pm 1$ percentage point, whether the space has
-$2^5$ or $2^{500}$ points. That is the opinion-poll effect from
-\cref{sec:why-approx}. Moreover, samples \emph{from $P$} automatically land
-where the mass is (\cref{fig:grid-vs-samples}b), so none of them is wasted.
-This is why we want samples --- ideally from the posterior itself.
+For one event of probability $p$, its frequency in $M$ independent draws
+from $P$ has standard error $\sqrt{p(1-p)/M}$
+(\cref{sec:forward-sampling}). With 10\,000 draws this is at most half a
+percentage point, whether each draw records five variables or five hundred.
+A rare event may still receive almost no hits, and obtaining independent
+draws from a high-dimensional posterior can itself be the expensive part.
 
-\subsection{Why we cannot just sample from \texorpdfstring{$\tilde P$}{P~}}
+\subsection{Why a formula for the target is only a start}
 
-To produce values $\bx$ that turn up with frequency $\tilde P(\bx)/Z$, you need
-to know \emph{how much of the total mass lies where}: the normaliser $Z$ and,
-for the interval method, the cumulative sums. Those are exactly the sums over
-the whole space that we cannot compute. Knowing the formula for $\tilde P$ is
-not the same as knowing where its mass is.
+Suppose a program gives you the unnormalised probability $\tilde P(\bx)$ of
+any state you type in. To build the cumulative table used by the interval
+sampler, you would have to type in every state and add the answers.
+Importance sampling and MCMC will use those inexpensive evaluations in
+other ways.
 
 \begin{intbox}[title={The altimeter in the dark}, unbreakable]
 You stand in a hilly landscape at night with an altimeter. Wherever you stand,
@@ -4567,9 +4551,9 @@ sequence is a \emph{Markov chain} --- hence the name; details in
 \subsection{Gibbs sampling}
 \label{sec:gibbs}
 
-The simplest MCMC algorithm. Start with a sample that has the right evidence
-values, for example one drawn from the mutilated network (\textsc{Sample-LW},
-ignoring the weight). Then keep ``repairing'' it: go through the non-evidence
+Start with a complete assignment that fits the evidence and has positive
+joint probability. A draw with positive weight from \textsc{Sample-LW}
+provides one. Then keep ``repairing'' it: go through the non-evidence
 variables one at a time and re-sample each one, \emph{given the current
 values of all other variables}. Because every re-sampling step looks at the
 neighbours' current values --- including the evidence --- information can
@@ -4579,8 +4563,8 @@ upwards as well as downwards.
 \begin{thmbox}[title={Gibbs sampling}, unbreakable]
 \textbf{Given:} a query $P(\bX \given \be)$; write $\Xall = \bY \cup \bE$.
 \begin{enumerate}
-  \item Sample an initial state $\bx^{(0)} = (\by^{(0)}, \be)$ from the
-    mutilated network $\mathcal{B}_{\bE = \be}$.
+  \item Choose an initial state $\bx^{(0)} = (\by^{(0)}, \be)$ with
+    $P(\by^{(0)},\be)>0$.
   \item For $t = 1, \ldots, T$:
   \begin{itemize}
     \item $\bx^{(t)} \leftarrow \bx^{(t-1)}$;
@@ -4736,7 +4720,7 @@ $D$ using $G$ and $I$. Information from the evidence propagates through the
 sampling process, and the sampling distribution becomes more and more similar
 to the target $P(\bY \given \be)$. \Cref{fig:gibbs}(a) shows this happening:
 starting from a point mass on $\bx^{(0)}$, the exact distribution of the
-$t$-th sample reaches the posterior after about four sweeps.
+$t$-th sample is close to the posterior on the plotted marginals after about four sweeps.
 
 \begin{figure}[htbp]
 \centering
@@ -4854,11 +4838,8 @@ for a while, and then read off samples.
 
 Gibbs sampling produces exactly such a chain:
 \begin{itemize}
-  \item the \textbf{states} are all possible value assignments to the network
-    variables (all atomic events, all samples we could generate),
-    $S = \Val(\Xall)$ --- with the evidence variables fixed;
-  \item we start in one of them, $\bx^{(0)}$, drawn from
-    $\mathcal{B}_{\bE = \be}$;
+  \item the \textbf{states} are assignments $(\by,\be)$ with positive joint
+    probability, and $\bx^{(0)}$ is one such assignment;
   \item the next sample depends only on the current one;
   \item the \textbf{transition model} is the re-sampling distribution: writing
     a state as $(y_i, \bx_{-y_i})$, the step that re-samples $Y_i$ is
@@ -4866,13 +4847,19 @@ Gibbs sampling produces exactly such a chain:
     \mathcal{T}_i\big((y_i, \bx_{-y_i}) \to (y'_i, \bx_{-y_i})\big) = P(y'_i \given \bx_{-y_i}).
     \]
 \end{itemize}
-It can be proven that the stationary distribution of this chain is exactly the
-posterior $P(\bY \given \be)$ (the lecture omits the proof). So if we run the
-chain long enough before we start using the samples, they closely
-approximate the target. For the student example, \cref{fig:gibbs}(a) confirms
-it numerically: the stationary distribution of the Gibbs chain gives $P(i^1)
-= 0.7226$, which is exactly the posterior $P(i^1 \given s^1, l^0)$ computed by
-enumeration.
+The posterior is stationary for each such update. To converge in
+distribution from any positive-probability starting assignment, it suffices
+for a finite Gibbs chain to reach every state in the posterior support
+(irreducibility) and have no fixed period (aperiodicity). In the student
+network every CPD entry is positive, every hidden variable is updated,
+and a sweep can leave the assignment unchanged. Enumeration gives
+$P(i^1\given s^1,l^0)=0.7226$, the long-run target in \cref{fig:gibbs}.
+
+For a counterexample, suppose two bits must be equal, with half the mass on
+$00$ and half on $11$. Start at $00$. Updating either bit given the other
+returns zero every time. The posterior is still stationary, yet a single
+chain started there will report zero ones forever. Updating the two bits
+together lets it reach both states.
 
 \paragraph{Why the posterior is stationary, in one line} Not a full proof, but the heart of it. Suppose the current sample $\bx$ is
 already distributed according to the posterior $\pi = P(\cdot \given \be)$.
@@ -4927,8 +4914,8 @@ $\bx$.
     Otherwise stay at $\bx$ --- and record $\bx$ \emph{again} as the next
     sample.
 \end{enumerate}
-In words: \emph{uphill moves are always accepted; downhill moves are accepted
-with probability equal to how much lower the new point is.} Only the ratio
+For a symmetric proposal, a move uphill is always accepted. A proposed move
+to half the current density is accepted half the time. Only the ratio
 $\tilde P(\bx')/\tilde P(\bx)$ appears, so the unknown normaliser cancels ---
 the same trick as in self-normalised importance sampling
 (\cref{sec:is-confusion}). No gradients are needed, only evaluations of
@@ -5042,23 +5029,23 @@ distributions. Then $T_\epsilon$ is the $\epsilon$-\emph{mixing time} of the
 chain.
 \end{defbox}
 
-The mixing time can be extremely long, cannot be calculated analytically, and
-is hard to analyse or even estimate. In the student example it is tiny (a
+For a large model the mixing time can be extremely long and difficult to estimate. In the student example it is tiny (a
 handful of sweeps, \cref{fig:gibbs}a); in a big network with strong
 dependencies, a chain can get stuck in one region of the state space for a
 very long time.
 
 \paragraph{2. How to get (nearly) independent samples?} Consecutive samples of
-a chain are strongly correlated: the next sample differs from the current one
-in at most a few variables. In \cref{fig:gibbs}(b), the first ten samples all
-have $I = i^1$. Treating them as independent samples overstates how much
-information we have --- a thousand correlated samples may be worth far fewer
-independent ones (the slides call the resulting estimates biased). The pragmatic fix: after
-collecting a sample $\bx^{(t)}$, skip $d$ steps and collect $\bx^{(t+d)}$ next.
-This alleviates the problem somewhat, but a good $d$ again depends on the
-mixing time. The lecture's honest conclusion: in practice, wait as long as
-your time budget permits before collecting samples, and choose $d$ as large
-as you can afford.
+a chain can be strongly correlated. In \cref{fig:gibbs}(b), the first ten
+samples all have $I=i^1$. Ten copies of the same value tell us little about
+how often it occurs in the long run. Once the chain is stationary, each
+draw has the correct marginal distribution, so the usual sample average is
+unbiased. Positive autocorrelation increases its variance. An unrepresentative
+starting state is a separate source of bias.
+
+The slides suggest \emph{thinning}, keeping every $d$-th draw. That spaces
+out stored samples and can help when storage is limited. For a fixed run,
+discarding intermediate draws can also discard information. Judge precision
+using the effective sample size for the quantity being estimated.
 
 \subsection{Many hills: when MCMC gets stuck}
 \label{sec:mcmc-multimodal}
@@ -5066,9 +5053,11 @@ as you can afford.
 The mixing-time problem has a very concrete face: a target with several hills
 separated by deep valleys. (This subsection goes beyond the slides.)
 
-\paragraph{In theory, the walker crosses every valley} Downhill moves always have
-a positive probability, so as long as every state can be reached, the chain
-\emph{will} eventually visit every hill, and the convergence guarantee holds.
+\paragraph{When crossing is possible} Suppose a route connects the two hills
+through states with positive target density, and the proposal can take each
+step in both directions. Each step on that route then has a positive
+acceptance probability. If the support splits into disconnected pieces under
+the proposal, a longer run alone cannot connect them.
 
 \paragraph{In practice, it may not happen in your lifetime} Crossing a valley
 needs many unlikely downhill steps in a row, and their probabilities
@@ -5166,19 +5155,19 @@ literature.
 \toprule
 \textbf{Method} & \textbf{Samples from} & \textbf{Correction} & \textbf{Main weakness} \\
 \midrule
-Enumeration & --- (exact) & --- & $\mathcal{O}(2^N)$ terms; recomputes the same sums \\
+Enumeration & --- (exact) & --- & up to $2^N$ terms for $N$ binary variables \\
 Variable elimination & --- (exact) & --- & intermediate factors can be exponentially large; order matters \\
 \midrule
-Forward sampling & $P_{\mathcal{B}}(\Xall)$ & --- & only for queries without evidence; rare events need many samples \\
-Rejection sampling & $P_{\mathcal{B}}(\Xall)$ & discard samples & keeps only a fraction $P(\be)$, which shrinks exponentially with $|\bE|$ \\
-Likelihood weighting & $P_{\mathcal{B}_{\bE = \be}}$ & weights $\prod P(e_i \given \pa(E_i))$ & evidence does not steer non-descendants; tiny weights \\
-Importance sampling & any proposal $Q$ & weights $\tilde P/Q$ & only as good as $Q$ is similar to $P$ \\
+Forward sampling & $P_{\mathcal{B}}(\Xall)$ & --- & rare events receive few hits \\
+Rejection sampling & $P_{\mathcal{B}}(\Xall)$ & discard samples & keeps a fraction $P(\be)$ on average \\
+Likelihood weighting & $P_{\mathcal{B}_{\bE = \be}}$ & weights $\prod P(e_i \given \pa(E_i))$ & a few large weights can dominate \\
+Importance sampling & proposal $Q$ covering the target support & weights $\tilde P/Q$ & rarely proposed regions may carry substantial target mass \\
 Gibbs sampling & Markov chain $\to P(\bY \given \be)$ & --- & burn-in, correlated samples, unknown mixing time \\
 \bottomrule
 \end{tabular}
-\caption{The inference methods of this chapter at a glance. All sampling
-methods are consistent: with enough samples, they converge to the right
-answer.}
+\caption{Methods for discrete queries with positive-probability evidence.
+Importance weights require proposal support wherever the target is positive.
+A Gibbs chain needs to reach the whole posterior support.}
 \label{tab:inference-overview}
 \end{table}
 
@@ -5198,11 +5187,11 @@ proposal comes from.
 \toprule
 & \textbf{Importance sampling} & \textbf{MCMC} \\
 \midrule
-Proposal & one fixed, \emph{global} $Q$ & \emph{local}, around the current point \\
+Proposal & one fixed, \emph{global} $Q$ & often local to the current point \\
 Correction & weights $\tilde P/Q$ & accept/reject (Gibbs: none needed) \\
 Samples & independent, weighted & dependent (correlated), unweighted \\
 Needs & a good $Q$ in advance & only evaluations of $\tilde P$ (or conditionals) \\
-Strengths & simple, fully parallel, estimates $P(\be)$ for free, easy to diagnose via the weights (ESS) & scales to high dimensions, adapts to the shape of $P$ automatically \\
+Strengths & simple, fully parallel, estimates $P(\be)$ for free, easy to diagnose via the weights (ESS) & uses local comparisons or conditional draws even when the normaliser is unknown \\
 Weaknesses & in high dimensions a fixed $Q$ rarely fits $P$ everywhere, so the weights degenerate & burn-in, correlated samples, can get stuck between hills \\
 \bottomrule
 \end{tabular}
@@ -5229,7 +5218,7 @@ lists for parts 4a and 4b):
 \begin{itemize}
   \item the probabilistic query, including MAP queries, and the general
     inference-by-enumeration algorithm for BNs;
-  \item why exact inference is expensive: $\mathcal{O}(2^N)$ terms for enumeration,
+  \item why exact inference is expensive: up to $2^N$ terms for enumeration with binary variables,
     and NP-hardness in general;
   \item the basic strategy of variable elimination: push sums inwards, compute
     each intermediate factor once, cache and reuse it (dynamic programming),
@@ -5269,20 +5258,17 @@ lists for parts 4a and 4b):
 \chapter{Learning Bayesian Networks}
 \label{ch:learning}
 
-So far somebody always handed us the graph \emph{and} all the CPDs. In
-reality, the numbers --- and often the structure, too --- have to come from
-data. This chapter addresses the modelling-complexity problem from
-\cref{ch:intro}: given a set of observations, find a Bayesian network that
-explains them well.
+Imagine trying to reconstruct Joe's network from eight student records.
+Both highly motivated students in the sample have a low SAT score. Fill the
+table by counting and it will predict a high score with probability zero for
+the next highly motivated student. The arithmetic is impeccable. Would you
+bet on that prediction?
 
-The chapter follows the lecture's slide sets. \textbf{Part 5} sets the stage:
-learning as optimisation, the likelihood as the thing to optimise, and the
-central danger of \emph{overfitting} with its two faces, bias and variance.
-\textbf{Part 5a} then does parameter learning for a \emph{fixed} graph: first
-maximum likelihood (which turns out to be ``just count''), its weaknesses,
-smoothing, Gaussians, and finally the Bayesian alternative, where we learn a
-whole distribution over the parameters instead of a single number.
-Structure learning (part 5b) will follow.
+Slide set 05 asks how to judge a model on fresh data. Set 05a keeps the
+graph fixed and asks how much trust to put in each count. Set 05b takes
+away the graph as well. If an extra arrow makes the eight records easier
+to explain, we now have to decide whether the improvement is worth the
+extra parameters.
 
 % ----------------------------------------------------------
 \section{The Learning Problem}
@@ -5397,27 +5383,16 @@ Learning is a \emph{search} through a huge space of possible structures and
 parameter settings for the model with the highest score.
 
 \begin{defbox}[title={Likelihood of a model}]
-The \emph{likelihood} of a model $\mathcal{M}$ relative to a dataset
-$\dataset$ is the probability that the model assigns to the data:
-\[
-L(\mathcal{M} : \dataset) = P_{\mathcal{M}}(\dataset).
-\]
-In words, it is
-\begin{itemize}
-  \item the probability of getting exactly the instances in $\dataset$ if we
-    drew $M = |\dataset|$ samples from $P_{\mathcal{M}}$;
-  \item the probability that $\mathcal{M}$ would generate exactly these
-    observations if asked to generate $M$ samples;
-  \item the degree to which $\mathcal{M}$ ``fits'' or ``explains'' the data.
-\end{itemize}
+Fix the observed dataset $\dataset$ and vary the model $\mathcal M$. The
+\emph{likelihood} $L(\mathcal M : \dataset)$ is the probability that
+$\mathcal M$ assigns to these data in a discrete model, or their joint
+density in a continuous model.
 \end{defbox}
 
-The colon in $L(\mathcal{M} : \dataset)$ is a deliberate piece of notation:
-it marks the model as the thing that \emph{varies} and the data as the thing
-that is \emph{fixed}. This is exactly the ``which side is free?'' issue of
-\cref{sec:likelihood}: as a function of the data, $P_{\mathcal{M}}(\dataset)$
-is a probability; as a function of the model, with the data fixed, it is a
-likelihood --- and that is how we use it here.
+The colon is the lecture's reminder of what stays fixed. If two models give
+the same observed sequence likelihoods $0.04$ and $0.01$, the first assigns
+the data four times as much probability. To turn that into odds for the
+models themselves, we would also need their prior odds (\cref{sec:likelihood}).
 
 \begin{thmbox}[title={Likelihood of i.i.d.\ data}, unbreakable]
 If the examples $\dataset = \{\bx[1], \ldots, \bx[M]\}$ are i.i.d., the
@@ -5517,14 +5492,11 @@ High likelihood on the training data is not the same as being right.
 
 \subsection{Overfitting and model complexity}
 
-There is a general relation between overfitting and model complexity, where
-\emph{complexity} means the number of parameters needed to specify a model:
-\begin{itemize}
-  \item fitting a training set with perfect precision requires complex models,
-    so overfitting models are usually complex models;
-  \item reducing model complexity reduces the model's ability to describe the
-    data precisely --- and thereby \emph{enforces} generalisation.
-\end{itemize}
+Suppose a model reproduces all eight training records exactly. Does it
+deserve our trust on the ninth? Flexibility gives a model more ways to fit
+chance patterns in a small dataset. Constraining the model can reduce that
+risk. A constraint that rules out a real dependency, however, makes a
+systematic error even with ample data.
 For Bayesian networks, complexity is directly tied to the edges of the graph.
 More parents per variable mean more rows in the CPDs and more numbers to learn.
 Fewer parents introduce stronger independencies, and a network with
@@ -5571,8 +5543,9 @@ missing between two variables, the network asserts that they are independent
 fork). But in this data, every pair is dependent in both senses: $P(a^1, b^1)
 = 0 \neq P(a^1)P(b^1) = 1/9$, and given $C = 0$, $A = 1$ forces $B = 0$.
 Memorising three points exactly needs the full $2^3 - 1 = 7$ parameters ---
-the same as an unrestricted joint table. \emph{Overfitting models are complex
-models.}
+the same as an unrestricted joint table. That is a result about these
+three records and these candidate graphs. Even a one-parameter coin can
+overfit a single toss by assigning its observed outcome probability one.
 \end{exbox}
 
 \subsection{Bias and variance}
@@ -5609,8 +5582,7 @@ models.
     variance: there may be many models that fit the data ``by chance''.
 \end{itemize}
 Finding a good place on this continuum for a given problem and dataset is the
-job of the system designer. There is no theoretical decision guide --- and a
-large part of machine learning is about exactly this trade-off.
+job of the system designer. Held-out observations let us estimate how well each choice predicts new data.
 \end{thmbox}
 
 \begin{intbox}[unbreakable]
@@ -5637,7 +5609,7 @@ Learning problems for graphical models come in several flavours:
   \item an additional level of difficulty: \textbf{learning from incomplete
     observations}, where some variables are not observed in the data. The
     course treats this for one special class of models, hidden Markov models
-    (\cref{ch:hmm}).
+    (\cref{sec:score-follower}).
 \end{itemize}
 
 % ----------------------------------------------------------
@@ -5887,7 +5859,7 @@ exponentially. A binary variable with 10 binary parents has $2^{10} = 1024$
 rows; even with 10\,000 examples that is fewer than 10 per row on average, and
 many rows get none at all. The result:
 \begin{itemize}
-  \item rows with $N[\mathbf{u}] = 0$: the distribution is simply undefined;
+  \item rows with $N[\mathbf{u}] = 0$: the frequency formula is $0/0$. Every normalised row has the same training likelihood, so ML leaves that row undetermined;
   \item entries with $N[x, \mathbf{u}] = 0$: zeros, declaring events impossible
     just because they did not happen to occur;
   \item very brittle behaviour and poor generalisation.
@@ -5989,9 +5961,8 @@ floor but converges slowly; the true structure is best throughout.}
 
 In worlds with real-valued variables, CPDs become conditional densities, and
 the convenient (if restricted) choice was the linear Gaussian model
-(\cref{sec:bn-continuous}). It will return in the Kalman filter
-(\cref{ch:kalman}). So we need to be able to estimate the parameters of
-Gaussians from data.
+(\cref{sec:bn-continuous}). So we need to be able to estimate the parameters
+of Gaussians from data.
 
 Recall the normal distribution $X \sim \Normal(\mu, \sigma^2)$ with density
 $p(x) = \frac{1}{\sqrt{2\pi}\sigma} e^{-(x-\mu)^2/(2\sigma^2)}$
@@ -6161,17 +6132,19 @@ uniform distribution on $[0, 1]$.
 \caption{Some Beta distributions. $a = b = 1$: uniform, no preference.
 $a = b < 1$: ``the parameter is probably near 0 or near 1''. $a = 2, b = 3$:
 a gentle preference for values below $0.5$. $a = 8, b = 4$: a fairly confident
-belief around $0.7$. Larger $a + b$ means a more confident (narrower) prior.}
+belief around $0.7$. At a fixed prior mean, increasing $a+b$ concentrates the prior.}
 \label{fig:beta-shapes}
 \end{figure}
 
 \begin{thmbox}[title={Beta prior + Bernoulli data $\Rightarrow$ Beta posterior}, unbreakable]
 \begin{align*}
-p(\theta \given \dataset) &\;\propto\; \theta^{k} (1-\theta)^{N-k} \cdot \mathrm{Beta}(\theta \given a, b)
-\;\propto\; \theta^{k+a-1} (1-\theta)^{N-k+b-1} \\
-&\;=\; \mathrm{Beta}(\theta \given k + a,\; N - k + b).
+p(\theta \given \dataset) &\propto \theta^{k}(1-\theta)^{N-k}
+  \cdot \theta^{a-1}(1-\theta)^{b-1}
+  = \theta^{k+a-1}(1-\theta)^{N-k+b-1}, \\
+\theta \mid \dataset &\sim \mathrm{Beta}(a+k,\ b+N-k).
 \end{align*}
-Learning = adding the observed counts to the hyperparameters.
+Each observed head adds one to the first shape parameter, each tail one to
+the second. The Beta density supplies the normalising constant.
 \end{thmbox}
 
 \begin{figure}[htbp]
@@ -6216,6 +6189,9 @@ For the Beta--Bernoulli case, the three options have closed forms:
 \hat\theta_{\text{MAP}} = \frac{k + a - 1}{N + a + b - 2}, \qquad
 \hat\theta_{\text{mean}} = \frac{k + a}{N + a + b}.
 \]
+The MAP formula gives the interior mode when both posterior shapes exceed
+one. Otherwise inspect the endpoints. For example, $\mathrm{Beta}(1,11)$
+peaks at zero, while a uniform posterior makes every value a mode.
 \end{thmbox}
 
 \begin{exbox}[title={The four experiments revisited}]
@@ -6299,182 +6275,2207 @@ For a single binary variable, averaging over all models gives exactly the
 posterior mean --- and with a uniform prior, Laplace smoothing.
 
 % ----------------------------------------------------------
-\section{Structure Learning}
+\section{Structure Learning: The Task}
 \label{sec:structure-learning}
 % ----------------------------------------------------------
-\planned{Slide set 5b (not yet available). Expected: score-based structure
-learning --- likelihood score (and why it always prefers more edges),
-penalised scores (BIC/MDL), Bayesian score; local search over graphs
-(add/delete/reverse an edge); decomposability of scores.}
+
+Everything so far assumed that the graph was given and only the numbers were
+missing. In many domains that is too optimistic. We may well be able to say
+\emph{which} variables matter, but not how they depend on each other --- while
+collecting a large number of example situations is easy. So we want to learn
+the structure \emph{and} the parameters from data.
+
+\begin{defbox}[title={The structure learning task}]
+\textbf{Given:} a set of random variables $\Xall = \{X_1, \ldots, X_N\}$ with
+known domains $\Val(X_i)$, and a training set $\dataset = \{\bx[1], \ldots,
+\bx[M]\}$ of $M$ i.i.d.\ samples from an unknown distribution $P^*$.\par
+\textbf{Find:} a graph $\hat{\mathcal{G}} = (\Xall, \mathcal{E})$, i.e.\ a set of
+edges $\mathcal{E}$, and a complete set of parameters $\hat\params$ (all
+CPDs), such that the model $\mathcal{M}(\hat{\mathcal{G}}, \hat\params)$ is a
+good representation of $P^*$ --- ideally both of the \emph{joint distribution}
+and of the \emph{independencies} that hold in $P^*$.
+\end{defbox}
+
+The two goals in the last line are not the same thing. A fully connected graph
+with well-chosen CPDs can represent \emph{any} joint distribution, including
+$P^*$, but it shows none of its independencies --- and with finite data it
+overfits badly (\cref{sec:overfitting}). Getting the independencies right is
+exactly what keeps the model small and lets it generalise. The slides'
+example is the familiar one: from student records like those in
+\cref{tab:student-rows}, recover the graph $D \to G \leftarrow I$, $I \to S$,
+$G \to L$ together with its CPDs.
+
+There are three basic families of approaches:
+\begin{enumerate}
+  \item \textbf{Constraint-based structure learning:} decide from the data
+    which (conditional) independencies hold between the variables, then
+    construct a network structure that reflects them.
+  \item \textbf{Score-based structure learning:} define a quality score
+    (objective function) $F$ over models, then search for the network
+    (structure and parameters) that maximises $F$.
+  \item \textbf{Bayesian model averaging:} the fully Bayesian approach ---
+    learn a probability distribution over \emph{all} possible structures (and
+    parametrisations). The lecture: ``too difficult for this class''.
+\end{enumerate}
+The lecture discusses the first two in detail; score-based learning is the
+main topic.
+
+\begin{notebox}[title={What is exam material (WS 2026)}]
+The slides on constraint-based learning (slides 9--22 of part 5b) and the
+slides on search efficiency and Bayesian model averaging (slides 65--69) carry
+the watermark ``WS 2026: Ignore for Exam''. The corresponding parts below
+(\cref{sec:constraint-based,sec:search-efficiency,sec:structure-bma}) carry the same marking below. The ``what you should remember'' slide still lists
+the basic idea of the $\chi^2$ test and constraint-based construction --- so
+knowing the \emph{idea} (not the algorithm) cannot hurt.
+\end{notebox}
+
+% ----------------------------------------------------------
+\section{Constraint-Based Structure Learning}
+\label{sec:constraint-based}
+% ----------------------------------------------------------
+
+\textit{(Not exam material in WS 2026, see above.)}
+
+The idea: assume that $P^*$ corresponds to some ``ideal'' but unknown network
+$\mathcal{M}^*$ with graph $\mathcal{G}^*$, and construct a graph
+$\mathcal{G}$ whose structure reflects the independencies of $\mathcal{G}^*$
+as well as possible. We need two ingredients:
+\begin{enumerate}
+  \item an \emph{oracle}: an algorithm that decides, from the empirical
+    distribution in $\dataset$, whether $P(X \given Y, \bZ) = P(X \given \bZ)$
+    for any given $X, Y \in \Xall$ and $\bZ \subset \Xall$ --- i.e.\ a method
+    to test conditional independence from training data;
+  \item an algorithm that builds a graph reflecting these independencies.
+\end{enumerate}
+
+\subsection{Deciding independence from data}
+
+Take a domain with two Boolean variables $X$ and $Y$ and a dataset of 100
+observations with these counts (the \emph{empirical distribution}
+$\tilde P$ in the data):
+\begin{center}
+\small
+\begin{tabular}{@{}l|cc|c@{}}
+       & $y^0$ & $y^1$ & \\ \hline
+$x^0$  & 26 & 25 & 51 \\
+$x^1$  & 22 & 27 & 49 \\ \hline
+       & 48 & 52 & 100
+\end{tabular}
+\end{center}
+Are $X$ and $Y$ independent, i.e.\ is $P(X \given Y) = P(X)$? In the data,
+\[
+\tilde P(x^0) = \tfrac{51}{100} = 0.51, \qquad
+\tilde P(x^0 \given y^0) = \tfrac{26}{48} = 0.54, \qquad
+\tilde P(x^0 \given y^1) = \tfrac{25}{52} = 0.48 .
+\]
+So $\tilde P(X) \neq \tilde P(X \given Y)$, and strictly speaking $X$ and $Y$
+are \emph{not} independent in the data. But what does that mean? The slides
+tell two stories. Story 1: $X$ and $Y$ are two coins being tossed --- you will
+happily believe they are independent and blame the differences on ``minor
+statistical fluctuations due to the small sample''. Story 2: $X$ is win/loss of
+the football club LASK Linz and $Y$ is home/away game --- now you might be
+willing to believe in a weak connection.
+
+The lessons:
+\begin{itemize}
+  \item deciding independence from a small sample is hard;
+  \item independencies will almost \emph{never} be exactly visible in a
+    limited set of observations;
+  \item the larger the training set, the closer the empirical distribution
+    gets to the real one;
+  \item so we need \emph{statistical tests} that consider both the size of the
+    observed difference between $\tilde P(X)$ and $\tilde P(X \given Y)$ and
+    the size of the dataset on which it was observed.
+\end{itemize}
+
+\subsection{The \texorpdfstring{$\chi^2$}{chi-squared} test}
+
+\paragraph{Intuition} If $X$ and $Y$ are really independent, then $P^*(X, Y) =
+P^*(X)\,P^*(Y)$, and for a large sample this should also show (more or less)
+in the empirical distribution: $\tilde P(X, Y) \approx \tilde P(X)\,\tilde
+P(Y)$. So we would expect every count to be close to
+\[
+N[x, y] \approx M \cdot \tilde P(x) \cdot \tilde P(y).
+\]
+If the actual counts are very far from these expected counts, independence is
+unlikely. For the table above:
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+cell & expected if $X \indep Y$ & observed & $\frac{(\text{obs} - \text{exp})^2}{\text{exp}}$ \\
+\midrule
+$x^0, y^0$ & $100 \cdot 0.51 \cdot 0.48 = 24.48$ & 26 & 0.094 \\
+$x^0, y^1$ & $100 \cdot 0.51 \cdot 0.52 = 26.52$ & 25 & 0.087 \\
+$x^1, y^0$ & $100 \cdot 0.49 \cdot 0.48 = 23.52$ & 22 & 0.098 \\
+$x^1, y^1$ & $100 \cdot 0.49 \cdot 0.52 = 25.48$ & 27 & 0.091 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(The last column is already the ingredient of the test statistic below; it is
+not on the slides.)
+
+\begin{defbox}[title={The $\chi^2$ statistic}]
+\[
+d_{\chi^2}(\dataset) = \sum_{x, y} \frac{\big(N[x, y] - M \cdot \tilde P(x) \cdot \tilde P(y)\big)^2}{M \cdot \tilde P(x) \cdot \tilde P(y)},
+\]
+where $M$ is the size of $\dataset$ and $\tilde P(X)$, $\tilde P(Y)$ are the
+relative frequencies in $\dataset$. It measures how far the observed counts
+deviate from the counts expected under the \emph{null hypothesis} $H_0$: ``$X$
+and $Y$ are independent''.
+\end{defbox}
+
+\begin{thmbox}[title={The $\chi^2$ test for (marginal) independence}, unbreakable]
+Under $H_0$, the population variables are independent. Choose a false
+positive rate $\alpha$ (commonly $0.05$). With sufficiently large expected
+counts and independent observations, the statistic is approximately
+$\chi^2$ with $(\abs{\Val(X)}-1)(\abs{\Val(Y)}-1)$ degrees of freedom.
+Reject $H_0$ when the statistic exceeds the $(1-\alpha)$ quantile $t_{1-\alpha}$.
+\end{thmbox}
+
+\begin{exbox}[title={The test on the table above}]
+$d_{\chi^2} = 0.094 + 0.087 + 0.098 + 0.091 = 0.37$. Two Boolean variables give
+$(2-1)(2-1) = 1$ degree of freedom, and the tabulated threshold for $1-\alpha=0.95$
+is $t_{0.95} = 3.84$. Since $0.37 \ll 3.84$, we cannot reject $H_0$: the data are
+perfectly consistent with independence. (Under independence, a deviation at
+least this large happens in about $54\,\%$ of all datasets of size 100.) Both stories remain possible. These counts give us little reason to discard the independent-coins story.\par\smallskip
+Now imagine the same proportions in 11 times as much data ($M = 1100$). Every
+term grows by the factor 11, so $d_{\chi^2} = 4.07 > 3.84$, and we
+\emph{reject} independence. Same difference, more data --- now it is
+significant. (Not on the slides.)
+\end{exbox}
+
+\paragraph{Conditional independence} The test generalises directly. To check
+whether $X$ and $Y$ are independent given $Z$, the null hypothesis is $P(X, Y, Z) = P(X \given Z)\,P(Y \given Z)\,P(Z)$, and
+\[
+d_{\chi^2}(\dataset) = \sum_{x, y, z} \frac{\big(N[x, y, z] - M \cdot \tilde P(x \given z)\,\tilde P(y \given z)\,\tilde P(z)\big)^2}{M \cdot \tilde P(x \given z)\,\tilde P(y \given z)\,\tilde P(z)} ,
+\]
+which extends to a whole set $\bZ$ of conditioning variables in the obvious
+way. With that we have our oracle: it answers conditional independence
+queries from training data (for discrete variables), with some probability of
+error.
+
+\subsection{From independencies to a graph}
+
+The slides show the graph construction algorithm ``for completeness only'' (it
+is from Koller \& Friedman, chapter 3, and explicitly not needed for the exam).
+The basic message: given an oracle, the algorithm \textsc{Build-PDAG} builds a
+graph structure over $\Xall$ that is consistent with the independencies the
+oracle claims. It works in three stages:
+\begin{enumerate}
+  \item \textsc{Build-PMap-Skeleton}: start with the complete \emph{undirected}
+    graph. For every pair $X_i, X_j$, look for a \emph{witness} set $\mathbf{U}$
+    (small sets first, up to some bound $d$) for which the oracle says $(X_i
+    \indep X_j \given \mathbf{U})$. If one is found, remove the edge $X_i -
+    X_j$ and remember $\mathbf{U}$. The result is the skeleton: which pairs are
+    directly connected.
+  \item \textsc{Mark-Immoralities}: wherever $X_i - X_j - X_k$ with $X_i$ and
+    $X_k$ not adjacent, and $X_j$ is \emph{not} in the witness set that
+    separated $X_i$ and $X_k$, orient the edges as $X_i \to X_j \leftarrow X_k$.
+    (Koller \& Friedman call such a v-structure an \emph{immorality}: two
+    parents that are ``not married''.) The reason: in a chain or a fork
+    through $X_j$ we \emph{need} $X_j$ to separate $X_i$ and $X_k$; in a
+    v-structure, observing $X_j$ would \emph{create} a dependence (explaining
+    away, \cref{sec:reasoning-patterns}), so $X_j$ cannot be part of the
+    separating set.
+  \item Orient as many of the remaining edges as possible with a few rules
+    that avoid creating new v-structures or cycles.
+\end{enumerate}
+The output is a \emph{partially directed} graph (PDAG): some edges stay
+undirected, because the data simply cannot tell their direction. Under certain
+assumptions the algorithm needs only a polynomial number of oracle queries, each
+involving only a bounded number of variables.
+
+\begin{intbox}[title={Why the direction of some edges cannot be learned}, unbreakable]
+The chain $A \to B \to C$, the reversed chain $A \leftarrow B \leftarrow C$ and
+the fork $A \leftarrow B \to C$ all encode exactly the same independence:
+$(A \indep C \given B)$. Any distribution that fits one of them fits the
+others, so observational data alone leave their directions ambiguous. The v-structure $A \to B
+\leftarrow C$ implies $(A \indep C)$. Conditioning on $B$ can make them dependent,
+as it does for the parents of Joe's grade. Using such dependence patterns
+to recover the graph assumes faithfulness (no accidental independencies). This is why v-structures are the
+first thing to orient, and why the rest may stay undecided. (Background, not on
+the slides; the same effect will show up in score-based search below.)
+\end{intbox}
+
+\paragraph{Points to note}
+\begin{itemize}
+  \item Learning the structure is necessarily expensive: many queries to the
+    oracle.
+  \item Independence decisions based on a limited training set are
+    unreliable. At $\alpha=0.05$, roughly five out of 100 tests of
+    \emph{true} null hypotheses reject by chance under the test assumptions.
+    The rate of missed dependencies also depends on effect size and sample size.
+  \item Wrong local decisions in \textsc{Build-PDAG} can proliferate (a wrongly
+    removed edge changes the witness sets and orientations of its neighbours)
+    and lead to a poor graph.
+\end{itemize}
+More robust are \emph{score-and-search} methods, which judge a whole structure
+at once instead of a chain of individual yes/no decisions.
+
+% ----------------------------------------------------------
+\section{Score-Based Structure Learning I: Scoring Structures}
+\label{sec:score-based}
+% ----------------------------------------------------------
+
+Structure learning as an optimisation problem:
+\begin{itemize}
+  \item define an objective function $F(\mathcal{G}, \dataset)$ that computes a
+    score for a network structure $\mathcal{G}$ relative to the training data
+    $\dataset$;
+  \item search the space of possible network structures for a high-scoring one;
+  \item return the network with the best score.
+\end{itemize}
+So we need a \emph{scoring function} and a \emph{search algorithm}. The goal is
+still that the model reflects the true (in)dependencies of the domain --- that
+is what avoids overfitting. The plan of the next pages: start with the
+intuitive maximum-likelihood score, find that it overfits badly, take a closer
+look at overfitting avoidance via \emph{regularisation} (two excursions into
+regression), and arrive at a regularised score that falls out of Bayesian
+reasoning: the \emph{BIC score}. Then, in \cref{sec:structure-search}, the
+search.
+
+\subsection{The maximum likelihood score}
+
+The natural idea: score a structure by how well it can explain the data
+\emph{given optimal parameters}. We want the pair $\langle \mathcal{G},
+\params_{\mathcal{G}} \rangle$ with the highest likelihood $L(\langle
+\mathcal{G}, \params_{\mathcal{G}} \rangle : \dataset)$ (\cref{sec:learning-likelihood}).
+This splits nicely:
+\[
+\max_{\mathcal{G}, \params_{\mathcal{G}}} L(\langle \mathcal{G}, \params_{\mathcal{G}} \rangle : \dataset)
+= \max_{\mathcal{G}} \Big[ \max_{\params_{\mathcal{G}}} L(\langle \mathcal{G}, \params_{\mathcal{G}} \rangle : \dataset) \Big]
+= \max_{\mathcal{G}} L(\langle \mathcal{G}, \hat\params_{\mathcal{G}} \rangle : \dataset),
+\]
+where $\hat\params_{\mathcal{G}}$ is the ML estimate for the graph
+$\mathcal{G}$. In words: we never have to try out all possible
+parametrisations of a graph. We evaluate each candidate graph with its ML
+parameters --- which we know how to get: count (\cref{sec:ml-estimation}).
+
+\begin{defbox}[title={Maximum likelihood score}]
+For a graph structure $\mathcal{G}$ and a training set $\dataset$,
+\[
+\mathrm{score}_L(\mathcal{G} : \dataset) = \ell(\hat\params_{\mathcal{G}} : \dataset),
+\]
+the log-likelihood of the data under the ML parameters for $\mathcal{G}$.
+\end{defbox}
+
+\begin{thmbox}[title={The problem with the ML score}, unbreakable]
+\begin{itemize}
+  \item Adding an extra parent $Z$ to a node $X$ \emph{never decreases} the
+    ML score.
+  \item In fact it almost always \emph{increases} it --- except when the
+    conditional independence $(X \indep Z \given \Pa(X))$ holds
+    \emph{exactly} in the empirical distribution, which is very unlikely (see
+    the coin table above).
+\end{itemize}
+Consequence: the maximum-likelihood network is in almost all cases
+\emph{fully connected}. The ML score leads the search to overfit: we learn a
+model that precisely fits the empirical distribution of $\dataset$.
+\end{thmbox}
+
+\paragraph{Why more parents can never hurt} With the extra parent $Z$, the CPD
+of $X$ gets more rows: one per combination of old parent values \emph{and}
+value of $Z$. One possible choice for these rows is to copy the old row into
+all of them, ignoring $Z$ --- that reproduces the old model exactly. So the
+best parameters with the extra parent are at least as good as without it.
+And as soon as the counts differ even slightly between the values of $Z$ ---
+which in finite data they practically always do --- ML will use the
+difference, and the likelihood goes up.
+
+\begin{exbox}[title={The ML score on the coin table}]
+The same table as before, repeated:
+\begin{center}
+\small
+\begin{tabular}{@{}l|cc|c@{}}
+       & $y^0$ & $y^1$ & \\ \hline
+$x^0$  & 26 & 25 & 51 \\
+$x^1$  & 22 & 27 & 49 \\ \hline
+       & 48 & 52 & 100
+\end{tabular}
+\end{center}
+Two candidate structures: no edge, or $X \to Y$. Their ML scores (natural
+logarithms):
+\begin{itemize}
+  \item no edge: $\ell = 51 \log 0.51 + 49 \log 0.49 + 48 \log 0.48 + 52 \log 0.52 = -138.53$;
+  \item $X \to Y$: $\ell = 51 \log 0.51 + 49 \log 0.49 + 26 \log\frac{26}{51}
+    + 25 \log\frac{25}{51} + 22 \log\frac{22}{49} + 27 \log\frac{27}{49} = -138.34$.
+\end{itemize}
+The edge wins by $0.19$ --- although the $\chi^2$ test found no evidence at all
+for a dependence. The ML score takes every tiny fluctuation at face value.
+(For the curious, not on the slides: the gain from an edge between two
+otherwise unconnected variables is exactly $M$ times the \emph{mutual
+information} of $X$ and $Y$ in the data, $M \cdot \tilde{\MI}(X; Y)$. Mutual
+information is zero only for exact independence and positive otherwise --- the
+theorem above in a nutshell.)
+\end{exbox}
+
+The same happens in bigger networks. On 1000 examples sampled from the
+student network, a greedy search with the ML score, starting from the empty
+graph, keeps adding edges until the graph is fully connected: all
+$\binom{5}{2} = 10$ possible edges. We need a
+mechanism that avoids overfitting and forces the learner to prefer simpler
+structures --- even at the expense of a lower likelihood.
+
+\subsection{Excursus 1: overfitting and regularisation}
+\label{sec:regularisation}
+
+The lecture takes a detour through a very simple learning task: predicting the
+price of a house from some of its features --- size, number of bedrooms,
+floors, age, kitchen size, \ldots, average income in the neighbourhood. This is
+\emph{regression}: given a training set $\dataset = \{(\bx_1, y_1), \ldots,
+(\bx_M, y_M)\}$ of houses (feature vectors $\bx_i$) with known prices $y_i$,
+learn a function $y = f_{\params}(x_1, \ldots, x_n)$. Common choices are a
+linear function
+\[
+y = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \cdots + \theta_n x_n
+\]
+or, more generally, a polynomial with terms like $x_1^2$ or $x_1 x_2$. Good
+parameters are those that minimise the \emph{mean squared error} (MSE) on the
+training set:
+\[
+\hat\params = \argmin_{\params} \mathrm{MSE}(\params : \dataset)
+= \argmin_{\params} \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(\bx_i) - y_i\big)^2 .
+\]
+(The example and the pictures on the slides are from a video lecture by Andrew
+Ng; the numbers below are made up.)
+
+\paragraph{Under- and overfitting} Simplest scenario: one feature $x$, the size
+in m$^2$, and five houses. \Cref{fig:regression-fits} fits polynomials of
+degree 1, 2 and 4.
+\begin{itemize}
+  \item The straight line \textbf{underfits}: it does not represent the training
+    data well. It has high \emph{bias} --- the model firmly ``believes'' that
+    the relationship between size and price is linear, even though the data say
+    otherwise. Consequence: a large error on the training set, and probably on
+    new data too.
+  \item The degree-4 polynomial \textbf{overfits}: with five parameters it can
+    go exactly through all five points (training error zero), and it does so
+    with wild swings in between. It has high \emph{variance}: change one house
+    slightly, and the curve changes drastically. Consequence: poor
+    generalisation --- look at what it predicts for a 210\,m$^2$ house.
+  \item The quadratic is ``somehow just right''.
+\end{itemize}
+These are the two faces of \cref{sec:bias-variance}, now in pictures.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/regression-under-overfit.png}
+\caption{Five houses, three polynomial fits. More parameters always reduce the
+training error --- down to zero for degree 4 --- but the degree-4 curve is
+useless between and beyond the data points.}
+\label{fig:regression-fits}
+\end{figure}
+
+\paragraph{Controlling overfitting via regularisation} The basic idea: permit a
+large class of possibly complex models (because we do not know a priori what
+the right complexity is), but \emph{punish} complex models by putting a penalty
+on the size of the parameters. A first, too simple solution: put a big penalty
+on the coefficients $\theta_3, \theta_4$ of the high-order terms $x^3$ and $x^4$,
+i.e.\ change the objective (to be minimised) from
+\[
+E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(x_i) - y_i\big)^2
+\quad\text{to}\quad
+E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(x_i) - y_i\big)^2 + 1000\,\theta_3^2 + 1000\,\theta_4^2 .
+\]
+Now large $\theta_3$ or $\theta_4$ cost far more than they could ever save in
+squared error. The optimiser keeps them tiny ($\theta_3, \theta_4 \approx 0$),
+and the result is ``almost'' a polynomial of degree 2, with only small
+contributions from $x^3$ and $x^4$ (\cref{fig:regression-reg}a).
+
+\paragraph{The general approach} Usually we do not know which parameters should
+be small. With many features, even a linear function can overfit by relying on
+irrelevant features --- and we do not know which features are the irrelevant
+ones. So we penalise \emph{all} parameters for large values:
+\[
+E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(\bx_i) - y_i\big)^2
++ \lambda \sum_{j=1}^{n} \theta_j^2 .
+\]
+$\lambda \sum_j \theta_j^2$ is the \emph{regularisation term} and $\lambda$ the
+\emph{regularisation parameter}. $\lambda$ controls the trade-off between fit on
+the training data and complexity of the model. (The constant $\theta_0$ is not
+penalised: it only sets the overall level.)
+
+\begin{intbox}[title={Why punishing large parameters gives simpler models}, unbreakable]
+Think of $\lambda$ as a budget constraint. The model can afford only a few
+large parameter values, unless the reduction in error is very large. But the
+optimiser is free to choose \emph{which} parameters to keep large. The result
+is a model that is complex where complexity pays off in reduced error, while
+dimensions without a big benefit are suppressed.\par\smallskip
+Extreme case: make $\lambda$ huge, say $10^{10}$. Then all $\theta_1, \ldots,
+\theta_n$ are forced to $\approx 0$, and what is left is $y = \theta_0$: the
+model predicts the average price of the training set for every house ---
+extreme underfitting. \Cref{fig:regression-reg}b shows the whole range.
+\end{intbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/regression-regularisation.png}
+\caption{Regularising the degree-4 polynomial of \cref{fig:regression-fits}.
+(a) The slides' trick: punishing only $\theta_3$ and $\theta_4$ gives (almost)
+the quadratic. (b) A penalty on all parameters: as $\lambda$ grows, the curve
+becomes smoother, and for huge $\lambda$ only the mean price (261) is left.
+Training MSE (in (1000\,EUR)$^2$): 0, 330, 547 and 3944 for $\lambda = 0,
+0.001, 0.1, 10^{10}$ --- we deliberately pay with training error for
+simplicity. Sizes were rescaled to units of 100\,m$^2$ for the fit.}
+\label{fig:regression-reg}
+\end{figure}
+
+\subsection{Excursus 2: linear regression as a probabilistic model}
+
+Does adding $\lambda \sum_j \theta_j^2$ look like a hack? It is not. If we
+formulate linear regression as a probabilistic model and estimate its
+parameters the Bayesian way (MAP, \cref{sec:bayes-estimation}) with a Gaussian
+prior, both the squared error \emph{and} the penalty fall out automatically.
+The slides add that this kind of ``linear Gaussian'' dependency is the
+building block of the Kalman filter --- which is not covered this year, so here
+it is simply a nice example of where regularisation comes from.
+
+\paragraph{The model} Linear regression assumes that the target $Y$ is a linear
+function of the features, plus random deviations (noise) that are normally
+distributed with mean 0 and a fixed variance $\sigma^2$:
+\[
+y = \weights\T \bx + b + \epsilon, \qquad \epsilon \sim \Normal(0, \sigma^2).
+\]
+The deviations are symmetric, become exponentially less likely with distance
+from the line, and their variance is the same everywhere, independent of $\bx$
+(\emph{homoscedasticity}). Equivalently,
+\[
+p(y \given \bx;\ \weights, b, \sigma^2) = \Normal(\weights\T \bx + b,\ \sigma^2):
+\]
+for each $\bx$, the output is a random variable, normally distributed around a
+mean that is a linear function of the input. This is precisely the
+\emph{linear Gaussian model} of \cref{sec:bn-continuous} (with $\beta_0 = b$
+and $\bm\beta = \weights$, see \cref{fig:linear-gaussian}) --- a conditional
+probabilistic model, so we can write down a likelihood.
+
+\paragraph{MAP estimation} Given $\dataset = \{(\bx_i, y_i)\}$ with
+$|\dataset| = M$, find the parameters $\params = (\weights, b)$ with the
+highest posterior probability. (An estimate of $\sigma^2$ then follows from the
+fitted line and the data.) The denominator of Bayes' rule does not depend on
+$\params$:
+\[
+\params_{\text{MAP}} = \argmax_{\params} p(\params \given \dataset)
+= \argmax_{\params} \frac{p(\dataset \given \params)\, p(\params)}{p(\dataset)}
+= \argmax_{\params} p(\dataset \given \params)\, p(\params).
+\]
+\begin{enumerate}
+  \item \textbf{Likelihood} --- the examples are i.i.d., each contributes one
+    Gaussian density:
+    \[
+    p(\dataset \given \params) = \prod_{i=1}^{M} p(y_i \given \bx_i; \params)
+    = \prod_{i=1}^{M} \frac{1}{\sqrt{2\pi\sigma^2}}\,
+      e^{-\frac{(y_i - (\weights\T \bx_i + b))^2}{2\sigma^2}} .
+    \]
+  \item \textbf{Prior} --- we prefer small parameters and want to control how
+    large they can get. Natural choice: a normal distribution around zero with
+    a fixed variance $\tau^2$, for every parameter. A small $\tau^2$ expresses a
+    strong preference for small values:
+    \[
+    p(\theta) = \Normal(0, \tau^2) = \frac{1}{\sqrt{2\pi\tau^2}}\, e^{-\frac{(\theta - 0)^2}{2\tau^2}} .
+    \]
+    (The Gaussian is also the conjugate prior for a Gaussian likelihood,
+    \cref{sec:bayes-estimation}.)
+\end{enumerate}
+Now take the logarithm (it does not move the maximum) and simplify each part:
+\begin{align*}
+\log p(\dataset \given \params)
+&= \sum_{i=1}^{M} \Big[ \log \frac{1}{\sqrt{2\pi\sigma^2}} - \frac{(y_i - (\weights\T \bx_i + b))^2}{2\sigma^2} \Big]
+ = C_1 - C_2 \sum_{i=1}^{M} \big(y_i - (\weights\T \bx_i + b)\big)^2, \\
+\log p(\params)
+&= \sum_{j} \Big[ \log \frac{1}{\sqrt{2\pi\tau^2}} - \frac{\theta_j^2}{2\tau^2} \Big]
+ = C_3 - C_4 \sum_{j} \theta_j^2 ,
+\end{align*}
+with constants $C_2 = \frac{1}{2\sigma^2}$ and $C_4 = \frac{1}{2\tau^2}$ (and $C_1$,
+$C_3$ that do not depend on $\params$). Putting it together, and turning
+``maximise $-\ldots$'' into ``minimise'' after dividing by $C_2$:
+
+\begin{thmbox}[title={MAP with a Gaussian prior = least squares + L2 penalty}, unbreakable]
+\[
+\params_{\text{MAP}} = \argmin_{\params} \Big[
+\underbrace{\sum_{i=1}^{M} \big(y_i - (\weights\T \bx_i + b)\big)^2}_{\text{squared error (from the likelihood)}}
++ \underbrace{\frac{C_4}{C_2} \sum_{j} \theta_j^2}_{\text{L2 penalty (from the prior)}} \Big],
+\qquad \frac{C_4}{C_2} = \frac{\sigma^2}{\tau^2}.
+\]
+Finding the parameters with the highest posterior probability means minimising
+a weighted sum of the squared error and the sum of squared parameter values.
+\end{thmbox}
+
+So the squared-error loss is what Gaussian noise implies, and the L2 penalty is
+what a Gaussian prior implies. The regularisation strength $\lambda$
+corresponds to $\sigma^2 / \tau^2$: a small prior variance $\tau^2$ (strong
+preference for small values) means a large penalty. Without the prior (or with
+$\tau^2 \to \infty$) we are back at maximum likelihood = plain least squares
+--- the same ML/MAP relation as for the thumbtack in
+\cref{sec:bayes-estimation}.
+
+\begin{defbox}[title={Regularisation}]
+In statistics and machine learning, \emph{regularisation} denotes methods that
+try to prevent overfitting, typically by introducing a penalty for model
+complexity into the objective function that is optimised. Complexity is usually
+related to the number and/or size of the model parameters. Often the
+regularisation term arises naturally from a probabilistic or
+information-theoretic formulation of the problem --- as in the linear
+regression case.
+\end{defbox}
+
+\subsection{The Bayesian Information Criterion (BIC)}
+\label{sec:bic}
+
+``Finis excursuum'' --- back to Bayesian networks with discrete CPDs, and back
+to structure learning, now with regularisation.
+
+\paragraph{A Bayesian view of the score} The ML score judges a structure by its
+single best parameter setting $\hat\params_{\mathcal{G}}$. The Bayesian
+alternative: define a prior $P(\params_{\mathcal{G}} \given \mathcal{G})$ over the
+parameters of each structure, and when judging $\mathcal{G}$, consider
+\emph{all} possible parameter settings, weighted by their prior probability:
+\[
+P(\dataset \given \mathcal{G}) = \int_{\params_{\mathcal{G}}} P(\dataset \given \params_{\mathcal{G}}, \mathcal{G})\; p(\params_{\mathcal{G}} \given \mathcal{G})\, d\params_{\mathcal{G}} .
+\]
+This is the \emph{marginal likelihood} of the structure $\mathcal{G}$ --- we
+``marginalise out'' the unknown parameters. (The slide writes
+$p(\params_{\mathcal{G}} \given \mathcal{G}, \dataset)$ inside the integral; it
+should be the prior $p(\params_{\mathcal{G}} \given \mathcal{G})$ --- the data
+enter only through the first factor.) It looks not only at the one best
+parameter but averages over all of them, which gives a more conservative, less
+optimistic estimate of how good $\mathcal{G}$ is. And it naturally avoids
+overfitting.
+
+\begin{intbox}[title={Why averaging punishes complex structures}, unbreakable]
+A complex structure has many parameters, so its prior is spread thinly over a
+huge parameter space. Only a tiny region of that space fits the data well; the
+average over the whole space is therefore low. A simple structure that fits
+the data reasonably well has its prior concentrated on few parameters, and a
+much larger part of it fits. The complex structure pays for its flexibility
+--- an automatic Occam's razor.
+\end{intbox}
+
+The BIC approximation lets us compare candidate graphs using quantities
+we can read from the fitted model.
+
+\begin{thmbox}[title={The BIC score}, unbreakable]
+For a regular model with fully observed i.i.d.\ data and a fixed prior
+density positive near the fitted parameter, the large-sample expansion of
+the log marginal likelihood gives
+\[
+\log P(\dataset \given \mathcal{G}) =
+\underbrace{\ell(\hat\params_{\mathcal{G}} : \dataset)
+ - \tfrac12\, \mathrm{Dim}[\mathcal{G}]\log M}_{\mathrm{score}_{BIC}(\mathcal{G} : \dataset)} + O(1),
+\]
+where
+\begin{itemize}
+  \item $\ell(\hat\params_{\mathcal{G}} : \dataset)$ is the log-likelihood of
+    $\mathcal{G}$ with its best (ML) parameters --- the ML score;
+  \item $M$ is the (fixed) size of the training set;
+  \item $\mathrm{Dim}[\mathcal{G}]$ is the \emph{model dimension}: the number of
+    independent parameters of $\mathcal{G}$.
+\end{itemize}
+This is the \emph{Bayesian Information Criterion}.
+\end{thmbox}
+
+$\mathrm{Dim}[\mathcal{G}]$ is counted exactly as in \cref{sec:compactness}:
+every CPD contributes (number of parent combinations) $\times$ (number of child
+values $- 1$). For the student network, $\mathrm{Dim} = 15$.
+
+\paragraph{Interpretation 1: fit minus complexity} Maximising the BIC score
+means trading off two terms. The first, the ML score, measures the fit to the
+data; the second reflects the complexity of $\mathcal{G}$ and acts as a
+\emph{regularisation term}. Every additional parameter costs $\frac{\log M}{2}$.
+The Bayesian analysis \emph{produces} this trade-off by itself; nobody had to
+invent a penalty.
+
+One detail is worth noticing (not on the slides). The likelihood term grows
+\emph{linearly} with $M$ (it is a sum over $M$ examples), the penalty only
+\emph{logarithmically}. So a real dependency, whose likelihood gain grows with
+every new example, will eventually pay for its parameters, while chance
+fluctuations do not grow. With few data, BIC is cautious; with lots of data, it
+accepts more complex structures if the data support them.
+
+\paragraph{Interpretation 2: minimum description length} Flip the sign:
+\[
+-\mathrm{score}_{BIC}(\mathcal{G} : \dataset) = \frac{\log M}{2}\, \mathrm{Dim}[\mathcal{G}] + \big(-\ell(\hat\params_{\mathcal{G}} : \dataset)\big).
+\]
+With logarithms to base 2, the first term can be read as the number of bits
+needed to encode the model ($\frac{\log_2 M}{2}$ bits per parameter), and the
+second, $-\log P(\dataset \given \hat\params_{\mathcal{G}})$, as the number of
+bits needed to encode the training data \emph{given} the model. A good model
+minimises the sum. This is an instance of the \emph{Minimum Description Length
+(MDL) principle}: learning and generalisation are about finding the most
+compact characterisation of the data. In information-theoretic terms, the best
+model is the one that minimises the number of bits needed to transmit the data
+by first transmitting the model, and then whatever still has to be said about
+the data once the model is known (the model's ``errors''). (The checklist slide
+calls it the minimum \emph{message} length principle --- a close relative with
+the same idea.)
+
+\begin{intbox}[unbreakable]
+Imagine sending 1000 student records to a friend. You could send them raw.
+Or you could first send a small network (15 numbers, about 5 bits each
+here) and then encode the records with a code that uses short codewords for
+likely records --- that saves far more than the 75 bits the model cost. A
+fully connected network would make the records even slightly cheaper to
+encode, but costs 47 numbers. MDL picks the network where the \emph{total}
+message is shortest. (Changing the base of the logarithm rescales both terms
+by the same factor, so the ranking of structures does not change.)
+\end{intbox}
+
+\begin{exbox}[title={BIC on the coin table}]
+Back to the $2 \times 2$ table with $M = 100$: penalty per parameter
+$\frac{\log 100}{2} = 2.30$. No edge has $\mathrm{Dim} = 2$, $X \to Y$ has
+$\mathrm{Dim} = 3$ (one number for $X$, one per row of $P(Y \given X)$):
+\begin{align*}
+\mathrm{score}_{BIC}(\text{no edge}) &= -138.53 - 2 \cdot 2.30 = -143.14, \\
+\mathrm{score}_{BIC}(X \to Y) &= -138.34 - 3 \cdot 2.30 = -145.25 .
+\end{align*}
+The likelihood gain of $0.19$ does not pay for the extra parameter: BIC
+prefers the independent model, in agreement with the $\chi^2$ test. With the
+same proportions in more data, the gain grows linearly and the penalty only
+logarithmically; BIC would start to prefer the edge at about $M = 2100$.
+(The $\chi^2$ test at $95\,\%$ already at $M = 1100$: BIC is the more cautious of
+the two here.)
+\end{exbox}
+
+\begin{exbox}[title={ML score versus BIC on the student network}]
+1000 examples sampled from the true student network (fixed random seed). Penalty per parameter: $\frac{\log 1000}{2} = 3.45$.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+structure & edges & Dim & $\mathrm{score}_L = \ell$ & $\mathrm{score}_{BIC}$ \\
+\midrule
+no edges                          & 0  & 6  & $-3656.9$ & $-3677.6$ \\
+true structure                    & 4  & 15 & $-2767.9$ & $\mathbf{-2819.7}$ \\
+true $+\ D \to S$                 & 5  & 17 & $-2766.7$ & $-2825.4$ \\
+true $+\ D \to S,\ I \to L$       & 6  & 20 & $-2765.8$ & $-2834.9$ \\
+true $+\ D \to S,\ I \to L,\ D \to L$ & 7  & 26 & $-2762.1$ & $-2851.9$ \\
+fully connected                   & 10 & 47 & $\mathbf{-2754.6}$ & $-2916.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The ML score improves with every edge, all the way to the fully connected
+network. But the three extra edges in rows 3--5 are fake (they do not exist in
+the true network); they improve $\ell$ by only $1.2$, $1.0$ and $3.6$, while
+costing $2$, $3$ and $6$ extra parameters at $3.45$ each. BIC sees through this
+and ranks the true structure first.
+\end{exbox}
+
+% ----------------------------------------------------------
+\section{Score-Based Structure Learning II: Searching the Space of Graphs}
+\label{sec:structure-search}
+% ----------------------------------------------------------
+
+Now we have a well-defined optimisation problem: a training set $\dataset$, a
+set $\mathcal{S}$ of possible graph structures (the \emph{search space}), and a
+scoring function to evaluate candidates. In principle the search is
+straightforward: go through $\mathcal{S}$, evaluate every structure, return
+the best one. The problem: the search space is enormous. The number of
+possible Bayesian network structures over $N = |\Xall|$ variables is
+$\bigO{2^{N^2}}$. To get a feeling (exact counts of DAGs, not on the slides):
+25 structures for 3 variables, 29\,281 for 5, and about $4.2 \cdot 10^{18}$
+for 10. Two ways out:
+\begin{enumerate}
+  \item \textbf{Complete search in a strongly restricted space:} restrict the
+    candidates to a tiny subset and try all of them.
+  \item \textbf{Heuristic search in the full space:} permit all structures, but
+    look at only a tiny fraction of them, and guide the search towards
+    promising ones.
+\end{enumerate}
+
+\subsection{Approach 1: complete search with a fixed variable ordering}
+
+\paragraph{Idea} Assume a fixed, predetermined variable ordering $\prec$ over
+$\Xall$, and consider only structures for which $\prec$ is a topological
+ordering (the space $\mathcal{S}_\prec$):
+\[
+X_j \in \Pa(X_i) \;\Rightarrow\; X_j \prec X_i .
+\]
+That is, $X_i$ may only have parents that come before it in the ordering. The
+graph is built variable by variable, from ``top'' to ``bottom''.
+
+\begin{thmbox}[title={Complete search in $\mathcal{S}_\prec$}, unbreakable]
+\textbf{Given:} training set $\dataset$, scoring function, fixed ordering $X_1
+\prec X_2 \prec \cdots \prec X_N$.\par\smallskip
+\textbf{Algorithm:}
+\begin{itemize}
+  \item Start with the unconnected graph $\mathcal{G} = (\Xall, \emptyset)$ and
+    compute its score.
+  \item For $i = 2$ to $N$: for all subsets $\mathbf{U} \subseteq \{X_1,
+    \ldots, X_{i-1}\}$, tentatively make $\mathbf{U}$ the parents of $X_i$ and
+    compute the score of the resulting network. Select the parent set that
+    produces the greatest improvement.
+\end{itemize}
+In words: for each $X_i$, choose its parents among the ``earlier'' variables so
+as to produce the best score.
+\end{thmbox}
+
+Two things make this simple. Any graph that respects the ordering is
+automatically acyclic. And the ML and BIC scores split into one term per
+variable and its parents (\cref{sec:search-efficiency}), so the best parent set
+of $X_i$ does not depend on what we choose for the other variables. Choosing
+each variable's parents separately therefore gives the best network in
+$\mathcal{S}_\prec$ --- exactly, not just approximately.
+
+\paragraph{How many families do we score?} In position $i$ there are
+$i-1$ possible parents. With a limit of $k$ parents we score
+$\sum_{j=0}^{\min(k,i-1)}\binom{i-1}{j}$ sets for this node, including
+the empty set. With $N=20$ and $k=3$, the final node has
+$1+19+171+969=1160$ choices, down from $2^{19}=524{,}288$. Summing over
+all 20 nodes gives 6195 family evaluations. For fixed $k$ the total count
+grows as $O(N^{k+1})$, before the cost of fitting each family.
+
+\paragraph{But} $\mathcal{S}_\prec$ is only a tiny fraction of all
+structures: an \emph{extremely high bias}. A good ordering is hard to choose
+(guess), and an inappropriate ordering leads to much too complex models.
+
+\begin{exbox}[title={Good and bad orderings on the student network}]
+10\,000 samples from the student network, BIC score, at most $k = 3$ parents:
+\begin{itemize}
+  \item causal ordering $D \prec I \prec G \prec S \prec L$: the search finds
+    exactly the true network ($D \to G \leftarrow I$, $I \to S$, $G \to L$;
+    4 edges, 15 parameters);
+  \item anti-causal ordering $L \prec G \prec S \prec D \prec I$: the best
+    network has 7 edges and 26 parameters --- exactly the anti-causal network
+    of \cref{fig:anticausal} that we constructed by hand in
+    \cref{sec:building}.
+\end{itemize}
+The data cannot repair a bad ordering. Given that $G$ must come before $D$ and
+$I$, the only way to express their dependence is a pile of extra edges.
+\end{exbox}
+
+\subsection{Approach 2: heuristic search in the full space}
+
+\paragraph{Idea} Start with some structure $\mathcal{G}_0$, perform a
+\emph{local search} guided by the scoring function, and effectively explore
+only a tiny fraction of the full space $\mathcal{S}$. There is no guarantee
+that we find an optimal solution, or anything close to it. We need to define
+the search space, the search operators, the scoring function and a search
+procedure.
+
+\paragraph{Search space and operators} $\mathcal{S}$ is the set of all possible
+network structures over $\Xall$. Think of it as a (huge) graph itself: its
+nodes are network structures, and its edges are \emph{search operators} that
+transform one structure into another. The common operators are
+\begin{enumerate}
+  \item \textbf{link addition}: add $X \to Y$ if $X$ and $Y$ are unconnected;
+  \item \textbf{link deletion}: remove an existing link $X \to Y$;
+  \item \textbf{link reversal}: turn an existing link $X \to Y$ into $X \leftarrow Y$.
+\end{enumerate}
+The resulting graph must stay acyclic, so every operator application includes
+an acyclicity check (\cref{fig:search-neighbours}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    mn/.style={circle, draw=accent, thick, fill=accent!6, minimum size=4.6mm,
+               inner sep=0pt, font=\scriptsize\itshape},
+    me/.style={-{Stealth[length=1.6mm]}, semithick, accent!85!black},
+    mnew/.style={-{Stealth[length=1.6mm]}, thick, figred},
+    mgone/.style={semithick, gray!55, dashed},
+    frame/.style={draw=gray!55, rounded corners=2mm, minimum width=2.1cm,
+                  minimum height=2.0cm},
+    op/.style={-{Stealth[length=2.2mm]}, thick, gray!65},
+    oplab/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+  % #1 name, #2 position, #3 normal edges, #4 new (red) edges, #5 removed (dashed) edges
+  \newcommand{\minig}[5]{%
+    \node[frame] (#1) at (#2) {};
+    \begin{scope}[shift={(#2)}]
+      \node[mn] (a) at (0, 0.55)   {A};
+      \node[mn] (b) at (-0.6, 0)   {B};
+      \node[mn] (c) at ( 0.6, 0)   {C};
+      \node[mn] (d) at (0, -0.55)  {D};
+      \foreach \u/\v in {#3} \draw[me] (\u) -- (\v);
+      \foreach \u/\v in {#4} \draw[mnew] (\u) -- (\v);
+      \foreach \u/\v in {#5} \draw[mgone] (\u) -- (\v);
+    \end{scope}}
+  \minig{cur}{0,0}{a/b, a/c, b/d}{}{}
+  \node[font=\scriptsize\bfseries, above=1pt of cur] {current structure};
+  \minig{n1}{-4.6,1.25}{a/b, a/c, b/d}{c/d}{}
+  \minig{n2}{4.6,1.25}{a/b, b/d}{}{a/c}
+  \minig{n3}{-4.6,-1.45}{a/c, b/d}{b/a}{}
+  \minig{n4}{4.6,-1.45}{a/b, a/c, b/d}{d/a}{}
+  \draw[op] (cur) -- node[oplab] {add\\ $C \to D$} (n1);
+  \draw[op] (cur) -- node[oplab] {delete\\ $A \to C$} (n2);
+  \draw[op] (cur) -- node[oplab] {reverse\\ $A \to B$} (n3);
+  \draw[op, figred!60] (cur) -- node[oplab, text=figred] {add $D \to A$:\\ cycle, illegal} (n4);
+  \draw[figred, very thick] ($(n4.north west)+(0.15,-0.15)$) -- ($(n4.south east)+(-0.15,0.15)$);
+  \draw[figred, very thick] ($(n4.north east)+(-0.15,-0.15)$) -- ($(n4.south west)+(0.15,0.15)$);
+\end{tikzpicture}
+\caption{A search node and some of its neighbours (after the slides). Each
+operator changes one link (red); the deleted link is dashed. Adding $D \to A$
+would close the cycle $A \to B \to D \to A$ and is therefore not allowed.}
+\label{fig:search-neighbours}
+\end{figure}
+
+Each structure has $\bigO{N^2}$ neighbours that can be reached by one operator
+step: there are $\bigO{N^2}$ pairs of variables, and each pair is a possible
+target of an operator. That is a large branching factor, which affects the
+complexity of the search.
+
+\paragraph{Search algorithms} Any generic search algorithm guided by a
+scoring function can be used:
+\begin{itemize}
+  \item greedy local search: hill climbing (with or without random restarts or
+    data perturbation), beam search, tabu search, \ldots;
+  \item randomised local search: simulated annealing, genetic algorithms,
+    \ldots
+\end{itemize}
+Possible scoring functions: $\mathrm{score}_L$ (but we know it overfits),
+$\mathrm{score}_{BIC}$, or others.
+
+\begin{thmbox}[title={Greedy local search (hill climbing) for the network structure}, unbreakable]
+\textbf{Given:} training set $\dataset$, scoring function, starting structure
+$\mathcal{G}_0$ (e.g.\ the unconnected graph $\mathcal{G}_\emptyset$).\par\smallskip
+\textbf{Algorithm:}
+\begin{itemize}
+  \item Initialise: $\mathcal{G} = \mathcal{G}_0$, $S = \mathrm{score}(\mathcal{G}_0, \dataset)$.
+  \item \emph{Loop:} generate all successors $\{\mathcal{G}'_1, \mathcal{G}'_2,
+    \ldots\}$ of $\mathcal{G}$ by applying all possible (legal) operators;
+    score all of them; select the one with the highest score,
+    $\mathcal{G}_{\text{new}}$ with $S_{\text{new}}$.
+  \item If $S_{\text{new}} > S$: set $\mathcal{G} = \mathcal{G}_{\text{new}}$,
+    $S = S_{\text{new}}$, and go to \emph{Loop}. Otherwise return $\mathcal{G}$
+    as a local optimum.
+\end{itemize}
+\end{thmbox}
+
+In words: start with some structure and score it. Then repeatedly generate all
+neighbours of the current structure (all legal operator applications, i.e.\
+those not leading to a cycle), evaluate them, and move to the best one ---
+until none of them improves the score. This kind of search is
+\begin{itemize}
+  \item \textbf{greedy}: it always takes the step with the greatest immediate
+    improvement (``hill climbing'' in the fitness landscape defined by the
+    scoring function);
+  \item \textbf{computationally feasible}: only one current hypothesis is kept
+    in memory;
+  \item but likely to get \textbf{stuck in a local maximum} of the scoring
+    function, and then it returns a suboptimal solution.
+\end{itemize}
+
+\begin{exbox}[title={Hill climbing on the student network}]
+The 1000 student samples from the BIC table above, BIC score, start with the
+empty graph. The first step is easy: the
+strongest dependence in the data is between $G$ and $L$, so adding an edge
+between them gives the biggest gain ($+357.8$). But $G \to L$ and $L \to G$
+score \emph{exactly} the same --- both just say ``these two are dependent''
+(\cref{sec:constraint-based}). The algorithm has to break the tie somehow. Here
+are both continuations:
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+step & run A (tie broken as $L \to G$) & run B (tie broken as $G \to L$) \\
+\midrule
+0 & empty graph: $-3677.6$ & empty graph: $-3677.6$ \\
+1 & add $L \to G$: $-3319.7$ & add $G \to L$: $-3319.7$ \\
+2 & add $S \to I$: $-3031.1$ & add $I \to S$: $-3031.1$ \\
+3 & add $G \to S$: $-2955.8$ & add $I \to G$: $-2895.3$ \\
+4 & add $G \to D$: $-2901.7$ & add $D \to G$: $\mathbf{-2819.7}$ \quad (stop) \\
+5 & add $G \to I$: $-2852.8$ & \\
+6 & add $I \to D$: $-2834.5$ \quad (stop) & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Run B finds the true network in four steps. Run A also stops --- no single
+addition, deletion or reversal improves the score --- but at a
+\emph{local} optimum: 6 edges, 20 parameters, BIC $-2834.5$ instead of
+$-2819.7$. What went wrong? Once $G$ has the parent $L$, making $I$ a parent of
+$G$ is less attractive: the CPD of $G$ would double in size, and $L$ already
+explains part of $G$. Its gain drops from $+135.8$ (run B, step 3) to $+66.3$ ---
+less than the $+75.3$ of $G \to S$. So the search wires the remaining
+dependencies ``the other way round''. Getting from there to the true network would take several
+steps at once, and a greedy search has no improving first move.\par\smallskip
+\textbf{Random restarts} are the standard remedy. Starting from 20 random
+graphs, hill climbing ended at 9 distinct terminal scores; 5 of the 20 runs
+reached the best score $-2819.7$ --- all five with the true network, except
+that the edge between $I$ and $S$ pointed the other way ($S \to I$), which
+scores exactly the same. Keep the best of all runs.
+\end{exbox}
+
+\begin{notebox}[title={Score-equivalent structures}]
+Not on the slides, but it explains the ties above: with fully observed data and unrestricted discrete CPDs, structures that encode the
+same independencies (like $I \to S$ and $S \to I$, or the chain/fork variants
+of \cref{sec:constraint-based}) always get the same ML and BIC score. So, just
+like constraint-based learning, score-based learning can only identify the
+graph up to such equivalent variants. v-structures such as $D \to G
+\leftarrow I$ \emph{can} be identified.
+\end{notebox}
+
+\subsection{Making the search efficient: decomposability and caching}
+\label{sec:search-efficiency}
+
+\textit{(Not exam material in WS 2026.)}
+
+Computing the score of a candidate structure is expensive, and it dominates the
+search: each evaluation requires ML estimates $\hat\params$, i.e.\ a pass
+through the entire training set to collect counts. Two tricks make this
+feasible.
+
+\begin{defbox}[title={Decomposable score}]
+A structure scoring function is \emph{decomposable} if the score of a structure
+$\mathcal{G}$ can be written as
+\[
+\mathrm{score}(\mathcal{G} : \dataset) = \sum_i \mathrm{FamScore}\big(X_i \given \Pa_{\mathcal{G}}(X_i) : \dataset\big),
+\]
+where the \emph{family score} $\mathrm{FamScore}(X \given \mathbf{U} : \dataset)$
+measures how well the set $\mathbf{U}$ serves as parents of $X$ in the data.
+\end{defbox}
+
+The likelihood score is decomposable: this is the decomposition of the
+likelihood that made ML parameter learning ``one counting problem per CPD''
+(\cref{sec:ml-estimation}),
+\[
+\mathrm{score}_L(\mathcal{G} : \dataset) = \ell(\hat\params_{\mathcal{G}} : \dataset)
+= \log \prod_i L(\hat\params_{X_i \given \Pa(X_i)} : \dataset)
+= \sum_i \underbrace{\log L(\hat\params_{X_i \given \Pa(X_i)} : \dataset)}_{\mathrm{FamScore}(X_i \given \Pa(X_i) : \dataset)} .
+\]
+The BIC score is decomposable, too, because $\mathrm{Dim}[\mathcal{G}]$ is also
+a sum over the families.
+
+\paragraph{Exploiting decomposability} In local search, we only care about the
+\emph{improvement} $\delta(\mathcal{G} : o) = \mathrm{score}(o(\mathcal{G}) :
+\dataset) - \mathrm{score}(\mathcal{G} : \dataset)$ brought by one operator
+$o$. With a decomposable score, it depends only on the families that $o$
+changes:
+\begin{align*}
+\text{add } Y \to X: \quad & \delta = \mathrm{FamScore}(X \given \Pa(X) \cup \{Y\}) - \mathrm{FamScore}(X \given \Pa(X)),\\
+\text{delete } Y \to X: \quad & \delta = \mathrm{FamScore}(X \given \Pa(X) - \{Y\}) - \mathrm{FamScore}(X \given \Pa(X)),\\
+\text{reverse } Y \to X: \quad & \delta = \mathrm{FamScore}(Y \given \Pa(Y) \cup \{X\}) + \mathrm{FamScore}(X \given \Pa(X) - \{Y\}) \\
+ & \phantom{\delta = {}} - \mathrm{FamScore}(Y \given \Pa(Y)) - \mathrm{FamScore}(X \given \Pa(X)).
+\end{align*}
+\paragraph{Caching} The gain of an operator on a variable $X_i$ with parents
+$\Pa(X_i)$ does not depend on the other variables and their parents. So we can
+cache $\delta$ for each operator, $X_i$, $\Pa(X_i)$ and $Y$, and look it up when
+the same situation occurs again. (The hill-climbing example above computes
+exactly these family scores.)
+
+\paragraph{General conclusion} Score- and search-based structure learning is
+computationally feasible. It will end up in a local optimum, and thus does not
+always give a good picture of the true domain structure --- but the result may
+still be a good approximation of the hidden distribution $P^*$.
+
+% ----------------------------------------------------------
+\section{Outlook: Bayesian Model Averaging over Structures}
+\label{sec:structure-bma}
+% ----------------------------------------------------------
+
+\textit{(Not exam material in WS 2026.)}
+
+The third family of approaches is fully Bayesian, the structural counterpart of
+parameter model averaging (\cref{sec:bayes-estimation}). Learn a posterior
+distribution over \emph{all} possible graph structures,
+\[
+P(\mathcal{G} \given \dataset) = \frac{P(\dataset \given \mathcal{G})\, P(\mathcal{G})}{P(\dataset)},
+\]
+and when doing inference on a new case $\bx$, consider all possible structures
+along with their posterior probabilities:
+\[
+P(\bx \given \dataset) = \sum_{\mathcal{G}} P(\bx \given \mathcal{G})\, P(\mathcal{G} \given \dataset).
+\]
+With $\bigO{2^{N^2}}$ structures in the sum, ``now this is really getting too
+complex for us here''. The overall message of the lecture is a positive one,
+though: structure and parameter learning together \emph{are} feasible.
 
 % ----------------------------------------------------------
 \section{Chapter Checklist}
 % ----------------------------------------------------------
 
-From the lecture's lists for parts 5 and 5a:
-\begin{itemize}
-  \item the general setting: model learning as an optimisation problem, the
-    i.i.d.\ assumption;
-  \item objective functions: the likelihood and the log-likelihood, and how to
-    compute them for i.i.d.\ data;
-  \item generalisation vs.\ overfitting, and why maximising the likelihood over
-    arbitrarily complex models overfits;
-  \item bias vs.\ variance, hard and soft constraints, and the trade-off;
-  \item how to compute ML estimates for discrete distributions (relative
-    frequencies) and for Gaussians (sample mean, sample variance);
-  \item the complete procedure for learning the parameters of a BN: one
-    counting problem per CPD row, thanks to the decomposition of the likelihood;
-  \item the data fragmentation problem and the idea of smoothing (Laplace
-    correction, pseudocounts);
-  \item the basic idea of Bayesian parameter estimation and why it matters:
-    prior, likelihood, posterior;
-  \item concepts such as conjugate prior, MAP estimate, posterior mean, and
-    Bayesian model averaging. (The lecture says: no need to remember the
-    detailed formulas for the exam.)
-\end{itemize}
+Try these with the student records covered. For each answer, explain what
+stays fixed and what the learner is allowed to change.
 
+\paragraph{The graph is given (sets 05 and 05a).}
+Why can you fit one CPD row at a time? The log-likelihood of independent,
+fully observed records splits into terms for each variable and its parents.
+Each discrete row uses just the cases with those parent values. For Gaussian
+data, recover the sample mean and the variance with denominator $M$.
+Then explain how two models can tie on training likelihood yet predict
+differently on fresh data (\cref{sec:overfitting,sec:ml-estimation,sec:ml-gaussian}).
+
+\paragraph{Two zeros with different stories.}
+A binary CPD row has two observations, both false. A second row has no
+observations at all. What does ML say about the probability of true?
+The first estimate is zero. In the second row, any probability gives the
+same training likelihood. Add one pseudocount per outcome and the two
+answers become $1/4$ and $1/2$. Explain how a Beta prior keeps track of
+the difference in evidence, what the MAP and posterior mean pick out, and
+how averaging predictions uses the whole posterior
+(\cref{sec:smoothing,sec:bayes-estimation}).
+
+\paragraph{The graph is unknown (set 05b).}
+One more arrow can improve the training likelihood because the larger table
+can reproduce the old one and can also fit chance fluctuations. Decide
+which family pays for the new parameters. Can its log-likelihood gain cover
+the BIC penalty? Explain how that trade-off also appears when describing
+the model and the data with a code. Relate it to the regression example,
+where a Gaussian prior leads to an L2 penalty (\cref{sec:regularisation,sec:bic}).
+
+\paragraph{What can the search promise?}
+Contrast testing conditional independencies with scoring whole graphs.
+For a fixed variable order and a decomposable score, the best allowed
+parents can be chosen separately for each node. In an unrestricted greedy
+search, adding, removing or reversing an edge must preserve acyclicity,
+and a locally best graph can still lose to a different one. Explain how
+sampling noise can mislead either approach. The exam markings for set 05b
+are given in \cref{sec:structure-learning}.
 
 % ==========================================================
-%  CHAPTERS 6--8 — OUTLINES
-%  Section lists follow the lecture titles in the course schedule
-%  and the standard treatment in Koller & Friedman / Russell & Norvig.
-%  Replace \planned{...} blocks with real text once the slides of the
-%  corresponding units are available, and adapt the sections to them.
-% ==========================================================
-
-% ==========================================================
-%  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9)
+%  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9, slide set 6)
 % ==========================================================
 \chapter[Temporal Models: Dynamic Bayesian Networks]{Temporal Models:\\ Dynamic Bayesian Networks}
 \label{ch:dbn}
 
-Many of the examples from \cref{ch:intro} --- tracking aircraft, driving a car,
-following music --- are about a world that \emph{changes over time}. We
-observe it step by step and want to keep our beliefs up to date. Dynamic
-Bayesian networks extend the BN idea to such processes: the same small
-``template'' of variables is repeated for every time step, with edges inside a
-time slice and from one slice to the next.
+At the next GPS update the car's dot lands on exactly the same spot.
+One reading ago you were fairly sure the car was moving. Did the driver
+stop at the lights, or did the receiver miss a movement? A second reading
+arrives, farther down the road. It changes what you think happened
+\emph{one reading ago}.
 
-\planned{Lecture unit VO~9 (``Dynamic Bayes Nets and State-Observation
-Models''). Expected structure below; adapt it to the slides.}
+Slide set 06 gives us a way to ask all three questions precisely. What is
+the car doing now (filtering)? Where will it be at the next update
+(prediction)? What was it doing at the lights, given what we have since
+seen (smoothing)? A dynamic Bayesian network repeats a small graph over
+time. In \cref{sec:dbn-example} we give the car just two possible states so
+that we can follow every change of belief by hand.
 
-\section{Template Variables and Time Slices}
-\planned{Discrete time, template variables $X_i^{(t)}$ (see
-\cref{tab:notation}); the Markov assumption; stationarity
-(time-invariant transition model); the two-slice representation (2-TBN) and
-unrolling it over $T$ steps.}
+% ----------------------------------------------------------
+\section{Why Temporal Models?}
+\label{sec:dbn-motivation}
+% ----------------------------------------------------------
 
+Consider monitoring a patient in an intensive care unit. Sensors deliver
+readings --- heart rate, blood pressure, respiration, ECG, \ldots --- and the
+goal is to reason about the patient's hidden internal state: the state of the
+heart, the lungs, and so on. We can model the joint distribution over these
+variables as a Bayesian network (\cref{fig:icu}a). Given measurements of heart
+rate, blood pressure etc., the network lets us infer the most likely state of
+the internal organs. But:
+\begin{itemize}
+  \item it only models one specific moment;
+  \item a patient's state is not static!
+\end{itemize}
+
+The more realistic view: ``patient + intensive care unit'' is a
+\emph{dynamic system} whose state changes over time, and whose state we want
+to track and reason about. Then
+\begin{itemize}
+  \item variables may have different values at different time points, so we
+    need a separate instantiation of each variable for each time point;
+  \item the state at time $t$ may depend on previous states, so there are
+    dependencies between variables at different time points.
+\end{itemize}
+We would have to reason about a huge network of arbitrary length
+(\cref{fig:icu}b).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    dv/.style={ellipse, draw=accent, thick, fill=accent!6, minimum height=5.5mm,
+               minimum width=10mm, inner sep=0.4pt, font=\scriptsize\itshape},
+    ov/.style={dv, fill=gray!30},
+    tedge/.style={edge, figred!85!black},
+    tlong/.style={edge, figred!70, dashed}]
+  % (a) one moment
+  \begin{scope}
+    \node[dv] (L) at (-0.75, 0)    {Lung};
+    \node[dv] (K) at ( 0.75, 0)    {Kidney};
+    \node[dv] (H) at ( 0,  -1.05)  {Heart};
+    \node[ov] (R) at (-0.75,-2.1)  {HRate};
+    \node[ov] (B) at ( 0.75,-2.1)  {BPress};
+    \draw[edge] (L) -- (K); \draw[edge] (L) -- (H); \draw[edge] (K) -- (H);
+    \draw[edge] (H) -- (R); \draw[edge] (H) -- (B);
+    \node[font=\small] at (0,-2.95) {(a) one moment};
+  \end{scope}
+  % (b) unrolled
+  \foreach \t/\x in {0/4.0, 1/7.8, 2/11.6} {
+    \begin{scope}[xshift=\x cm]
+      \node[dv] (L\t) at (-0.85, 0)    {Lung$^{\t}$};
+      \node[dv] (K\t) at ( 0.85, 0)    {Kidney$^{\t}$};
+      \node[dv] (H\t) at ( 0,  -1.05)  {Heart$^{\t}$};
+      \node[ov] (R\t) at (-0.85,-2.1)  {HRate$^{\t}$};
+      \node[ov] (B\t) at ( 0.85,-2.1)  {BPress$^{\t}$};
+      \draw[edge] (L\t) -- (K\t); \draw[edge] (L\t) -- (H\t); \draw[edge] (K\t) -- (H\t);
+      \draw[edge] (H\t) -- (R\t); \draw[edge] (H\t) -- (B\t);
+      \node[font=\scriptsize, gray] at (0,-2.65) {time $\t$};
+    \end{scope}}
+  \foreach \a/\b in {0/1, 1/2} {
+    \draw[tedge] (K\a) to[bend left=12] (L\b);
+    \draw[tedge] (H\a) -- (H\b);
+    \draw[tedge] (K\a) -- (H\b);
+  }
+  \draw[tedge] (L0) to[bend left=28] (L1);
+  \draw[tedge] (L1) to[bend left=28] (L2);
+  \draw[tlong] (L0) to[bend left=32] (K2);
+  \draw[tlong] (H0) to[bend right=22] (H2);
+  \node at (13.15,-1.05) {$\cdots$};
+  \node[font=\small] at (7.8,-2.95) {(b) the same system over time};
+\end{tikzpicture}
+\caption{The ICU example (after the slides, simplified labels). (a) A static BN
+for one moment: hidden organ states (white) and measurements (grey). (b) The
+dynamic system: one copy of the network per time point, plus dependencies
+between time points (red). Without further assumptions, a variable could
+depend on \emph{any} earlier time point (dashed) --- and the network grows with
+every step.}
+\label{fig:icu}
+\end{figure}
+
+\paragraph{Dynamic Bayesian networks} DBNs are compact, \emph{template-based}
+models of temporal processes. They capture a system's dynamics (its
+development over time) and define distributions over sequences of system
+states (\emph{trajectories}) of arbitrary length. The modelling approach:
+\begin{itemize}
+  \item define a set of variables $\Xall = \{X_1, \ldots, X_n\}$ that describe
+    the system's state;
+  \item model the system state at time point $t$ as a Bayesian network; each
+    time point has its own network over $\Xall$, with the same structure for
+    every $t$;
+  \item each variable $X_i$ gets a specific instantiation $X_i^{(t)}$ for each
+    $t$; the ``mother'' of all these variables, $X_i$ itself, is called a
+    \emph{template variable} (\cref{tab:notation});
+  \item temporal dependencies are modelled by edges between the networks of
+    different time points.
+\end{itemize}
+\textbf{Notation:} for a set of variables $\bX \subseteq \Xall$ we write
+$\bX^{(t_1:t_2)}$ ($t_1 < t_2$) for the set of variables $\{\bX^{(t)} : t \in
+[t_1, t_2]\}$, and $\bx^{(t_1:t_2)}$ for an assignment of values to it.
+
+\paragraph{The complexity problem} A ``possible world'' (atomic event) in our
+probability space is now a whole \emph{trajectory}: an assignment of values to
+all variables $\Xall^{(0:T)}$ for some duration $T$. The network represents a
+joint distribution over all such trajectories, i.e.\ over all possible
+sequences of system states --- and trajectories can become arbitrarily long.
+A huge probability space: even if all five variables of the little ICU
+network were Boolean, observing it for 100 time steps (slices $0, \ldots, 100$)
+would give $2^{5 \cdot 101} = 2^{505}$ possible trajectories. We need simplifying assumptions.
+
+% ----------------------------------------------------------
+\section{Three Simplifying Assumptions}
+\label{sec:dbn-assumptions}
+% ----------------------------------------------------------
+
+\subsection{Assumption 1: discrete time}
+
+The timeline is discretised into \emph{time slices}: the system state is taken
+at regularly spaced intervals with step size $\Delta$, and $\Xall^{(0)},
+\Xall^{(1)}, \ldots, \Xall^{(t)}$ represent the system's state and history at
+times $0, \Delta, \ldots, t \cdot \Delta$. Consequences: we get a finite
+(though large) set of random variables, and by the chain rule
+(\cref{sec:chain-rule}) the distribution over trajectories can be written in a
+compact form:
+\[
+P(\Xall^{(0:T)}) = P(\Xall^{(0)}, \Xall^{(1)}, \ldots, \Xall^{(T)})
+= P(\Xall^{(0)}) \prod_{t=0}^{T-1} P(\Xall^{(t+1)} \given \Xall^{(0:t)}) .
+\]
+The distribution over trajectories is a product of conditional distributions
+over the variables of each time slice, given \emph{all} preceding slices. So
+far this is no simplification of the distribution, only of time; the factors
+still look back arbitrarily far.
+
+\subsection{Assumption 2: the Markov assumption}
+
+``The future is conditionally independent of the past, given the present.''
+
+\begin{defbox}[title={Markov assumption}]
+A dynamic system over template variables $\Xall$ satisfies the \emph{Markov
+assumption} if, for all $t \geq 0$,
+\[
+(\Xall^{(t+1)} \indep \Xall^{(0:t-1)} \given \Xall^{(t)}) .
+\]
+Such a system is called a (first-order) \emph{Markovian system}. (Named after
+the Russian mathematician Andrei Andreyevich Markov, 1856--1922.)
+\end{defbox}
+
+In words: in a Markovian system, the state at time $t+1$ depends only on the
+state at time $t$, not on any information from earlier states:
+\[
+P(\Xall^{(t+1)} \given \Xall^{(0:t)}) = P(\Xall^{(t+1)} \given \Xall^{(t)}).
+\]
+In a Markovian graphical model there are no arrows into $\Xall^{(t+1)}$ from
+time slices $t-1$ or earlier --- the dashed edges of \cref{fig:icu}b are
+forbidden. Plugged into the chain rule:
+
+\begin{thmbox}[title={Markovian network model}, unbreakable]
+A Markovian network model represents the distribution over state trajectories
+\[
+P(\Xall^{(0:T)}) = P(\Xall^{(0)}) \prod_{t=0}^{T-1} P(\Xall^{(t+1)} \given \Xall^{(0:t)})
+= P(\Xall^{(0)}) \prod_{t=0}^{T-1} P(\Xall^{(t+1)} \given \Xall^{(t)}).
+\]
+\end{thmbox}
+
+The lecture stresses: this is a \emph{very strong} and limiting assumption. It
+is not satisfied in many practical applications (the ICU, for example: how a
+patient reacts may depend on how long they have been in a certain state), but
+it is needed to make the problem tractable. Be aware of this!
+
+\begin{intbox}[title={Making a system (more) Markovian}, unbreakable]
+A standard trick (from Russell \& Norvig, not on the slides): if the
+assumption is violated, put more into the state. A car's \emph{position} alone
+is not Markovian --- where it will be next depends on where it was before,
+because that tells us how fast it is going. Add the \emph{velocity} to the
+state, and ``position $+$ velocity'' is (approximately) Markovian again. This is
+exactly why the car example below has a $\vn{Velocity}$ variable. The price:
+a bigger state.
+\end{intbox}
+
+\subsection{Assumption 3: stationarity}
+
+The laws governing the system's behaviour do not change over time; they are
+the same in each time step. The system has \emph{stationary dynamics}.
+
+\begin{defbox}[title={Stationarity}]
+A Markovian dynamic system is \emph{stationary} (or \emph{time invariant}) if
+$P(\Xall^{(t+1)} \given \Xall^{(t)})$ is the same for all $t$.
+\end{defbox}
+
+\begin{notebox}[title={Stationary $\neq$ static}, unbreakable]
+A stationary system is not a static one! Its \emph{state} changes all the time;
+the \emph{rules} by which it changes stay the same. In the lecture,
+stationary dynamics means a time-homogeneous transition rule. The actual
+distribution of states can still change if the initial distribution is away
+from equilibrium. The cyclist of
+\cref{sec:bn-continuous} moves on every second, but the rule
+$p(X^{(t+1)} \given x^{(t)}, v^{(t)}) = \Normal(x^{(t)} + v^{(t)};\ 0.8)$ is the
+same every second.
+\end{notebox}
+
+Consequence: the CPD tables look the same in all time steps, and we can
+represent the whole process with a single \emph{transition model}
+\[
+P(\Xall' \given \Xall) = P(\Xall^{(t+1)} \given \Xall^{(t)}) \quad\text{for all } t \geq 0,
+\]
+where the prime marks ``the next time step''.
+
+\begin{thmbox}[title={What specifies a Markovian, stationary DBN}, unbreakable]
+A full Markovian DBN with stationary dynamics is characterised by
+\begin{enumerate}
+  \item the \textbf{initial state distribution} $P(\Xall^{(0)})$ --- a Bayesian
+    network over the variables $\Xall^{(0)}$; and
+  \item the \textbf{transition model} $P(\Xall' \given \Xall)$ --- a Bayesian
+    network over the variables $\Xall' \cup \Xall = \Xall^{(t+1)} \cup
+    \Xall^{(t)}$, with CPDs for the variables in $\Xall'$, whose parents are in
+    $\Xall'$ and possibly in $\Xall$.
+\end{enumerate}
+\end{thmbox}
+
+The variables of slice $t$ have no CPDs in the transition model: they are
+always given (they come from the previous step). Only the new slice gets
+CPDs.
+
+% ----------------------------------------------------------
+\section{Dynamic Bayesian Networks}
+\label{sec:dbn-def}
+% ----------------------------------------------------------
+
+\subsection{An example: vehicle localisation and tracking}
+
+A moving car tries to track its current position and velocity using data from
+a (possibly faulty) sensor, e.g.\ a GPS receiver. The world state at any time
+$t$ is modelled with five variables:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+$\vn{Location}^{(t)}$ & the car's current location \\
+$\vn{Velocity}^{(t)}$ & the car's current velocity \\
+$\vn{Weather}^{(t)}$  & the current weather \\
+$\vn{Failure}^{(t)}$  & the failure status of the sensor (working / defect) \\
+$\vn{Obs}^{(t)}$      & the current observation (e.g.\ GPS coordinates) \\
+\bottomrule
+\end{tabular}
+\end{center}
+There is one such set of variables for each time point $t$, and the joint
+distribution over all of them defines a probability distribution over
+trajectories and observations of the car. Some modelling assumptions for the
+transition model:
+\begin{itemize}
+  \item the current observation depends on the (unobserved) true location of
+    the car and on the error status of the sensor;
+  \item bad weather increases the chance that the sensor fails (and a failed
+    sensor tends to stay failed);
+  \item the true location depends on the previous position and the previous
+    velocity;
+  \item the weather at any time is correlated with the weather at the previous
+    time point (it has a certain tendency to stay the same);
+  \item according to the graph, the velocity depends on the previous velocity
+    and on the weather (people drive more slowly in bad weather).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cv/.style={ellipse, draw=accent, thick, fill=accent!6, minimum height=5.5mm,
+               minimum width=15mm, inner sep=0.8pt, font=\scriptsize\itshape},
+    co/.style={cv, fill=gray!30},
+    slice/.style={draw=gray!50, rounded corners=2mm},
+    lab/.style={font=\scriptsize, gray!40!black}]
+  % ---------------- (a) initial state model B0
+  \begin{scope}
+    \node[cv] (W0) at (0, 0)    {Weather$^0$};
+    \node[cv] (V0) at (0,-1.0)  {Velocity$^0$};
+    \node[cv] (L0) at (0,-2.0)  {Location$^0$};
+    \node[cv] (F0) at (0,-3.0)  {Failure$^0$};
+    \node[co] (O0) at (0.7,-4.0) {Obs$^0$};
+    \draw[edge] (L0) -- (V0);
+    \draw[edge] (L0.east) .. controls +(0.9,-0.25) and +(0.45,0.55) .. (O0.north east);
+    \draw[edge] (F0) -- (O0);
+    \node[font=\small] at (0.3,-5.25) {(a) initial state model $\mathcal{B}_0$};
+  \end{scope}
+  % ---------------- (b) transition model B->
+  \begin{scope}[xshift=4.6cm]
+    \node[slice, minimum width=2.1cm, minimum height=4.0cm] at (0,-1.5) {};
+    \node[slice, minimum width=3.25cm, minimum height=4.9cm] at (3.0,-1.95) {};
+    \node[cv] (W) at (0, 0)    {Weather};
+    \node[cv] (V) at (0,-1.0)  {Velocity};
+    \node[cv] (L) at (0,-2.0)  {Location};
+    \node[cv] (F) at (0,-3.0)  {Failure};
+    \node[cv] (Wn) at (2.6, 0)    {Weather$'$};
+    \node[cv] (Vn) at (2.6,-1.0)  {Velocity$'$};
+    \node[cv] (Ln) at (2.6,-2.0)  {Location$'$};
+    \node[cv] (Fn) at (2.6,-3.0)  {Failure$'$};
+    \node[co] (On) at (3.3,-4.0)  {Obs$'$};
+    \draw[edge] (W) -- (Wn);
+    \draw[edge] (W) -- (Vn);
+    \draw[edge] (W) -- (Fn);
+    \draw[edge] (V) -- (Vn);
+    \draw[edge] (V) -- (Ln);
+    \draw[edge] (L) -- (Ln);
+    \draw[edge] (F) -- (Fn);
+    \draw[edge] (Ln.east) .. controls +(0.9,-0.25) and +(0.45,0.55) .. (On.north east);
+    \draw[edge] (Fn) -- (On);
+    \node[lab] at (0,-3.8) {slice $t$};
+    \node[lab] at (2.0,-4.65) {slice $t+1$};
+    \node[font=\small] at (1.4,-5.25) {(b) transition model $\mathcal{B}_\to$ (2-TBN)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The car-tracking DBN (after the slides). (a) The initial state model
+is an ordinary BN over slice 0. (b) The transition model is a two-time-slice
+network: the variables of slice $t$ (left box) only appear as parents; only the
+primed variables of slice $t+1$ have CPDs. Grey: the observation.}
+\label{fig:car-dbn}
+\end{figure}
+
+\begin{defbox}[title={Dynamic Bayesian network (DBN)}]
+A \emph{dynamic Bayesian network} is a pair $\langle \mathcal{B}_0,
+\mathcal{B}_\to \rangle$, where
+\begin{itemize}
+  \item $\mathcal{B}_0$ is a Bayesian network over $\Xall^{(0)}$, representing
+    the distribution over initial states $P(\Xall^{(0)})$, and
+  \item $\mathcal{B}_\to$ is a \emph{two-timeslice network} (2-TBN) that
+    describes the system dynamics, i.e.\ the transition model $P(\Xall'
+    \given \Xall)$.
+\end{itemize}
+\end{defbox}
+
+\begin{defbox}[title={Unrolling a DBN}]
+Given a DBN $\langle \mathcal{B}_0, \mathcal{B}_\to \rangle$ and any time span
+$T \geq 0$, the distribution over trajectories $\Xall^{(0:T)}$ is defined by
+the \emph{unrolled} Bayesian network in which, for every $i = 1, \ldots, n$,
+\begin{itemize}
+  \item the dependencies and CPD of $X_i^{(0)}$ are as defined in
+    $\mathcal{B}_0$, and
+  \item the dependencies and CPD of $X_i^{(t)}$, for $t > 0$, are as defined in
+    $\mathcal{B}_\to$.
+\end{itemize}
+\end{defbox}
+
+All instantiations $X_i^{(t)}$ with $t > 0$ have the same dependency structure
+and the \emph{same} CPD. So a DBN is a compact representation from which we can
+generate an infinite set of Bayesian networks --- one for every $T > 0$ --- by
+unrolling (\cref{fig:car-unrolled}). For the car: 5 CPDs in $\mathcal{B}_0$ and
+5 in $\mathcal{B}_\to$ describe the unrolled network over $5(T+1)$ variables,
+for any $T$. With $T = 100$ that is a BN with 505 variables, specified by only
+ten CPDs.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cv/.style={ellipse, draw=accent, thick, fill=accent!6, minimum height=5.5mm,
+               minimum width=15mm, inner sep=0.8pt, font=\scriptsize\itshape},
+    co/.style={cv, fill=gray!30}]
+  \foreach \t/\x in {0/0, 1/3.0, 2/6.0} {
+    \node[cv] (W\t) at (\x, 0)    {Weather$^{\t}$};
+    \node[cv] (V\t) at (\x,-1.0)  {Velocity$^{\t}$};
+    \node[cv] (L\t) at (\x,-2.0)  {Location$^{\t}$};
+    \node[cv] (F\t) at (\x,-3.0)  {Failure$^{\t}$};
+    \node[co] (O\t) at (\x+0.7,-4.0) {Obs$^{\t}$};
+    \draw[edge] (L\t.east) .. controls +(0.9,-0.25) and +(0.45,0.55) .. (O\t.north east);
+    \draw[edge] (F\t) -- (O\t);
+    \node[font=\scriptsize, gray!40!black] at (\x+0.3,-4.7) {time slice \t};
+  }
+  \draw[edge] (L0) -- (V0);
+  \foreach \a/\b in {0/1, 1/2} {
+    \draw[edge] (W\a) -- (W\b);
+    \draw[edge] (W\a) -- (V\b);
+    \draw[edge] (W\a) -- (F\b);
+    \draw[edge] (V\a) -- (V\b);
+    \draw[edge] (V\a) -- (L\b);
+    \draw[edge] (L\a) -- (L\b);
+    \draw[edge] (F\a) -- (F\b);
+  }
+  \node at (7.6,-1.5) {$\cdots$};
+\end{tikzpicture}
+\caption{The car DBN unrolled over three time slices. Slice 0 comes from
+$\mathcal{B}_0$; slices 1 and 2 are copies of the right half of
+$\mathcal{B}_\to$, all with the same CPDs.}
+\label{fig:car-unrolled}
+\end{figure}
+
+\subsection{Inference in DBNs}
+
+The general inference task is the one we know: compute $P(\bX \given \bE = \be)$
+for query variables $\bX \subseteq \Xall$ and evidence $\bE = \be$
+(\cref{ch:inference}). Example queries for the car:
+\begin{itemize}
+  \item Given all sensor readings so far, from the beginning, and the current
+    weather $w^{(t)}$ --- where is the car now?
+    \[ P(\vn{Loc}^{(t)} \given \vn{obs}^{(0)}, \ldots, \vn{obs}^{(t)}, w^{(t)}) = {?} \]
+  \item Given the car's current velocity and the current sensor reading ---
+    where will it be in two time steps, and how fast will it be?
+    \[ P(\vn{Loc}^{(t+2)}, \vn{Vel}^{(t+2)} \given \vn{obs}^{(t)}, \vn{vel}^{(t)}) = {?} \]
+  \item Given the last five observations --- how likely is it that the sensor
+    is faulty?
+    \[ P(\vn{Fail}^{(t)} \given \vn{obs}^{(t-4)}, \ldots, \vn{obs}^{(t)}) = {?} \]
+\end{itemize}
+In principle this is straightforward: unroll (``instantiate'') the network to
+the desired length $T$, and use a standard BN inference algorithm such as
+variable elimination (\cref{sec:ve}). The problems:
+\begin{itemize}
+  \item the unrolled network will be huge, so inference becomes intractable;
+  \item in temporal settings we may be interested in other kinds of reasoning
+    than in static models --- in particular \emph{online} reasoning, updating
+    as the system evolves, step by step;
+  \item so we want inference tasks that do not require us to represent the
+    full unrolled network explicitly.
+\end{itemize}
+The short version of what the slides say about the general case: exact
+inference in unconstrained DBNs is computationally extremely expensive
+(intractable) --- too complex to treat in this class. Instead we focus on two
+restricted, simpler classes of DBNs, \emph{hidden Markov models} (\cref{sec:score-follower})
+and \emph{Kalman filters} (not covered in WS 2026/27), both members of the
+family of \emph{state-observation models}.
+
+% ----------------------------------------------------------
 \section{State-Observation Models}
-\planned{Hidden state and observations; transition model $P(\bX^{(t+1)} \given
-\bX^{(t)})$ and sensor/observation model $P(\bY^{(t)} \given \bX^{(t)})$;
-examples (robot localisation, the bicycle of \cref{sec:bn-continuous}).
-Figure (TikZ, to be drawn): an unrolled state-observation chain.}
+\label{sec:so-models}
+% ----------------------------------------------------------
 
-\section{Inference Tasks over Time}
-\planned{Filtering (belief state), prediction, smoothing, most likely
-explanation; the recursive forward update (predict, then condition on the new
-observation); why naive unrolling becomes expensive.}
+\paragraph{Basic idea} Think of a system with an \emph{internal state} that
+evolves over time according to some rules (the system dynamics). The state
+itself is not observable, but we can observe or measure some \emph{effects}
+that the system produces, probabilistically, depending on its state. This is
+especially appropriate when our observations come from (possibly noisy,
+unreliable) sensors --- the patient in the ICU is the standard example. We
+split the variables into two subsets, the \emph{state variables} $\mathbf{S}$
+(unobservable) and the \emph{observation variables} $\mathbf{O}$:
+\[
+\Xall = \mathbf{S} \cup \mathbf{O}.
+\]
 
-\section{Chapter Checklist}
-\planned{To be written together with the chapter.}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    sv/.style={circle, draw=accent, thick, fill=accent!6, minimum size=8mm,
+               inner sep=0pt, font=\small},
+    so/.style={sv, fill=gray!30}]
+  \begin{scope}
+    \node[sv] (S)  at (0,0)    {$\mathbf{S}$};
+    \node[sv] (Sn) at (1.6,0)  {$\mathbf{S}'$};
+    \node[so] (On) at (1.6,-1.4) {$\mathbf{O}'$};
+    \draw[edge] (S) -- (Sn); \draw[edge] (Sn) -- (On);
+    \node[font=\small] at (0.8,-2.3) {(a) transition $+$ observation model};
+  \end{scope}
+  \begin{scope}[xshift=5cm]
+    \foreach \t in {0,...,3} {
+      \node[sv] (S\t) at (1.6*\t,0) {$\mathbf{S}^{\t}$};
+    }
+    \foreach \t in {1,...,3} {
+      \node[so] (O\t) at (1.6*\t,-1.4) {$\mathbf{O}^{\t}$};
+      \draw[edge] (S\t) -- (O\t);
+    }
+    \draw[edge] (S0) -- (S1); \draw[edge] (S1) -- (S2); \draw[edge] (S2) -- (S3);
+    \node at (5.6,0) {$\cdots$};
+    \node[font=\small] at (2.4,-2.3) {(b) unrolled};
+  \end{scope}
+\end{tikzpicture}
+\caption{A state-observation model. Hidden states form a Markov chain; each
+observation depends only on the current state. By convention there is no
+observation in slice 0.}
+\label{fig:so-model}
+\end{figure}
 
+This permits a clean separation (\cref{fig:so-model}) into
+\begin{itemize}
+  \item a model of the \textbf{system dynamics}: how the internal state
+    $\mathbf{S}$ develops over time, i.e.\ the transitions between system
+    states; and
+  \item an \textbf{observation model}: how our sensors behave, i.e.\ how
+    internal states lead to specific sensor measurements $\mathbf{O}$.
+\end{itemize}
 
-% ==========================================================
-%  CHAPTER 7 — HIDDEN MARKOV MODELS   (VO 10--11)
-% ==========================================================
-\chapter{Hidden Markov Models}
-\label{ch:hmm}
+\begin{defbox}[title={State-observation model}]
+A \emph{state-observation model} is a DBN that consists of three components:
+\begin{enumerate}
+  \item an \textbf{initial state model} $P(\mathbf{S}^{(0)})$,
+  \item a \textbf{state transition model} $P(\mathbf{S}' \given \mathbf{S})$,
+  \item an \textbf{observation model} $P(\mathbf{O} \given \mathbf{S})$.
+\end{enumerate}
+It makes two independence assumptions:
+\begin{enumerate}
+  \item The state transitions satisfy the Markov assumption:
+    \[
+    (\mathbf{S}^{(t+1)} \indep \mathbf{S}^{(0:t-1)} \given \mathbf{S}^{(t)}),
+    \qquad P(\mathbf{S}^{(t+1)} \given \mathbf{S}^{(0:t)}) = P(\mathbf{S}^{(t+1)} \given \mathbf{S}^{(t)}).
+    \]
+  \item The observations at time $t$ are conditionally independent of previous
+    states and observations, given the current state --- the current
+    observations depend only on the current state:
+    \[
+    (\mathbf{O}^{(t)} \indep \mathbf{S}^{(0:t-1)}, \mathbf{O}^{(1:t-1)} \given \mathbf{S}^{(t)}),
+    \qquad P(\mathbf{O}^{(t)} \given \mathbf{S}^{(0:t)}, \mathbf{O}^{(1:t-1)}) = P(\mathbf{O}^{(t)} \given \mathbf{S}^{(t)}).
+    \]
+\end{enumerate}
+\end{defbox}
+(The slides write the time range of the second assumption as ``$0{:}1-t$'',
+which should read $0{:}t-1$: everything \emph{before} $t$.)
 
-A hidden Markov model is the simplest interesting state-observation model: a
-single discrete hidden state that evolves as a Markov chain, and an
-observation emitted at every step. Despite (or because of) this simplicity,
-HMMs power speech recognition, gene finding and --- close to the lecturer's
-research --- following a live music performance in a score. This chapter
-covers the classic inference algorithms, learning the parameters from data,
-and applications.
+These assumptions are visible in the graph structure, and the chain rule for
+Bayesian networks (\cref{sec:factorisation}) gives the joint distribution
+directly:
 
-\planned{Lecture units VO~10 (``Hidden Markov Models (1): Inference'') and
-VO~11 (``Hidden Markov Models (2): Learning and Applications''). Expected
-structure below; adapt it to the slides.}
+\begin{thmbox}[title={Joint distribution of a state-observation model}, unbreakable]
+For any finite $T$, the joint distribution over the variables $\Xall^{(0:T)} =
+\mathbf{S}^{(0:T)} \cup \mathbf{O}^{(1:T)}$ is
+\[
+P(\mathbf{S}^{(0)}, \ldots, \mathbf{S}^{(T)}, \mathbf{O}^{(1)}, \ldots, \mathbf{O}^{(T)})
+= P(\mathbf{S}^{(0)}) \prod_{i=1}^{T} P(\mathbf{S}^{(i)} \given \mathbf{S}^{(i-1)})\; P(\mathbf{O}^{(i)} \given \mathbf{S}^{(i)}) .
+\]
+From now on we assume (``for various technical reasons'') that there is no
+observation in time slice 0; observations start with $t = 1$.
+\end{thmbox}
 
-\section{The HMM as a Dynamic Bayesian Network}
-\planned{States, observations, initial distribution $\pi$, transition matrix
-$A$, emission probabilities $B$; the HMM as a special DBN; a small running
-example. Figure (TikZ, to be drawn): HMM unrolled over time, plus the state
-transition diagram.}
+\paragraph{Is the car network a state-observation model?} Only if we consider
+$\vn{Weather}$ a \emph{hidden state variable}. In a state-observation model,
+observations depend only on the current state, and no variable depends on an
+observation. $\vn{Weather}$ has children in the next slice ($\vn{Weather}'$,
+$\vn{Velocity}'$, $\vn{Failure}'$), so it cannot play the role of an
+observation --- even though in reality we could simply look out of the window.
+With $\mathbf{S} = \{\vn{Weather}, \vn{Velocity}, \vn{Location}, \vn{Failure}\}$
+and $\mathbf{O} = \{\vn{Obs}\}$, the car DBN fits the scheme.
 
-\section{Filtering and Likelihood: The Forward Algorithm}
-\planned{Forward messages $\alpha_t$; recursion and normalisation; computing
-the likelihood of an observation sequence; complexity $\bigO{T N^2}$
-instead of $\bigO{N^T}$.}
+% ----------------------------------------------------------
+\section{Inference Tasks in State-Observation Models}
+\label{sec:so-tasks}
+% ----------------------------------------------------------
 
+Three common inference tasks (\cref{fig:so-tasks}):
+\begin{itemize}
+  \item \textbf{Filtering / tracking:} compute our belief about the current
+    system state $\mathbf{S}^{(t)}$, given all observations made so far:
+    \[ P(\mathbf{S}^{(t)} \given \mathbf{o}^{(1:t)}) = {?} \]
+    ``Tracking'' means maintaining this \emph{belief state} over time, online.
+  \item \textbf{Smoothing:} compute the posterior distribution over the system
+    state at time $t$, given all the evidence $\mathbf{o}^{(1:T)}$ over some
+    longer trajectory ($t < T$):
+    \[ P(\mathbf{S}^{(t)} \given \mathbf{o}^{(1:T)}) = {?} \]
+  \item \textbf{Prediction:} given all observations up to $t$, predict the
+    distribution over some future state at $t + k > t$:
+    \[ P(\mathbf{S}^{(t+k)} \given \mathbf{o}^{(1:t)}) = {?} \]
+\end{itemize}
+A fourth classic task, finding the single \emph{most likely sequence} of
+states, follows with hidden Markov models (\cref{sec:score-follower}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    sv/.style={circle, draw=accent, thick, fill=white, minimum size=7mm,
+               inner sep=0pt, font=\scriptsize},
+    so/.style={sv, minimum size=6mm},
+    ev/.style={fill=gray!35},
+    q/.style={draw=figred, very thick, fill=figred!12},
+    dots/.style={font=\small},
+    rowlab/.style={font=\small\bfseries, anchor=west, align=left}]
+  % one row: #1 y, #2 query position index, #3 last observed index
+  \newcommand{\sorow}[4]{%
+    \begin{scope}[yshift=#1 cm]
+      \foreach \i/\lab in {0/0, 1/1, 2/t, 3/T} {
+        \node[sv] (s\i) at (2.1*\i+4.3,0) {$S^{(\lab)}$};
+      }
+      \foreach \i/\lab in {1/1, 2/t, 3/T} {
+        \node[so] (o\i) at (2.1*\i+4.3,-0.95) {$o^{(\lab)}$};
+        \draw[edge] (s\i) -- (o\i);
+      }
+      \draw[edge] (s0) -- (s1);
+      \draw[edge, dashed] (s1) -- node[fill=white, inner sep=1pt, dots] {$\cdots$} (s2);
+      \draw[edge, dashed] (s2) -- node[fill=white, inner sep=1pt, dots] {$\cdots$} (s3);
+      #4
+      \node[rowlab] at (-0.4,-0.3) {#2};
+      \node[font=\small, anchor=west] at (-0.4,-0.8) {#3};
+    \end{scope}}
+  \sorow{0}{Filtering}{$P(S^{(t)} \given o^{(1:t)})$}{%
+    \node[so, ev] at (o1) {$o^{(1)}$}; \node[so, ev] at (o2) {$o^{(t)}$};
+    \node[sv, q] at (s2) {$S^{(t)}$};}
+  \sorow{-2.0}{Smoothing}{$P(S^{(t)} \given o^{(1:T)})$}{%
+    \node[so, ev] at (o1) {$o^{(1)}$}; \node[so, ev] at (o2) {$o^{(t)}$};
+    \node[so, ev] at (o3) {$o^{(T)}$};
+    \node[sv, q] at (s2) {$S^{(t)}$};}
+  \sorow{-4.0}{Prediction}{$P(S^{(T)} \given o^{(1:t)})$, $T = t + k$}{%
+    \node[so, ev] at (o1) {$o^{(1)}$}; \node[so, ev] at (o2) {$o^{(t)}$};
+    \node[sv, q] at (s3) {$S^{(T)}$};}
+\end{tikzpicture}
+\caption{The three inference tasks (after the slides). Grey: observations we
+use as evidence; red: the query. Filtering asks about the present, smoothing
+about the past (with later evidence), prediction about the future.}
+\label{fig:so-tasks}
+\end{figure}
+
+\paragraph{Filtering vs.\ smoothing} Why should $P(\mathbf{S}^{(t)} \given
+\mathbf{o}^{(1:t)})$ and $P(\mathbf{S}^{(t)} \given \mathbf{o}^{(1:T)})$ be
+different? Take the car. Suppose the current and recent sensor readings imply
+that the car has stopped moving. The most probable conclusion at time $t$: the
+car has stopped, or is broken. But if later observations show that the car is
+far ahead of where it was at $t$, the hypothesis that it was broken at $t$ was
+probably wrong. The more likely explanation in hindsight: a temporary sensor
+failure. \emph{Hindsight}: later information may change our belief about states
+the system went through earlier. \Cref{sec:dbn-example} puts numbers on exactly
+this story.
+
+% ----------------------------------------------------------
+\section{A Small Example to Compute With}
+\label{sec:dbn-example}
+% ----------------------------------------------------------
+
+\textit{(Not on the slides --- a minimal state-observation model in the spirit
+of the car story, so that the algorithms below can be run by hand. All numbers
+were re-computed independently.)}
+
+The car is either \emph{moving} ($m$) or \emph{stopped} ($s$): one hidden
+state variable $S$. Every second, the GPS reports whether the car's position
+has changed ($+$) or not ($-$): one observation variable $O$. The GPS is not
+perfect: now and then it fails to register a movement, and occasionally its
+jitter looks like movement.
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Initial state} $P(S^{(0)})$} \\
+\midrule
+& $m$ & $s$ \\
+& 0.5 & 0.5 \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Transition} $P(S' \given S)$} \\
+\midrule
+& $m'$ & $s'$ \\
+$m$ & 0.9 & 0.1 \\
+$s$ & 0.2 & 0.8 \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Observation} $P(O \given S)$} \\
+\midrule
+& $+$ & $-$ \\
+$m$ & 0.9 & 0.1 \\
+$s$ & 0.05 & 0.95 \\
+\bottomrule
+\end{tabular}
+\end{center}
+In words: a moving car keeps moving with probability 0.9; a stopped car
+starts again with probability 0.2. When the car moves, the GPS misses it 10\,\%
+of the time. We observe four readings:
+\[
+\mathbf{o}^{(1:4)} = (+,\ -,\ +,\ +).
+\]
+The interesting moment is $t = 2$: the GPS says ``same position''. Has the car
+stopped, or did the GPS miss a movement?
+
+% ----------------------------------------------------------
+\section{Filtering: The Forward Algorithm}
+\label{sec:forward}
+% ----------------------------------------------------------
+
+Before the first GPS reading the car is equally likely to be moving or
+stopped. Give the moving half of that belief a moment to evolve: nine
+tenths of it keeps moving. Some stopped cars start up too. Together these
+two routes put $0.5(0.9)+0.5(0.2)=0.55$ on movement at the next tick.
+We have made a prediction without looking at the GPS.
+
+Now the receiver reports movement. That reading is likely if the car is
+moving ($0.9$) and surprising if it is stopped ($0.05$). The two explanations
+contribute $0.55(0.9)=0.495$ and $0.45(0.05)=0.0225$ to the probability of
+the reading. Among the cases that produce this reading, the moving share is
+$0.495/(0.495+0.0225)\approx0.957$. This is what the filter carries forward.
+
+\paragraph{Why can the filter forget the earlier readings?}
+One approach would be to unroll the whole car network. To locate the car
+at tick 100, a direct enumeration would sum over four hidden variables in
+each of 100 previous slices and three others in the final slice.
+Instead, collect all the earlier evidence into the current distribution
+$f_t(s)=P(\mathbf{S}^{(t)}=s\given\mathbf{o}^{(1:t)})$, the lecture's
+$\mathbf{f}^{(1:t)}$. Here $s$ can stand for a joint assignment to several
+state variables. Given $s$, the Markov assumption tells us how to move
+forward whatever route led there. Given the new state $s'$, the observation
+model tells us how likely the new reading is. These two independencies
+let us repeat exactly the two steps we just did by hand.
+
+\begin{thmbox}[title={One forward step}, unbreakable]
+Start with the initial model $f_0(s)=P(\mathbf{S}^{(0)}=s)$. For a reading
+$o$ at time $t+1$:
+\begin{align*}
+ q_{t+1}(s') &= \sum_s P(s'\given s)\, f_t(s)
+       && \text{propagate the state},\\
+ u_{t+1}(s') &= P(o\given s')\, q_{t+1}(s')
+       && \text{apply the observation model},\\
+ f_{t+1}(s') &= u_{t+1}(s')/Z_{t+1},\qquad
+ Z_{t+1}=\sum_r u_{t+1}(r)
+       && \text{normalise the weights}.
+\end{align*}
+The first line uses total probability, the last two use Bayes' rule.
+In the lecture's notation $\textsc{Forward}(\mathbf{f}^{(1:t)},o)$
+returns the vector $u_{t+1}$ before normalisation.
+\end{thmbox}
+
+\begin{exbox}[title={Forward pass for the moving/stopped car}]
+Use the probabilities from \cref{sec:dbn-example} for the readings
+$(+,-,+,+)$. Each pair below lists moving first and stopped second.
+Before reading the posterior at $t=2$, predict whether the first
+stationary GPS dot will be enough to outweigh the previous evidence.
+\begin{center}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$t$ & $o^{(t)}$ & prior belief $P(S^{(t)} \given o^{(1:t-1)})$ & $\times\, P(o^{(t)} \given S)$ & $Z$ & posterior $\mathbf{f}^{(1:t)}$ \\
+\midrule
+1 & $+$ & $(0.550,\ 0.450)$ & $(0.4950,\ 0.0225)$ & 0.5175 & $(0.957,\ 0.043)$ \\
+2 & $-$ & $(0.870,\ 0.130)$ & $(0.0870,\ 0.1239)$ & 0.2109 & $(0.412,\ \mathbf{0.588})$ \\
+3 & $+$ & $(0.489,\ 0.511)$ & $(0.4398,\ 0.0256)$ & 0.4654 & $(0.945,\ 0.055)$ \\
+4 & $+$ & $(0.862,\ 0.138)$ & $(0.7754,\ 0.0069)$ & 0.7823 & $(0.991,\ 0.009)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $t = 2$ the filter believes, at $59\,\%$, that the car has stopped: a ``$-$''
+is 9.5 times more likely from a stopped car than from a moving one, and that
+outweighs the prior $0.87$ for moving. The filter cannot know yet what comes
+next. As soon as the next ``$+$'' arrives, it is back at $95\,\%$ moving.
+\end{exbox}
+
+\begin{notebox}[title={A free by-product: the likelihood of the observations}]
+The normalisers are $Z_t = P(\mathbf{o}^{(t)} \given \mathbf{o}^{(1:t-1)})$ for each observed reading. By the chain rule, their product is the probability of the
+whole observation sequence: here $0.5175 \cdot 0.2109 \cdot 0.4654 \cdot 0.7823 \approx 0.0397$ for $P(+, -, +, +)$. Not on the slides, but this is exactly how the
+likelihood of an observation sequence is computed for hidden Markov models
+(\cref{sec:score-follower}).
+\end{notebox}
+
+\paragraph{A forward step in the car-tracking network} The slides show what
+one forward step means for the bigger car DBN (\cref{fig:car-dbn}), with $W, V,
+L, F$ as the state and $\vn{Obs}$ as the observation:
+\begin{enumerate}
+  \item Initialisation, from $\mathcal{B}_0$:
+    \[
+    \mathbf{f}^{(1:0)} = P(W^{(0)}, V^{(0)}, L^{(0)}, F^{(0)}) = P(W^{(0)})\,P(L^{(0)})\,P(V^{(0)} \given L^{(0)})\,P(F^{(0)}).
+    \]
+  \item State propagation, with the transition CPDs of $\mathcal{B}_\to$:
+    \begin{align*}
+    U &= P(W^{(1)}, V^{(1)}, L^{(1)}, F^{(1)} \given \{\}) \\
+      &= \sum_{w, v, l, f} P(W^{(1)} \given w)\, P(V^{(1)} \given w, v)\, P(L^{(1)} \given v, l)\, P(F^{(1)} \given w, f) \times \mathbf{f}^{(1:0)}_{w, v, l, f}.
+    \end{align*}
+  \item Conditioning and renormalisation, with the observation CPD:
+    \[
+    \mathbf{f}^{(1:1)} = P(W^{(1)}, V^{(1)}, L^{(1)}, F^{(1)} \given \{o^{(1)}\}) = \frac{1}{Z} \times P(o^{(1)} \given L^{(1)}, F^{(1)}) \times U .
+    \]
+\end{enumerate}
+Note the sizes: the sum runs over all combinations of the four old state
+values, and the result $U$ is a table over all combinations of the four new
+ones. This is the catch we come back to in \cref{sec:so-summary}.
+
+% ----------------------------------------------------------
+\section{Prediction}
+\label{sec:prediction}
+% ----------------------------------------------------------
+
+Task: compute $P(\mathbf{S}^{(t+k)} \given \mathbf{o}^{(1:t)})$ for some $k > 0$
+--- needed to anticipate future situations. Prediction can be viewed as
+\emph{filtering without new evidence}. One-step prediction is exactly the state
+propagation step of the forward algorithm, and given a prediction for $t + k$,
+the prediction for $t + k + 1$ is just one more propagation step.
+
+\begin{thmbox}[title={General prediction algorithm for state-observation models}, unbreakable]
+\textbf{Starting point:} the posterior state distribution $P(\mathbf{S}^{(t)}
+\given \mathbf{o}^{(1:t)})$ at the current time $t$ (from filtering).\par
+\textbf{Inductive step:} given $P(\mathbf{S}^{(t+k)} \given \mathbf{o}^{(1:t)})$
+for some $k \geq 0$, predict the next distribution as
+\[
+P(\mathbf{S}^{(t+k+1)} \given \mathbf{o}^{(1:t)}) = \sum_{\mathbf{s}^{(t+k)}}
+\underbrace{P(\mathbf{S}^{(t+k+1)} \given \mathbf{s}^{(t+k)})}_{\text{transition model } P(\mathbf{S}' \given \mathbf{S})}
+\, P(\mathbf{s}^{(t+k)} \given \mathbf{o}^{(1:t)}).
+\]
+\end{thmbox}
+
+There are no new observations, so the prediction relies only on the transition
+model. For a finite, irreducible, aperiodic chain, repeated transitions
+gradually wash out the initial belief and approach a unique stationary
+distribution (\cref{sec:markov-chains}). For a different time-invariant
+rule, imagine a system that switches states on every tick. Knowing the
+starting state tells you exactly where it will be even a million ticks later.
+
+\begin{exbox}[title={Predicting the moving/stopped car}]
+Start from the filtered belief at $t = 4$, $\mathbf{f}^{(1:4)} = (0.991,\
+0.009)$, and apply the transition model repeatedly. One step:
+$P(s^{(5)}\given o^{(1:4)}) \approx 0.991 \cdot 0.1 + 0.009 \cdot 0.8 \approx 0.106$. Further on,
+$P(s^{(t)} \given o^{(1:4)})$ is 0.174, 0.222, 0.279, 0.324 for $t = 6, 7, 9,
+14$ --- and then it hardly moves (\cref{fig:dbn-prediction}). The limit is the
+stationary distribution $\pi$ of the transition model. For two states it is
+easy to find: in equilibrium, the flow from $m$ to $s$ must equal the flow
+back, $\pi(m) \cdot 0.1 = \pi(s) \cdot 0.2$, so $\pi = (2/3,\ 1/3)$. After about
+ten steps, the predicted probability of a stop is already close to one third.
+\end{exbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/dbn-prediction.png}
+\caption{Prediction from $t = 4$ for the moving/stopped car: without new
+observations, the belief drifts to the stationary distribution of the
+transition model.}
+\label{fig:dbn-prediction}
+\end{figure}
+
+% ----------------------------------------------------------
 \section{Smoothing: The Forward--Backward Algorithm}
-\planned{Backward messages $\beta_t$; combining forward and backward messages
-into posteriors over past states.}
+\label{sec:forward-backward}
+% ----------------------------------------------------------
 
-\section{The Most Likely State Sequence: Viterbi}
-\planned{Max instead of sum (compare the max-marginal of
-\cref{sec:enumeration}); dynamic programming over the trellis; backtracking;
-worked example. Figure (TikZ, to be drawn): Viterbi trellis with the best path
-highlighted.}
+At $t=2$ the filter slightly favoured a stop. A passenger later shows
+you two more GPS readings, both reporting movement. You can now revisit
+that earlier moment. Keep the filter's two explanations on the table and
+ask of each: if that explanation were true, how likely would the rest of
+the trip have looked?
 
-\section{Learning HMMs: Baum--Welch}
-\planned{Supervised (counting) vs.\ unsupervised learning; the EM idea;
-expected counts from forward--backward; re-estimation formulas; local optima.}
+For a state assignment $s$ at time $k$, the forward message $f_k(s)$ already
+accounts for the readings through $k$. The \emph{backward message}
+$b_k(s)=P(\mathbf{o}^{(k+1:T)}\given\mathbf{S}^{(k)}=s)$ measures how well
+that state explains everything observed afterwards. The lecture writes this
+vector as $\mathbf{b}^{(k+1:T)}$. The Markov assumption lets the current
+state separate those two stretches of the trip. Bayes' rule then gives
+\[
+ P(\mathbf{S}^{(k)}=s\given\mathbf{o}^{(1:T)})
+   = \frac{f_k(s)\,b_k(s)}{\sum_r f_k(r)\,b_k(r)} .
+\]
 
-\section{Applications}
-\planned{Speech recognition; real-time music tracking / score following; other
-applications mentioned in the lecture.}
+\paragraph{How do we get the backward likelihood?}
+At the final tick there is nothing left to explain, so $b_T(s)=1$ for every
+state. One tick earlier, imagine each possible next state $s'$ in turn.
+It must be reached, produce the next reading $o^{(k+1)}$, and account for
+the remaining readings. Multiply those three factors along a route and
+sum over the routes:
+\[
+ b_k(s)=\sum_{s'} \underbrace{P(s'\given s)}_{\text{move}}\,
+           \underbrace{P(o^{(k+1)}\given s')}_{\text{read}}\,
+           \underbrace{b_{k+1}(s')}_{\text{rest of trip}} .
+\]
+This recursion is the lecture's $\textsc{Backward}$ operation. With $T$
+readings, one pass in each direction gives a smoothed estimate for every
+tick. For a fixed finite state space the work grows linearly with $T$.
 
-\figureplaceholder{4.5cm}{Real-time score following}{An image of a score
-follower in action: a live audio signal aligned to the sheet music, with the
-current position highlighted (as in the lecture's video of real-time music
-following).\par\smallskip
-\textit{Search hint:} ``automatic score following live performance'' or
-``real-time music tracking score alignment''; screenshots of the JKU
-Computational Perception group's demos fit well.}{An HMM-based score follower
-tracks a live performance in the printed score.}{fig:score-following}
+\begin{thmbox}[title={The forward--backward algorithm for smoothing}, unbreakable]
+\textbf{Goal:} compute $P(\mathbf{S}^{(k)} \given \mathbf{o}^{(1:T)})$ for all
+$k$.
+\begin{itemize}
+  \item Initialise $\mathbf{f}$: $\mathbf{f}^{(1:0)} = P(\mathbf{S}^{(0)})$.
+  \item \textbf{Forward pass:} for $k = 1$ to $T$, compute (and store)
+    \[ \mathbf{f}^{(1:k)} = \tfrac{1}{Z} \times \textsc{Forward}(\mathbf{f}^{(1:k-1)}, \mathbf{o}^{(k)}). \]
+  \item Initialise $\mathbf{b}$: $\mathbf{b}^{(T+1:T)} = P(\mathbf{o}^{(T+1:T)}
+    \given \mathbf{S}^{(T)}) = \mathbf{1}$, a vector of all ones (the
+    probability of observing the empty sequence after any final state is 1).
+  \item \textbf{Backward pass:} for $k = T$ down to 1:
+    \begin{enumerate}
+      \item compute the smoothed posterior at $k$:
+        $P(\mathbf{S}^{(k)} \given \mathbf{o}^{(1:T)}) = \frac{1}{Z} \times \mathbf{f}^{(1:k)} \times \mathbf{b}^{(k+1:T)}$;
+      \item pass the backward message on:
+        $\mathbf{b}^{(k:T)} = \textsc{Backward}(\mathbf{b}^{(k+1:T)}, \mathbf{o}^{(k)})$.
+    \end{enumerate}
+\end{itemize}
+\end{thmbox}
 
+\begin{notebox}[title={$\mathbf{f}$ and $\mathbf{b}$ are different kinds of objects}, unbreakable]
+The forward message $\mathbf{f}^{(1:k)} = P(\mathbf{S}^{(k)} \given
+\mathbf{o}^{(1:k)})$ is a proper probability distribution over the states
+$\mathbf{S}^{(k)}$: it sums to one. The backward message $\mathbf{b}^{(k+1:T)}
+= P(\mathbf{o}^{(k+1:T)} \given \mathbf{S}^{(k)})$ is a \emph{likelihood
+function} of the state (\cref{sec:likelihood}): the probability of the future
+data for each possible state $\mathbf{s}^{(k)}$. It need not sum to one over
+the states, so the product $\mathbf{f} \times \mathbf{b}$ has to be
+renormalised ($\frac{1}{Z}$).
+\end{notebox}
+
+\begin{exbox}[title={Forward--backward for the moving/stopped car}]
+Recap: transitions $m \to m$ 0.9, $m \to s$ 0.1, $s \to m$ 0.2, $s \to s$ 0.8;
+$P(+ \given m) = 0.9$, $P(+ \given s) = 0.05$; readings $(+, -, +, +)$; the
+forward messages are in the forward-pass table above.\par\smallskip
+\textbf{Backward pass.} Start with $\mathbf{b}^{(5:4)} = (1, 1)$. Then, for
+each previous state, sum over the successor state:
+\begin{align*}
+\mathbf{b}^{(4:4)}(m) &= \underbrace{0.9}_{P(m' \given m)} \cdot \underbrace{0.9}_{P(+ \given m')} \cdot 1
+  + \underbrace{0.1}_{P(s' \given m)} \cdot \underbrace{0.05}_{P(+ \given s')} \cdot 1 = 0.815, \\
+\mathbf{b}^{(4:4)}(s) &= 0.2 \cdot 0.9 \cdot 1 + 0.8 \cdot 0.05 \cdot 1 = 0.220, \\
+\mathbf{b}^{(3:4)}(m) &= 0.9 \cdot 0.9 \cdot 0.815 + 0.1 \cdot 0.05 \cdot 0.220 = 0.661, \\
+\mathbf{b}^{(3:4)}(s) &= 0.2 \cdot 0.9 \cdot 0.815 + 0.8 \cdot 0.05 \cdot 0.220 = 0.156 .
+\end{align*}
+\textbf{Smoothed belief at $t = 2$:} $\mathbf{f}^{(1:2)} \times \mathbf{b}^{(3:4)}
+= (0.412 \cdot 0.661,\ 0.588 \cdot 0.156) = (0.273,\ 0.091)$; normalised:
+$(0.749,\ 0.251)$.\par\smallskip
+All four time steps, probability that the car was stopped:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$t$ & 1 & 2 & 3 & 4 \\
+\midrule
+filtered $P(s^{(t)} \given o^{(1:t)})$ & 0.043 & \textbf{0.588} & 0.055 & 0.009 \\
+smoothed $P(s^{(t)} \given o^{(1:4)})$ & 0.074 & \textbf{0.251} & 0.015 & 0.009 \\
+\bottomrule
+\end{tabular}
+\end{center}
+This is the slides' hindsight story in numbers. At $t = 2$, the filter thought
+the car had probably stopped. Knowing that the GPS reported movement at $t =
+3$ and $4$, a stopped car becomes much less plausible (it would have had to
+start again right away): more likely, the GPS just missed a movement. Most of
+the correction comes from the very next reading: with $o^{(1:3)}$ only, the
+smoothed value is already $0.278$. Note also that smoothing can \emph{raise} a
+probability: at $t = 1$ it goes from 0.043 to 0.074, because the ``$-$'' at $t =
+2$ makes an early stop slightly more plausible. At the last time step, smoothed
+and filtered agree --- there is no later evidence.
+\end{exbox}
+
+\Cref{fig:dbn-filter-smooth} runs the same model on a longer sequence. A single
+``$-$'' (at $t = 10$) makes the filter jump to $53\,\%$ ``stopped''; smoothing,
+which sees the ``$+$'' that follows, keeps it at $21\,\%$: probably a glitch.
+In runs of ``$-$'', smoothing is \emph{more} confident than the filter at the
+start of the run (it already knows that the run continues), and less confident
+at its end (it knows the car starts moving again).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/dbn-filter-vs-smooth.png}
+\caption{Filtering vs.\ smoothing for the moving/stopped car over 19 time
+steps. The filter only knows the past; smoothing uses the whole sequence.}
+\label{fig:dbn-filter-smooth}
+\end{figure}
+
+% ----------------------------------------------------------
+\section{Why We Need Even Simpler Models}
+\label{sec:so-summary}
+% ----------------------------------------------------------
+
+For state-observation models there are fixed-effort, recursive algorithms for
+exact inference:
+\begin{itemize}
+  \item \textbf{filtering}: the forward algorithm;
+  \item \textbf{prediction}: repeated application of the transition model;
+  \item \textbf{smoothing}: the forward--backward algorithm.
+\end{itemize}
+The problem: in practice, they are still often intractable. The belief state
+(forward message) $P(\mathbf{S}^{(t)} \given \mathbf{o}^{(1:t)})$ is a
+distribution over \emph{all joint values} of the state variables, so its size
+is exponential in the number of state variables $|\mathbf{S}|$ --- and each
+inference step sums over all these possible states. For the car, the belief
+state is a table over all combinations of $\vn{Weather}$, $\vn{Velocity}$,
+$\vn{Location}$ and $\vn{Failure}$. With (a modest) 10 values per variable that
+is $10^4$ entries, and a naive forward step computes each of the $10^4$ new
+entries as a sum over the $10^4$ old ones: $10^8$ operations per time step.
+With 20 state variables we would be at $10^{20}$ entries. A sparse transition model can still produce a dense belief state. After several
+updates, shared history can couple variables that had separate local CPDs.
+
+The solutions:
+\begin{itemize}
+  \item look at simpler, tractable models: \textbf{hidden Markov models}
+    (\cref{sec:score-follower}), with a single discrete state variable, and
+    \textbf{Kalman filters}, with linear Gaussian dynamics, where the belief
+    state is always described by a mean and a covariance (not covered in
+    WS 2026/27);
+  \item look at methods for approximate reasoning: \textbf{particle filters},
+    i.e.\ the sampling ideas of \cref{ch:inference} applied over time.
+\end{itemize}
+
+% ----------------------------------------------------------
 \section{Chapter Checklist}
-\planned{To be written together with the chapter.}
+% ----------------------------------------------------------
 
+From the lecture's list for part 6:
+\begin{itemize}
+  \item why temporal models are needed;
+  \item why unrestricted, unrolled temporal models would be intractable;
+  \item the three simplifying assumptions that make the concept practicable:
+    discrete time, the Markov assumption, stationarity (and that stationary
+    $\neq$ static);
+  \item the definition of dynamic Bayesian networks: $\langle \mathcal{B}_0,
+    \mathcal{B}_\to \rangle$, two-timeslice networks, unrolling;
+  \item the concept of state-observation models: initial state, transition and
+    observation model, and their two independence assumptions;
+  \item the main inference tasks in state-observation models: filtering,
+    prediction, smoothing;
+  \item the basic idea of the forward algorithm (propagate, then condition)
+    and of the forward--backward algorithm ($\mathbf{f} \times \mathbf{b}$);
+  \item that inference in general state-observation models is still
+    intractable.
+\end{itemize}
+
+
+% A worked bridge from slide set 06 to the scheduled HMM lectures.
+\clearpage
+\section{Outlook: Following a Pianist Through Two Identical Notes}
+\label{sec:score-follower}
+
+Back to the pianist from \cref{ch:intro}. The score begins C, C, G. You
+know the performance starts on the first C. A moment later the microphone
+still hears C. If you were turning pages for the pianist, which note would
+you point to?
+
+Here is a small \emph{hidden Markov model} (HMM). The hidden state is the
+position in the score. At each tick the player can linger on a note or
+advance one place, as in \cref{fig:score-following}. The microphone reports
+either C or G, getting the pitch right with probability $0.9$ at every
+position. In this example the first sound comes from the known starting
+position at $t=1$. This example previews the scheduled HMM lectures (VO~10--11).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+   note/.style={rounded corners=2mm, draw=accent, fill=accent!6,
+                minimum width=24mm, minimum height=11mm, align=center},
+   prob/.style={font=\small, text=accent}]
+  \node[note] (a) at (0,0) {1: C};
+  \node[note] (b) at (4.9,0) {2: C};
+  \node[note] (c) at (9.8,0) {3: G};
+  \draw[edge] (a) -- node[above,prob] {advance $0.7$} (b);
+  \draw[edge] (b) -- node[above,prob] {advance $0.7$} (c);
+  \foreach \n/\q in {a/0.3,b/0.3,c/1}
+    \draw[edge] (\n) edge[loop below,looseness=5] node[below,prob] {stay $\q$} (\n);
+\end{tikzpicture}
+\caption{Three score positions, two audible pitches. A loop lets a note
+last several ticks. We hold the final G for the rest of this short excerpt.}
+\label{fig:score-following}
+\end{figure}
+
+\paragraph{What can you hear live?} At $t=2$ the predicted probabilities for
+positions 1 and 2 are $0.3$ and $0.7$. Hearing C multiplies both by $0.9$.
+Their odds stay exactly as they were. A clear sound can carry no information
+about the distinction you are trying to make.
+
+\paragraph{What does the next note tell you?} At $t=3$ you hear G.
+Think back to $t=2$. From position 1, every possible next position still
+plays C, so hearing G has likelihood $0.1$. From position 2, the player
+might linger on C or advance to G. The likelihood of hearing G is
+$0.3(0.1)+0.7(0.9)=0.66$. Combine these backward likelihoods with the live
+belief to get
+\[
+ P(S^{(2)}=2\given C,C,G)
+   = \frac{0.7(0.66)}{0.3(0.1)+0.7(0.66)} \approx 0.939 .
+\]
+Your live estimate for the second C was $70\,\%$. Listening to the next
+note raises your confidence about the \emph{same moment} to $94\,\%$.
+This is the forward--backward calculation from \cref{sec:forward-backward}
+in a different setting.
+
+Two other HMM questions now have concrete meanings. To annotate the
+\emph{whole performance} with the most probable route through the score,
+Viterbi keeps the best path ending at each position and traces the winners
+back from the final tick. The forward algorithm instead sums the
+probabilities of paths ending at each position. To \emph{learn} how often
+a pianist lingers, marked-up performances would let us count stays and
+advances directly. With only audio, Baum--Welch uses the current model to
+estimate these counts, updates the probabilities, and repeats.
 
 % ==========================================================
-%  CHAPTER 8 — THE KALMAN FILTER   (video lecture)
+\chapter*{The Blank Projector}
+\phantomsection\label{practice:projector}
+\addcontentsline{toc}{chapter}{The Blank Projector}
+\markboth{The Blank Projector}{}
 % ==========================================================
-\chapter[Continuous Linear Systems: The Kalman Filter]{Continuous Linear Systems:\\ The Kalman Filter}
-\label{ch:kalman}
 
-What an HMM does for a discrete hidden state, the Kalman filter does for a
-continuous one --- provided the world is \emph{linear} and \emph{Gaussian}.
-This is exactly the linear Gaussian setting previewed in
-\cref{sec:bn-continuous}, and it is what makes the bicycle example tractable:
-if the belief about the current state is Gaussian and all dependencies are
-linear Gaussian, then the belief stays Gaussian forever, and filtering reduces
-to updating a mean and a covariance.
+The seminar starts in two minutes. The projector is on, but the screen is
+blank. A colleague reaches for the cable. Another wakes the laptop. Both
+have seen this before. Can one blank screen really tell them which fix to try?
 
-\planned{Video lecture ``Modelling Continuous Linear Systems: The Kalman
-Filter''. Expected structure below; adapt it to the video.}
+For this exercise consider two possible faults. A loose cable ($C$) occurs
+with probability $0.10$, and a sleeping laptop ($S$) with probability $0.20$.
+Assume the faults occur independently. In this toy model the screen is blank
+($B$) exactly when either or both faults are present.
 
-\section{Linear Gaussian State-Space Models}
-\planned{Continuous state and observation variables; linear Gaussian
-transition and sensor models (connection to \cref{sec:bn-continuous});
-the bicycle/robot tracking example.}
+\paragraph{1. Draw the story.} Sketch the three-node graph and write its
+joint distribution as a product. For an arbitrary binary CPD at every node,
+how many free probabilities could you choose? How many remain to be learned
+if the screen rule is known?
 
-\section{The Predict--Update Cycle}
-\planned{Prediction step (the belief spreads out); update step (conditioning
-on the observation sharpens it); the Kalman gain as a weighting between
-prediction and measurement; the 1-D case in detail, then the matrix form.
-Figure (pgfplots, to be drawn): prior, prediction, measurement and posterior
-Gaussians in 1-D.}
+\paragraph{2. Make a prediction before calculating.} A blank screen should
+make a loose cable more plausible. What should happen to that belief if
+you then discover that the laptop was asleep? Calculate $P(B)$,
+$P(C\given B)$ and $P(C\given B,S)$. Here each letter in a probability
+stands for that event being true.
 
-\section{Properties and Limitations}
-\planned{Why Gaussians stay Gaussian; optimality under the model assumptions;
-what goes wrong for non-linear or multi-modal problems; extensions if covered
-in the video.}
+\paragraph{3. Choose an inference method.} You generate 1,000 sessions by
+forward sampling. Roughly how many will rejection sampling keep for the
+query $P(C\given B)$? A teammate suggests clamping $B$ and using likelihood
+weighting. Which samples get which weights in this particular model?
 
-\section{Chapter Checklist}
-\planned{To be written together with the chapter.}
+\paragraph{4. Learn from the logbook.} In ten independently inspected
+sessions the cable was loose twice. Estimate the cable-fault rate by ML and
+predict the next cable fault under a $\mathrm{Beta}(1,1)$ prior. In a separate
+dataset of 100 fully observed sessions, adding $C\to S$ improves the fitted
+log-likelihood by $1.7$ (natural logs). Should a BIC search add the edge?
 
+\paragraph{5. Let time pass.} Nobody touches the equipment. At the next tick
+a loose cable stays loose with probability $0.60$, and a sound connection
+comes loose with probability $0.04$. At each tick the laptop is asleep with
+probability $0.20$, independently of everything earlier and of the cable.
+Start with just the first blank screen. Predict the chance the cable is loose
+at the next tick, then update it when the screen is blank again. What would
+you ask if you wanted a \emph{smoothed} estimate?
+
+\clearpage
+\section*{Working Through the Projector Case}
+\markboth{The Blank Projector}{}
+
+\paragraph{1. Representation.} Both faults can blank the screen, giving
+$C\to B\leftarrow S$ and $P(C,S,B)=P(C)P(S)P(B\given C,S)$.
+Two binary roots need one number each. The screen needs one per parent
+combination, for $1+1+4=6$ free probabilities. The known screen rule fixes
+all four rows to zeros and ones, leaving just the two fault rates.
+Compare \cref{sec:compactness}.
+
+\paragraph{2. Explaining away.} The one way to get a picture is for both faults to be absent: $P(B)=1-0.90(0.80)=0.28$. Every loose
+cable produces a blank screen, so $P(C,B)=0.10$ and
+$P(C\given B)=0.10/0.28=5/14\approx 0.357$. Once we know the laptop is
+asleep, a blank screen is certain whether the cable is loose or secure.
+Thus $P(C\given B,S)=P(C\given S)=0.10$. The cable could still be loose.
+The screen has simply lost its power as evidence for that fault.
+Compare \cref{sec:reasoning-patterns}.
+
+\paragraph{3. Inference.} Expect about $1{,}000(0.28)=280$ retained
+sessions, about $100$ of them with a loose cable. In likelihood weighting the
+two roots are still sampled independently. The weight $P(B\given C,S)$ is
+one if either fault occurred and zero otherwise. For the same root draws,
+the two estimates coincide whenever there is a positive-weight draw.
+With a noisy screen the weights could take intermediate values.
+Compare \cref{sec:rejection,sec:lw}.
+
+\paragraph{4. Learning.} ML gives $2/10=0.20$. Two faults and eight sound
+connections update the prior to $\mathrm{Beta}(3,9)$, with predictive
+probability $3/12=0.25$ for a fault on the next session. For the edge
+decision, $S$ would need two CPD rows in place of one. The gain per extra
+parameter must beat $\tfrac12\log(100)\approx2.30$. The BIC score changes
+by $1.7-2.30\approx-0.60$, so the search keeps the simpler structure.
+Compare \cref{sec:bayes-estimation,sec:bic}.
+
+\paragraph{5. Time.} Start from $5/14$ after the first blank screen.
+Propagation gives $0.60(5/14)+0.04(9/14)=0.24$. The next blank screen has
+likelihood one if the cable is loose and $0.20$ otherwise. Filtering then
+gives $0.24/[0.24+0.20(0.76)]\approx0.612$. Prediction used the first
+screen to look ahead. Filtering incorporated the second. Smoothing would
+use \emph{both} screens to ask whether the cable was loose at the
+\emph{first} tick. Compare \cref{sec:so-tasks}.
 
 \end{document}
