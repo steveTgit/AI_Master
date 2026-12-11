@@ -29,8 +29,25 @@ Use `\begin{defbox}` for the first precise statement of a concept. Use `\begin{t
 ## summary.tex — structure
 
 - One `\chapter{}` per major topic (matching lecture units).
+- Where an example helps, follow one question from a concrete situation through the calculation to an interpretation. Introduce each formula when the reader has a reason to use it. Keep a section heading on the same page as its opening lines.
 - `\section{}` and `\subsection{}` within chapters.
 - No `\chapter{}` in `exams.tex` — it is article class.
+
+---
+
+## summary.tex — length and exam-driven trimming
+
+Use the current lectures to decide which topics belong in the summary.
+Past papers show which skills students have been asked to use. Give those
+skills space for a worked example and keep the concepts needed to follow it.
+When lecturers explicitly narrow the exam scope, cite the slide or the date
+of the announcement so readers can distinguish it from past practice.
+
+Aim for under 100 pages where practical, preferably under 120. When reviewing
+length, start with repeated explanations and examples that teach the same
+step. Keep enough of each lecture topic for a reader to understand its role,
+including topics absent from the available papers. Record substantial cuts,
+the review date and page counts in the course README.
 
 ---
 
@@ -38,12 +55,15 @@ Use `\begin{defbox}` for the first precise statement of a concept. Use `\begin{t
 
 | Question type | Format |
 |---------------|--------|
-| Multiple choice | `\begin{itemize}[leftmargin=1.8em]` with `\choice` items |
+| Multiple choice | `options` with `\choice` items and a single checkbox per option |
+| True or false | `statements` with one checkbox per statement. Ask readers to tick all true statements |
 | Single number / expression | `\answerline{3cm}` inline at end of question text |
 | Calculation / short derivation | `\workingspace{4cm}` on its own line |
 | Open / long answer | `\workingspace{7cm}` on its own line |
 
-Adjust `\workingspace` heights to match the expected answer length.
+Use `\writeline{Prompt}{3cm}` with the same width for a series of aligned
+answer lines. Adjust `\workingspace` heights to suit the calculation. The
+extra working space appears in the practice edition.
 
 ---
 
@@ -59,23 +79,35 @@ unchanged. The same applies to `exams_solutions.tex`, which shares the questions
 
 ---
 
-## exams.tex — answer key
+## Checking exam answers
 
-- Every `exams.tex` ends with `\section*{Answer Key}`.
-- Answers are in a manually numbered `enumerate` with `label=\textbf{Q\arabic*.}`.
-- **Never** put answers inside `\questiontitle` / `\closequestion` blocks — question boxes stay blank.
-- Answers: letter for MCQ, expression for fill-in, key steps for derivations.
+Use past papers to collect questions. Solve each question independently and
+check the reasoning or calculation before consulting any supplied key.
+When the two results disagree, revisit the original wording, lecture
+conventions and assumptions, then verify the disputed step by a second
+calculation, example or derivation. Explain a consequential discrepancy in
+the worked answer. If the evidence leaves two readings possible, state
+what each reading implies.
 
 ---
 
-## exams_solutions.tex (optional)
+## Exams — practice and worked solutions
 
-`exams_solutions.tex` is the worked-solutions variant of `exams.tex`: the same
-questions in the same order, but instead of blank question boxes plus an Answer
-Key at the end, each question is followed immediately by a green answer box. For
-multiple choice, mark correct options with a green check and incorrect ones with
-a red cross, each with a short justification; for calculations, show the working.
-Keep `exams.tex` itself blank — the two files are never merged.
+Start new collections from both templates. Copy `exams_template.tex` as
+`exams.tex` and `exams_solutions_template.tex` as `exams_solutions.tex` in the
+course folder. Both editions load the same question text and figures.
+
+- Give each question a unique ID with `\questiontitle{id}{Title}` and close it
+  with `\closequestion`. Display numbers follow the question order.
+- Use `\keyentry{id}{Short answer}` in the practice edition's Answer Key.
+  Keep keys in question order. Question boxes contain only the prompts.
+- Use `\solutionfor{id}{Explanation}` in the study edition. The green
+  solution box appears directly below the corresponding question. Use
+  `\correctoption{A}{Reason}` and `\incorrectoption{B}{Reason}` to mark and
+  explain each choice in one or two sentences. Show the working for calculations.
+- The study edition keeps each question and solution on the same page. For
+  long pairs that cannot fit on a page, use `\questiontitle*{id}{Title}` to
+  allow page breaks.
 
 ---
 
@@ -118,8 +150,8 @@ Full list is in `templates/summary_template.tex`.
 ```bash
 # Inside the course folder:
 latexmk -pdf summary.tex
-latexmk -pdf exams.tex
-latexmk -C            # remove build artifacts
+latexmk -pdf exams.tex exams_solutions.tex
+latexmk -c            # remove build artifacts
 ```
 
 Commit both the `.tex` source and the compiled `.pdf`.

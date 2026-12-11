@@ -37,17 +37,26 @@ git commit -m "Stop tracking <file>"
 
 ## Template PDFs
 
-`templates/summary_template.pdf` and `templates/exams_template.pdf` are explicitly allowed in `.gitignore` and should be kept up to date whenever the templates change.
+Rebuild `summary_template.pdf` when its source changes. The exam templates
+produce a practice preview and a worked-solutions preview. Rebuild both
+from the `templates/` folder after changes to either exam template.
+
+```bash
+latexmk -pdf exams_template.tex exams_solutions_template.tex
+```
 
 ---
 
 ## GitHub Actions — LaTeX compilation check
 
-A LaTeX CI workflow is defined in `.github/workflows/latex-check.yml`. It attempts to compile changed `.tex` files on pull requests using a TeX Live container.
+The [LaTeX workflow](../.github/workflows/latex-check.yml) compares the PR
+head with its merge base using full checkout history. It builds each changed
+document in its own folder. Shared exam questions trigger both editions.
+A figure change rebuilds the course documents, including on removal or
+rename. Template and workflow changes rebuild all template previews.
 
-LaTeX CI is inherently fragile (package version differences, missing fonts, etc.). The workflow is configured with `continue-on-error: true` so it never blocks a merge. Treat it as informational — a failing check may mean the CI environment is missing a package rather than the `.tex` file being broken.
-
-**TODO:** If the action causes more noise than signal, disable it and rely on contributors compiling locally before submitting PRs.
+The check reports selection and compilation failures. Whether it is required
+for merging depends on the repository's branch protection settings.
 
 ---
 
@@ -55,7 +64,7 @@ LaTeX CI is inherently fragile (package version differences, missing fonts, etc.
 
 When a new course folder is added:
 1. Add a row to the course table in `README.md`.
-2. Link to the course folder and any available PDFs.
+2. Link the summary once the first lecture chapter is written. Show both exam editions when available, or point to the exam chapter if it lives in the summary.
 3. Set status to `draft`, `usable`, or `reviewed`.
 
 ---

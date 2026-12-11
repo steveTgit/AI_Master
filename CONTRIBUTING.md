@@ -43,26 +43,39 @@ git push origin fix/rl-td-lambda-derivation
 
 ## Adding a new course
 
-1. Copy the appropriate template:
-   ```bash
-   cp templates/summary_template.tex courses/<course-slug>/summary.tex
-   cp templates/exams_template.tex courses/<course-slug>/exams.tex
-   ```
+From the repository root, choose a lowercase course slug. The example uses
+`statistical-learning`. Run the following blocks in the same shell.
 
-2. Name the course folder using **lowercase kebab-case**: `ml-supervised-techniques`, `computer-vision`, etc.
+```bash
+course_dir=courses/statistical-learning
+mkdir -p "$course_dir"
+cp templates/summary_template.tex "$course_dir/summary.tex"
+```
 
-3. Set `\coursetitle` near the top of each `.tex` file. Set `\basedon` in
-   `summary.tex` when the summary template provides it.
+Set `\coursetitle`, `\authorname` and `\basedon`, then replace the weather
+forecast example with the first lecture chapter. Create `README.md` in the
+course folder using the outline below. Add the course to the root index and
+link the PDF when the first chapter is ready.
 
-4. Add a `README.md` inside the course folder using the template below.
+```bash
+latexmk -cd -pdf "$course_dir/summary.tex"
+git add README.md "$course_dir/README.md" "$course_dir/summary.tex" "$course_dir/summary.pdf"
+```
 
-5. Compile and commit both `.tex` and `.pdf`:
-   ```bash
-   cd courses/<course-slug>
-   latexmk -pdf summary.tex
-   latexmk -pdf exams.tex
-   git add summary.tex summary.pdf exams.tex exams.pdf figures/
-   ```
+When past exam questions are available, add both editions. Set the title in
+`exams.tex`, replace the sample questions and answer key, and write the
+explanations under the matching question IDs in `exams_solutions.tex`.
+
+```bash
+cp templates/exams_template.tex "$course_dir/exams.tex"
+cp templates/exams_solutions_template.tex "$course_dir/exams_solutions.tex"
+# Edit both sources before building.
+latexmk -cd -pdf "$course_dir/exams.tex" "$course_dir/exams_solutions.tex"
+git add "$course_dir/exams.tex" "$course_dir/exams.pdf" "$course_dir/exams_solutions.tex" "$course_dir/exams_solutions.pdf"
+```
+
+Link both editions in the course README and the root index. Stage those
+README updates and any figures used by the documents.
 
 ### Course README template
 
@@ -95,8 +108,8 @@ courses/<course-slug>/
 ├── summary.pdf            ← commit this too
 ├── exams.tex              ← compiled from exams_template.tex (when past exams exist)
 ├── exams.pdf              ← commit this too
-├── exams_solutions.tex    ← optional: same questions with inline worked solutions
-├── exams_solutions.pdf    ← commit this too if you add the .tex
+├── exams_solutions.tex    ← worked answers for the shared questions
+├── exams_solutions.pdf    ← same questions with a solution box below each
 ├── figures/               ← images used in either .tex file
 └── slides/                ← lecture PDFs and other local material (NOT tracked)
 ```

@@ -1,0 +1,36 @@
+% Copy as exams_solutions.tex alongside exams.tex in the course folder.
+% Compile from that folder with latexmk -pdf exams_solutions.tex.
+% Keep question text and diagrams in exams.tex. Use the question IDs here.
+\newcommand{\solutionfor}[2]{%
+  \expandafter\def\csname solution@#1\endcsname{#2}}
+
+\solutionfor{complement}{%
+  \incorrectoption{A}{This is the probability of $A$ itself.}
+  \correctoption{B}{An event and its complement exhaust all outcomes, so
+    the remaining probability is $1-0.3=0.7$.}
+  \incorrectoption{C}{A probability cannot exceed $1$.}
+}
+
+\solutionfor{independence}{%
+  \correctoption{a}{Independence gives
+    $\Prob(A\cap B)=\Prob(A)\Prob(B)=0.4\cdot0.5=0.2$.}
+  \incorrectoption{b}{Mutually exclusive events would have intersection
+    probability $0$. Here both events occur together with probability $0.2$.}
+  \correctoption{c}{Knowing that $B$ occurred leaves the probability of $A$
+    unchanged.}
+}
+
+\solutionfor{mean-variance}{%
+  Since $X$ is either $0$ or $1$, both $\E[X]$ and $\E[X^2]$ are $\tfrac14$.
+  This gives $\mathrm{Var}(X)=\E[X^2]-\E[X]^2=\tfrac14-\tfrac1{16}=\tfrac3{16}$.
+}
+
+\solutionfor{Bayes}{%
+  Let $D$ denote a defect and $F$ a flag. The overall flag rate is
+  $\Prob(F)=0.1\cdot0.8+0.9\cdot0.05=0.125$.
+  The defect-and-flag probability is $0.08$, so Bayes' rule gives
+  $\Prob(D\mid F)=0.08/0.125=0.64$.
+}
+
+% The fallback lets the template compile in templates/ before it is copied.
+\IfFileExists{exams.tex}{\input{exams.tex}}{\input{exams_template.tex}}

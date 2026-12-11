@@ -1,44 +1,75 @@
 name: LaTeX check
 
-# Attempts to compile changed .tex files on pull requests.
-# This is INFORMATIONAL — failures do not block merges.
-# LaTeX CI is fragile; a red check may mean a missing package in the
-# CI environment, not a broken .tex file. See docs/maintainer-notes.md.
-
 on:
   pull_request:
     paths:
       - 'courses/**/*.tex'
+      - 'courses/*/figures/**'
       - 'templates/*.tex'
+      - '.github/workflows/latex-check.yml'
+
+permissions:
+  contents: read
 
 jobs:
   compile:
     runs-on: ubuntu-latest
-    continue-on-error: true
-
     steps:
-      - name: Check out repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Find changed .tex files
+      - name: Select affected documents
         id: changed
+        shell: python
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git fetch origin ${{ github.base_ref }} --depth=1
-          FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '*.tex' | tr '\n' ' ')
-          echo "files=$FILES" >> "$GITHUB_OUTPUT"
-          echo "Changed .tex files: $FILES"
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
 
-      - name: Compile with TeX Live
+          revisions = f"{os.environ['BASE_SHA']}...{os.environ['HEAD_SHA']}"
+          changes = subprocess.check_output(
+              ["git", "diff", "--no-renames", "--name-only", "-z", revisions]
+          )
+          targets = set()
+          for entry in changes.split(b"\0"):
+              if not entry:
+                  continue
+              path = Path(os.fsdecode(entry))
+              if path == Path(".github/workflows/latex-check.yml") or (
+                  path.parent == Path("templates") and path.suffix == ".tex"
+              ):
+                  targets.update(Path("templates").glob("*_template.tex"))
+                  continue
+              parts = path.parts
+              if len(parts) < 3 or parts[0] != "courses":
+                  continue
+              folder = Path(*parts[:2])
+              if parts[2] == "figures" or (len(parts) > 3 and path.suffix == ".tex"):
+                  targets.update(folder.glob("*.tex"))
+              elif path.name == "exams.tex":
+                  targets.update([path, folder / "exams_solutions.tex"])
+              elif path.suffix == ".tex":
+                  targets.add(path)
+
+          roots = sorted(str(path) for path in targets if path.is_file())
+          # The action treats paths as shell globs. Pass only literal document paths.
+          for root in roots:
+              if not re.fullmatch(r"[a-zA-Z0-9_./-]+", root):
+                  raise ValueError(f"Unexpected document path: {root!r}")
+          print("Documents selected:", roots)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("files<<END_ROOTS", *roots, "END_ROOTS", sep="\n", file=output)
+
+      - name: Build affected PDFs
         if: steps.changed.outputs.files != ''
         uses: xu-cheng/latex-action@v3
         with:
-          # Compile the first changed .tex file as a smoke test.
-          # Full multi-file compilation is left to contributors locally.
           root_file: ${{ steps.changed.outputs.files }}
           work_in_root_file_dir: true
-          latexmk_use_lualatex: false
-          latexmk_use_xelatex: false
-        continue-on-error: true
-
-      - name: Report result
-        run: echo "LaTeX check complete (informational only — see docs/maintainer-notes.md)"
+          continue_on_error: true

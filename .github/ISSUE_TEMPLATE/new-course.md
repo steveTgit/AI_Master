@@ -14,7 +14,7 @@ assignees: ''
 
 **What you plan to contribute:**
 - [ ] Summary (`summary.tex`)
-- [ ] Exam question collection (`exams.tex`)
+- [ ] Practice questions and worked solutions (`exams.tex` and `exams_solutions.tex`)
 - [ ] Figures
 
 **Do you already have source material?**

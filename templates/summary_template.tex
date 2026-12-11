@@ -474,89 +474,45 @@
 %  CHAPTER 1 — EXAMPLE STRUCTURE
 %  This chapter demonstrates the template. Delete or replace.
 % ==========================================================
-\chapter{Example Chapter Title}
+\chapter{The cost of a confident forecast}
 
-This is the introductory running text for the chapter.
-Chapters always begin on a new page.
-Use this space to frame the chapter's goal at a high level
-before descending into sections.
+Two weather apps think your bike ride will be dry. One gives rain a
+$40\%$ chance. The other gives it just $1\%$. Halfway to class, you
+get soaked. A score that records only whether an app picked the winning
+label gives them the same mark. How much more should that shower cost the
+app that all but ruled it out?
 
-\section{First Main Concept}
+\section{Score the outcome that happened}
 
-Lead every section with prose.
-Introduce the idea, its motivation, and any notation before
-defining it formally in a box.
-Inline math flows naturally: a model parameterized by
-$\params \in \R^d$ maps an input $\xvec$ to a prediction via
-$f_{\params}(\xvec)$.
-Display math is used when an expression needs space:
-\[
-  \loss(\params) \eqdef -\frac{1}{N}\sum_{i=1}^{N}
-    \log p_{\params}(y_i \given \xvec_i).
-\]
+Imagine keeping a diary. Each morning you write down the probability the
+app gave to the weather you eventually saw. A good forecaster should give
+a long run of actual outcomes a high joint probability. If we model the
+days as independent, that probability is a product. Taking its logarithm
+turns the product into a sum, so each day's forecast gets its own entry
+in the score.
 
-\begin{defbox}[title={Cross-Entropy Loss}]
-For a model with parameters $\params$ trained on
-$\dataset = \{(\xvec_i, y_i)\}_{i=1}^{N}$,
-the \emph{cross-entropy loss} is:
-\[
-  \loss(\params) \eqdef -\frac{1}{N}\sum_{i=1}^{N}
-    \log p_{\params}(y_i \given \xvec_i).
-\]
+\begin{defbox}[title={Log loss}]
+If the app assigned probability $p$ to the outcome that happened, its loss
+for that day is $-\ln p$. The average of these losses over the diary is the
+empirical cross-entropy. Using the natural logarithm measures it in nats.
 \end{defbox}
 
-After a definition box, always continue with prose.
-Here you would explain what this loss measures, why
-minimizing it corresponds to maximum likelihood estimation,
-and how it connects to what comes next.
+The minus sign makes smaller losses better. A probability of one earns zero
+loss when the forecast comes true. As the probability assigned to the actual
+outcome approaches zero, the loss grows without bound.
 
-\subsection{A Deeper Dive}
-
-\begin{thmbox}[title={Bayes' Theorem}]
-\[
-  p(\params \given \dataset)
-  = \frac{p(\dataset \given \params)\;p(\params)}{p(\dataset)}
-  \;\propto\; p(\dataset \given \params)\;p(\params).
-\]
-The posterior is proportional to the likelihood times the prior.
-\end{thmbox}
-
-Note how the theorem box below does not immediately follow a
-section heading — there is always at least a sentence of prose
-first to give it context.
-
-\section{Practical Applications}
-
-Running text sets up the example and the intuition before
-those boxes appear.
-Consider what the KL divergence $\KL{q}{p}$ actually measures.
-
-\begin{intbox}
-Think of $\KL{q}{p}$ not as a symmetric distance
-(it isn't — $\KL{q}{p} \neq \KL{p}{q}$ in general),
-but as the \emph{extra bits} needed to encode samples from $q$
-using a code optimized for $p$.
-The asymmetry is exactly why direction matters in
-variational inference and the EM algorithm.
-\end{intbox}
-
-\begin{exbox}[title={Simple Integration}]
-Let $f(x) = 2x$.
-Compute $\int_0^2 f(x)\dd x$:
-\[
-  \int_{0}^{2} 2x \dd x
-  = \bigl[x^2\bigr]_{0}^{2}
-  = 4 - 0 = 4.
-\]
+\begin{exbox}[title={One wet ride}]
+The first app loses $-\ln(0.40)\approx 0.92$ nats. The second loses
+$-\ln(0.01)\approx 4.61$. It assigned the shower one fortieth as much probability, so
+it pays an extra $\ln 40\approx 3.69$ nats.
 \end{exbox}
 
-\begin{notebox}[title={Exam Trap}]
-Do \emph{not} confuse $\KL{p}{q}$ with $\KL{q}{p}$.
-In variational inference we minimize $\KL{q}{p_{\params}}$
-(forward KL $\to$ mass-covering)
-vs.\ $\KL{p_{\params}}{q}$ (reverse KL $\to$ mode-seeking).
-The behavior of the approximation differs dramatically.
-\end{notebox}
-
+What if it had stayed dry? The second app would have earned a loss of only
+$-\ln(0.99)\approx 0.01$, compared with $-\ln(0.60)\approx 0.51$ for the
+first. Keep the diary for ten rides, four wet and six dry, with both apps
+issuing the same forecasts each day. The first app averages $0.67$ nats per
+ride and the second $1.85$. Both picked the weather correctly six times.
+The diary reveals how much probability each
+forecast left for the days it got wrong.
 
 \end{document}

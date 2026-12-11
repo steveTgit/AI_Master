@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] `.tex` source is updated
-- [ ] PDF is recompiled and committed (or I note below why I couldn't)
+- [ ] Affected PDFs (including both editions for shared exam questions) are rebuilt and included (or I note below why I couldn't)
 - [ ] No answers are written inside `\questiontitle` / `\closequestion` blocks
 - [ ] No lecture slide PDFs are committed
 

@@ -10,11 +10,13 @@ Instructions for Claude Code when working in this repo. This is AI-editing guida
 AI_Master/
 ├── templates/
 │   ├── summary_template.tex   ← source of truth for summary.tex files
-│   └── exams_template.tex     ← source of truth for exams.tex files
+│   ├── exams_template.tex     ← shared questions and practice answer key
+│   └── exams_solutions_template.tex ← source of truth for exams_solutions.tex
 └── courses/
     └── <course-slug>/
         ├── summary.tex
         ├── exams.tex
+        ├── exams_solutions.tex
         └── figures/
 ```
 
@@ -50,6 +52,15 @@ in `.gitignore`.
 Do NOT add boxes without a clear reason. Every unnecessary box dilutes
 the signalling value of all boxes.
 
+### Length and exam-driven trimming
+
+- Use the lectures for topic coverage and past papers for emphasis and worked examples.
+  Cite explicit exam-scope announcements by slide or date. Keep the concepts a
+  reader needs even if the available papers have never tested them.
+- Build a chapter around a concrete question where helpful. Introduce a formula
+  when it answers part of that question and interpret the result.
+- Follow the [style guide](docs/style-guide.md) for page targets and trim reviews.
+
 ---
 
 ## exams.tex conventions
@@ -66,76 +77,63 @@ the signalling value of all boxes.
   about molecular graphs and molecular fingerprints is correct?"* →
   *"Which of the following statements accurately describes the relationship
   between molecular graphs and molecular fingerprints?"* This is rephrasing
-  for legal safety, not a content change.
+  to preserve the learning task.
 - **Answer choices, numbers, and math are kept as-is.** Do not alter answer
   options, numeric values, or mathematical expressions when paraphrasing the
   stem; only fix wording where a scan was messy. The same applies to
   `exams_solutions.tex`, which shares the questions.
 
+Solve and check each question independently. If a supplied answer differs,
+recheck the wording and lecture conventions, verify the disputed step, and
+explain any discrepancy that affects the answer. See [Checking exam answers](docs/style-guide.md#checking-exam-answers).
+
 ### Box types (exams.tex)
 
 | Macro / Box | Color | Use for |
 |-------------|-------|---------|
-| `\questiontitle{Title}` … `\closequestion` | Blue (#1A5276) | Every exam question |
-| `\begin{keybox}[title={…}]` | Green (#1E8449) | Key insight or answer hint |
-| `\begin{notebox}[title={…}]` | Amber (#9A6A00) | Organizational notes only |
+| `\questiontitle{id}{Title}` … `\closequestion` | Blue (#1A5276) | Every exam question |
+| `solutionbox` (added by `\closequestion`) | Green (#1E8449) | Worked answer in the study edition |
+| `\begin{notebox}[Heading]` | Amber (#9A6A00) | Organizational notes only |
 
 ### Structural macros
 
 | Macro | Effect |
 |-------|--------|
-| `\questiontitle{Short title}` | Opens a numbered blue question box |
-| `\closequestion` | Closes the question box |
+| `\questiontitle{id}{Short title}` | Opens a numbered blue question box |
+| `\closequestion` | Closes the question box and inserts its solution in the study edition |
 | `\repeatnote` | Prints italic "Asked multiple times." |
-| `\choice` | `☐` bullet item for multiple-choice |
+| `\choice` | Lettered checkbox item inside `options` |
+| `\writeline{Prompt}{3cm}` | Right-aligned answer line. Use the same width for matching fields |
 | `\answerline{3cm}` | Fill-in underline of specified width |
-| `\workingspace{4cm}` | Dashed-border blank box for student work |
+| `\workingspace{4cm}` | Blank box for student work in the practice edition |
 
 ### Question types
 
 | Question type | Format inside `\questiontitle` … `\closequestion` |
 |---------------|--------------------------------------------------|
-| **Multiple choice** | `\begin{itemize}[leftmargin=1.8em]` with `\choice` items |
+| **Multiple choice** | `options` with one checkbox per choice |
+| **True or false** | `statements` with one checkbox per statement. Ask readers to tick all true statements |
 | **Single number / short expression** | `\answerline{3cm}` inline at the end of the question text |
 | **Calculation / short derivation** | `\workingspace{4cm}` on its own line after the question |
 | **Open / long answer** | `\workingspace{7cm}` on its own line after the question |
 
 The heights for `\workingspace` are guidelines — adjust to fit the expected length of the answer.
 
-### Answer key
+### Practice and study editions
 
-Every `exams.tex` file ends with an answer key:
+Use both templates for new collections. `exams.tex` holds the shared
+questions and a short answer key after the questions. `exams_solutions.tex`
+loads those questions and puts a green solution box directly below each one.
 
-```latex
-\newpage
-\section*{Answer Key}
-\begin{enumerate}[label=\textbf{Q\arabic*.}, leftmargin=3em, itemsep=4pt]
-  \item \textbf{B}
-  \item $x = 0.5$
-  \item [key steps: …]
-\end{enumerate}
-```
-
-- The list is numbered manually and must match the auto-incremented question counter order.
-- Keep answers concise: letter for MCQ, expression for fill-in, key steps/formula for derivations, bullet points for open questions.
-- **Never** put answer content inside `\questiontitle` / `\closequestion` blocks — the question boxes must stay blank.
-
-### exams_solutions.tex (worked solutions, optional)
-
-`exams_solutions.tex` is the *solutions variant* of `exams.tex`: the same
-questions in the same order, but instead of leaving the question boxes blank
-and collecting answers in an Answer Key at the end, each question is followed
-immediately by a green answer box.
-
-- **Multiple choice:** mark correct options with a green check and incorrect
-  ones with a red cross, each with a one-line justification (including why
-  tricky near-miss distractors are wrong). Wild distractors that only exist
-  to catch guessers need no explanation.
-- **Calculation / derivation:** show the working.
-- Keep `exams.tex` as the blank practice set with its Answer Key — do **not**
-  merge the two files.
-- Derived from `exams.tex` (no separate template). When `exams.tex` changes,
-  update `exams_solutions.tex` to match.
+- Assign a unique ID with `\questiontitle{id}{Title}`. Add a short
+  `\keyentry{id}{Answer}` to the practice key and a
+  `\solutionfor{id}{Explanation}` to the solutions file. Printed question
+  numbers follow the shared order.
+- Use `\correctoption{A}{Reason}` and `\incorrectoption{B}{Reason}` for green
+  checks and red crosses. Explain each option in one or two sentences and
+  show the working for calculations.
+- Use `\questiontitle*{id}{Title}` for a question and solution that need
+  more than one page.
 
 ### Math macros included in exams.tex
 
@@ -158,15 +156,9 @@ immediately by a green answer box.
 
 ## Starting a new course document
 
-```bash
-# summary
-cp templates/summary_template.tex courses/<slug>/summary.tex
+Follow the [new-course walkthrough](CONTRIBUTING.md#adding-a-new-course) for the copy, build and staging commands.
 
-# exams
-cp templates/exams_template.tex courses/<slug>/exams.tex
-```
-
-Set `\coursetitle` in every document. Set `\basedon` in `summary.tex` when the
+Set `\coursetitle` in `summary.tex` and `exams.tex`. Set `\basedon` in `summary.tex` when the
 summary template provides it. Figure paths are relative: `figures/my-fig.png`.
 For exam screenshots or figure-based questions, prefer `\examfigure{figures/...}`
 over replacing the figure with a long prose description.
@@ -178,8 +170,8 @@ over replacing the figure with a long prose description.
 ```bash
 # Inside the course folder:
 latexmk -pdf summary.tex
-latexmk -pdf exams.tex
-latexmk -C          # clean build artifacts
+latexmk -pdf exams.tex exams_solutions.tex   # for a two-edition collection
+latexmk -c          # clean build artifacts
 ```
 
 Always commit both `.tex` and `.pdf`.
@@ -188,9 +180,10 @@ Always commit both `.tex` and `.pdf`.
 
 ## What NOT to do
 
-- Do not edit `templates/summary_template.tex` or `templates/exams_template.tex` in-place — copy first.
-- In `exams.tex`, do not add answers inside `\questiontitle` / `\closequestion`
-  blocks — solutions belong only in the `\section*{Answer Key}` section at the end.
+- Copy the templates when starting a course. Edit the templates themselves only
+  for shared changes intended for future courses.
+- Keep the question boxes free of answers. Put short answers in the practice
+  key and explanations in `exams_solutions.tex`.
 - Do not change accent colors or box color definitions per-document.
 - Do not add a chapter level to `exams.tex` — it is article class.
 - Do not copy exam-question wording verbatim — paraphrase every question stem (keeping the answer options, numbers, and meaning intact).

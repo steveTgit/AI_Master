@@ -6,13 +6,24 @@
 %    — no chapters, just sections and question boxes.
 %
 %  HOW TO USE:
-%    1. Copy this file into the course folder: exams.tex
-%    2. Set \coursetitle below.
-%    3. Add \section{} per topic, questions inside
-%       \questiontitle{…} … \closequestion blocks.
+%    1. Copy this file as exams.tex and exams_solutions_template.tex as
+%       exams_solutions.tex into the same course folder.
+%    2. Set \coursetitle below. Replace the sample questions, answer-key
+%       entries and worked solutions with material from your course.
+%    3. Give each question a unique ID, e.g. \questiontitle{coin}{Coin}.
+%       Use that ID in \keyentry and \solutionfor. Numbers are assigned
+%       automatically and follow the order of the questions.
+%    4. In the course folder, run latexmk -pdf exams.tex exams_solutions.tex.
 % ==========================================================
 
 \documentclass[11pt,oneside]{article}
+\newif\ifworked
+\ifdefined\solutionfor\workedtrue\fi
+\ifworked
+  \newcommand{\edition}{Worked Solutions}
+\else
+  \newcommand{\edition}{Practice Edition}
+\fi
 
 \usepackage[
   a4paper,
@@ -26,6 +37,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{pifont}
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{amsmath,amssymb,mathtools,bm}
@@ -37,6 +49,8 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
+\setcounter{tocdepth}{1}
+\raggedbottom
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
@@ -50,6 +64,8 @@
 \definecolor{q@bg}{HTML}{F6FAFD}
 \definecolor{key@frame}{HTML}{1E8449}
 \definecolor{key@bg}{HTML}{F4FBF6}
+\definecolor{correct}{HTML}{137443}
+\definecolor{incorrect}{HTML}{B03235}
 \definecolor{note@frame}{HTML}{9A6A00}
 \definecolor{note@bg}{HTML}{FEF9E7}
 
@@ -68,20 +84,22 @@
   parbox=false
 }
 
-% Question box (blue) — one per exam question.
-\newtcolorbox{qbox}[1][]{
+% Question box (blue) and worked answer (green).
+\newtcolorbox{qbox}[2][]{
   colback=q@bg,
   colframe=q@frame,
   borderline west={3.5pt}{0pt}{q@frame},
-  title={#1}
+  title={#2},#1
 }
 
-% Key insight box (green) — answer hints, key results.
-\newtcolorbox{keybox}[1][]{
+\newtcolorbox{solutionbox}[2][]{
   colback=key@bg,
   colframe=key@frame,
   borderline west={3.5pt}{0pt}{key@frame},
-  title={#1}
+  title={#2},
+  before skip=5pt,
+  before upper={\small\raggedright\setlength{\parskip}{3.2pt}},
+  #1
 }
 
 % Organizational note box (amber) — structural remarks only.
@@ -96,7 +114,7 @@
 \titleformat{\section}
   {\normalfont\Large\bfseries\color{accent}}
   {}{0em}{}
-  [{\vspace{1pt}\color{accent!45}\titlerule[0.45pt]}]
+  [{\nobreak\vspace{1pt}\color{accent!45}\titlerule[0.45pt]}]
 \titlespacing*{\section}{0pt}{3.2ex plus 1ex minus .2ex}{1.8ex plus .2ex}
 
 \titleformat{\subsection}
@@ -107,47 +125,95 @@
 % ── Header & footer ──────────────────────────────────────
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{gray!70}Old Exam Questions — \coursetitle}
+\fancyhead[L]{\small\color{gray!70}\edition{} — \coursetitle}
 \fancyhead[R]{\small\color{gray!70}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
 % ── Document metadata ─────────────────────────────────────
 \newcommand{\coursetitle}{[Course Title Here]}
+\hypersetup{pdftitle={\coursetitle{} -- \edition},pdfauthor={Stefan Eder}}
 
-% ── Question counter & macros ────────────────────────────
+% ── Shared questions and answers ────────────────────────────
 \newcounter{question}
-\newcommand{\questiontitle}[1]{%
-  \stepcounter{question}\begin{qbox}[Question \thequestion: #1]}
-\newcommand{\closequestion}{\end{qbox}}
+\newif\ifkeeppair
+% The starred form allows unusually long questions or solutions to span pages.
+\NewDocumentCommand{\questiontitle}{s m m}{%
+  \par
+  \keeppairfalse
+  \ifworked\IfBooleanF{#1}{\keeppairtrue}\fi
+  \ifkeeppair
+    \noindent\begin{minipage}{\linewidth}%
+      \def\openquestionbox{\begin{qbox}[breakable=false,before skip=0pt,after skip=0pt]}%
+      \def\opensolutionbox{\begin{solutionbox}[breakable=false,after skip=0pt]}%
+  \else
+    \def\openquestionbox{\begin{qbox}}%
+    \def\opensolutionbox{\begin{solutionbox}}%
+  \fi
+  \def\questionid{#2}%
+  \refstepcounter{question}\label{q:#2}%
+  \openquestionbox{\hyperlink{answer.#2}{Question \thequestion: #3}}%
+}
+\newcommand{\closequestion}{%
+  \end{qbox}%
+  \ifworked
+    \opensolutionbox{\hypertarget{answer.\questionid}{}Solution \thequestion}%
+    \ifcsname solution@\questionid\endcsname
+      \csname solution@\questionid\endcsname
+    \else
+      \PackageError{exams}{Missing solution for \questionid}{%
+        Add a matching \string\solutionfor\space entry in the solutions file.}%
+    \fi
+    \end{solutionbox}%
+  \fi
+  \ifkeeppair\end{minipage}\fi
+  \par
+}
+% The practice key uses the same IDs and links back to each question.
+\newcommand{\keyentry}[2]{%
+  \par\noindent
+  \hangindent=3.25em\hangafter=1
+  \makebox[3.25em][l]{\hypertarget{answer.#1}{}%
+    \hyperref[q:#1]{\textbf{\color{accent}Q\ref*{q:#1}}}}#2\par
+}
 
 % Mark questions that appeared on multiple exams.
 \newcommand{\repeatnote}{\textit{\color{gray!70}Asked multiple times.}}
 
-% Multiple-choice checkbox bullet.
-\newcommand{\choice}{\item[$\square$] }
+% Lettered choices with exactly one checkbox per option.
+\newcommand{\checkcell}{\textcolor{accent}{$\square$}}
+\newcommand{\optionlabel}[1]{\makebox[1.52em][l]{\textbf{#1.}}\checkcell}
+\newenvironment{options}
+  {\begin{enumerate}[label={\optionlabel{\Alph*}},
+    leftmargin=3.25em,labelwidth=2.7em,align=left,parsep=0pt]}
+  {\end{enumerate}}
+\newenvironment{statements}
+  {\begin{enumerate}[label={\optionlabel{\alph*}},
+    leftmargin=3.25em,labelwidth=2.7em,align=left,parsep=0pt]}
+  {\end{enumerate}}
+\newcommand{\choice}{\item}
 
-% Fill-in answer line. Usage: \answerline{3cm}
-\newcommand{\answerline}[1]{\makebox[#1]{\hrulefill}}
+% One verdict and a brief explanation for each choice or statement.
+\newcommand{\correctmark}{\textcolor{correct}{\ding{51}}}
+\newcommand{\wrongmark}{\textcolor{incorrect}{\ding{55}}}
+\newcommand{\verdict}[3]{%
+  \par\noindent\hangindent=3.25em\hangafter=1
+  \makebox[3.25em][l]{\makebox[1.52em][l]{\textbf{#2.}}#1}#3\par}
+\newcommand{\correctoption}[2]{\verdict{\correctmark}{#1}{#2}}
+\newcommand{\incorrectoption}[2]{\verdict{\wrongmark}{#1}{#2}}
 
-% Blank working area — dashed-border box for student calculations.
-% \workingspace{4cm}   short calculation / derivation
-% \workingspace{7cm}   open-ended / long answer
+% \answerline{3cm} for one inline answer.
+% \writeline{Prompt}{3cm} aligns a set of equal-width fields at the right edge.
+\newcommand{\answerline}[1]{\leavevmode{\color{accent!72}\rule[-.32ex]{#1}{.45pt}}}
+\newcommand{\writeline}[2]{\par\noindent#1\nobreak\hfill\answerline{#2}\par}
+
+% The practice edition provides extra room for longer answers.
 \newcommand{\workingspace}[1]{%
-  \par\vspace{2pt}%
-  \begin{tcolorbox}[
-    enhanced,
-    breakable=false,
-    colback=white,
-    colframe=gray!40,
-    boxrule=0.45pt,
-    arc=0pt,
-    sharp corners,
-    height=#1,
-    left=3mm, right=3mm, top=3mm, bottom=3mm,
-    frame style={dashed}
-  ]%
-  \end{tcolorbox}%
-  \vspace{2pt}%
+  \ifworked\else
+    \begin{tcolorbox}[
+      breakable=false,colback=white,frame hidden,
+      sharp corners,height=#1,borderline={0.45pt}{0pt}{accent!40,dashed}
+    ]\end{tcolorbox}%
+  \fi
 }
 
 % Exam figure helper. Usage:
@@ -178,7 +244,7 @@
 \begin{center}
   {\color{accent}\rule{\linewidth}{1.8pt}}\par
   \vspace{0.65cm}
-  {\fontsize{26}{32}\selectfont\bfseries\color{accent}Old Exam Questions\\[2pt] \coursetitle\par}
+  {\fontsize{26}{32}\selectfont\bfseries\color{accent}\edition\\[2pt] \coursetitle\par}
   \vspace{0.55cm}
   {\color{accent!35}\rule{\linewidth}{0.5pt}}\par
   \vspace{0.55cm}
@@ -188,68 +254,68 @@
 \end{center}
 
 \vspace{0.9cm}
-\begin{notebox}[How this file is organized]
-This file is separate from the course summary and is meant as a clean practice set.
-Exact duplicates were removed. When essentially the same question appeared in multiple old exams,
-that is marked with \repeatnote\ inside the question box.
-The wording was lightly normalized where the scans were messy, but the mathematical content
-and answer choices were kept intact. If a question depends on a source figure or screenshot,
-include the image from \texttt{figures/} instead of replacing it with a long prose description.
+\begin{notebox}[How to use this edition]
+\ifworked
+  Try each question, then check the green solution box directly below it.
+  For choices, \correctmark{} marks a correct option and \wrongmark{} marks
+  an incorrect one. Each mark comes with a short explanation.
+\else
+  Work through the questions and use the Answer Key at the end to check your
+  results. Click a question heading to jump to its entry in the key.
+  The worked-solutions edition explains each answer.
+\fi
 \end{notebox}
 
 \tableofcontents
 \newpage
 
+% Example content. Replace with the course's past exam questions.
+\section{Probability}
 
-% ==========================================================
-%  CONTENT — one \section{} per topic area
-%  Use \questiontitle{Short title} … \closequestion for each question.
-% ==========================================================
-
-\section{[First Topic Area]}
-
-% --- Multiple-choice ---
-\questiontitle{[MCQ title]}
-[Question text here.]
-\begin{itemize}[leftmargin=1.8em]
-  \choice Option A
-  \choice Option B
-  \choice Option C
-  \choice Option D
-\end{itemize}
+\questiontitle{complement}{The other outcome}
+An event $A$ has probability $0.3$. Which value is the probability of its complement?
+Select one answer.
+\begin{options}
+  \choice $0.3$
+  \choice $0.7$
+  \choice $1.3$
+\end{options}
 \closequestion
 
-% --- Single number / short expression ---
-\questiontitle{[Fill-in title]}
-[Question text.] \answerline{3cm}
+\questiontitle{independence}{Independence and overlap}
+Two events $A$ and $B$ are independent, with $\Prob(A)=0.4$ and $\Prob(B)=0.5$.
+Tick all true statements.
+\begin{statements}
+  \item $\Prob(A\cap B)=0.2$.
+  \item $A$ and $B$ are mutually exclusive.
+  \item $\Prob(A\mid B)=0.4$.
+\end{statements}
 \closequestion
 
-% --- Calculation / short derivation ---
-\questiontitle{[Derivation title]}
-[Question text.]
+\questiontitle{mean-variance}{Two moments of a coin toss}
+Let $X$ equal $1$ for heads and $0$ for tails, with $\Prob(X=1)=0.25$.
+\writeline{Give the expected value $\E[X]$.}{3cm}
+\writeline{Give the variance $\mathrm{Var}(X)$.}{3cm}
+\closequestion
+
+\questiontitle{Bayes}{Updating after a positive result}
+One in ten items is defective. A test flags $80\%$ of defective items and $5\%$
+of items that work. What is the probability that a flagged item is defective?
+Show your calculation.
 \workingspace{4cm}
 \closequestion
 
-% --- Open / long answer ---
-\questiontitle{[Open question title]}
-[Question text.]
-\workingspace{7cm}
-\closequestion
-
-
-% ==========================================================
-%  ANSWER KEY — always the last section; never add answers
-%  inside \questiontitle / \closequestion blocks above.
-% ==========================================================
-\newpage
-\section*{Answer Key}
-
-\begin{enumerate}[label=\textbf{Q\arabic*.}, leftmargin=3em, itemsep=4pt]
-  \item \textbf{B}
-  \item $x = 0.5$
-  \item [key steps: \dots]
-  \item [key points: \dots]
-\end{enumerate}
-
+% The short key is printed only in the practice edition. Keep entries in
+% question order. Use the same ID as in \questiontitle, even after reordering.
+\ifworked\else
+  \newpage
+  \section*{Answer Key}
+  \phantomsection
+  \addcontentsline{toc}{section}{Answer Key}
+  \keyentry{complement}{\textbf{B}}
+  \keyentry{independence}{\textbf{a, c}}
+  \keyentry{mean-variance}{$\E[X]=\tfrac14$, $\mathrm{Var}(X)=\tfrac{3}{16}$}
+  \keyentry{Bayes}{$\Prob(\text{defective}\mid\text{flagged})=0.64$}
+\fi
 
 \end{document}
