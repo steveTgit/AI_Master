@@ -726,12 +726,6 @@ The course schedule lists the Kalman filter as a supplementary video.
 \label{tab:roadmap}
 \end{table}
 
-If you're studying with a friend, try
-\hyperref[practice:projector]{The Blank Projector} on p.~\pageref{practice:projector}.
-Let one person draw the graph while the other predicts what finding the laptop
-asleep will tell you about the cable. Compare your reasoning before turning
-the page for the solution.
-
 \section{A First Example: A Tiny Diagnosis World}
 \label{sec:diagnosis-world}
 
@@ -7323,8 +7317,7 @@ One binary CPD row has two observations, both false. Another has none.
 What does ML say about the chance of true? The first estimate is zero.
 In the empty row every probability fits equally well. Add one pseudocount
 per outcome and the estimates become $1/4$ and $1/2$
-(\cref{sec:smoothing,sec:bayes-estimation}). For a BIC decision, try the logbook question in
-\hyperref[practice:projector]{The Blank Projector}.
+(\cref{sec:smoothing,sec:bayes-estimation}).
 
 % ==========================================================
 %  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9, slide set 6)
@@ -8474,94 +8467,5 @@ probabilities of paths ending at each position. To \emph{learn} how often
 a pianist lingers, marked-up performances would let us count stays and
 advances directly. With only audio, Baum--Welch uses the current model to
 estimate these counts, updates the probabilities, and repeats.
-
-% ==========================================================
-\chapter*{The Blank Projector}
-\phantomsection\label{practice:projector}
-\addcontentsline{toc}{chapter}{The Blank Projector}
-\markboth{The Blank Projector}{}
-% ==========================================================
-
-The seminar starts in two minutes. The projector is on, but the screen is
-blank. A colleague reaches for the cable. Another wakes the laptop. Both
-have seen this before. Can one blank screen really tell them which fix to try?
-
-For this exercise consider two possible faults. A loose cable ($C$) occurs
-with probability $0.10$, and a sleeping laptop ($S$) with probability $0.20$.
-Assume the faults occur independently. In this toy model the screen is blank
-($B$) exactly when either or both faults are present.
-
-\paragraph{1. Draw the story.} Sketch the three-node graph and write its
-joint distribution as a product. For an arbitrary binary CPD at every node,
-how many free probabilities could you choose? How many remain to be learned
-if the screen rule is known?
-
-\paragraph{2. Make a prediction before calculating.} A blank screen should
-make a loose cable more plausible. What should happen to that belief if
-you then discover that the laptop was asleep? Calculate $P(B)$,
-$P(C\given B)$ and $P(C\given B,S)$. Here each letter in a probability
-stands for that event being true.
-
-\paragraph{3. Choose an inference method.} You generate 1,000 sessions by
-forward sampling. Roughly how many will rejection sampling keep for the
-query $P(C\given B)$? A teammate suggests clamping $B$ and using likelihood
-weighting. Which samples get which weights in this particular model?
-
-\paragraph{4. Learn from the logbook.} In ten independently inspected
-sessions the cable was loose twice. Estimate the cable-fault rate by ML and
-predict the next cable fault under a $\mathrm{Beta}(1,1)$ prior. In a separate
-dataset of 100 fully observed sessions, adding $C\to S$ improves the fitted
-log-likelihood by $1.7$ (natural logs). Should a BIC search add the edge?
-
-\paragraph{5. Let time pass.} Nobody touches the equipment. At the next tick
-a loose cable stays loose with probability $0.60$, and a sound connection
-comes loose with probability $0.04$. At each tick the laptop is asleep with
-probability $0.20$, independently of everything earlier and of the cable.
-Start with just the first blank screen. Predict the chance the cable is loose
-at the next tick, then update it when the screen is blank again. What would
-you ask if you wanted a \emph{smoothed} estimate?
-
-\clearpage
-\section*{Working Through the Projector Case}
-\markboth{The Blank Projector}{}
-
-\paragraph{1. Representation.} Both faults can blank the screen, giving
-$C\to B\leftarrow S$ and $P(C,S,B)=P(C)P(S)P(B\given C,S)$.
-Two binary roots need one number each. The screen needs one per parent
-combination, for $1+1+4=6$ free probabilities. The known screen rule fixes
-all four rows to zeros and ones, leaving just the two fault rates.
-Compare \cref{sec:compactness}.
-
-\paragraph{2. Explaining away.} The one way to get a picture is for both faults to be absent: $P(B)=1-0.90(0.80)=0.28$. Every loose
-cable produces a blank screen, so $P(C,B)=0.10$ and
-$P(C\given B)=0.10/0.28=5/14\approx 0.357$. Once we know the laptop is
-asleep, a blank screen is certain whether the cable is loose or secure.
-Thus $P(C\given B,S)=P(C\given S)=0.10$. The cable could still be loose.
-The screen has simply lost its power as evidence for that fault.
-Compare \cref{sec:reasoning-patterns}.
-
-\paragraph{3. Inference.} Expect about $1{,}000(0.28)=280$ retained
-sessions, about $100$ of them with a loose cable. In likelihood weighting the
-two roots are still sampled independently. The weight $P(B\given C,S)$ is
-one if either fault occurred and zero otherwise. For the same root draws,
-the two estimates coincide whenever there is a positive-weight draw.
-With a noisy screen the weights could take intermediate values.
-Compare \cref{sec:rejection,sec:lw}.
-
-\paragraph{4. Learning.} ML gives $2/10=0.20$. Two faults and eight sound
-connections update the prior to $\mathrm{Beta}(3,9)$, with predictive
-probability $3/12=0.25$ for a fault on the next session. For the edge
-decision, $S$ would need two CPD rows in place of one. The gain per extra
-parameter must beat $\tfrac12\log(100)\approx2.30$. The BIC score changes
-by $1.7-2.30\approx-0.60$, so the search keeps the simpler structure.
-Compare \cref{sec:bayes-estimation,sec:bic}.
-
-\paragraph{5. Time.} Start from $5/14$ after the first blank screen.
-Propagation gives $0.60(5/14)+0.04(9/14)=0.24$. The next blank screen has
-likelihood one if the cable is loose and $0.20$ otherwise. Filtering then
-gives $0.24/[0.24+0.20(0.76)]\approx0.612$. Prediction used the first
-screen to look ahead. Filtering incorporated the second. Smoothing would
-use \emph{both} screens to ask whether the cable was loose at the
-\emph{first} tick. Compare \cref{sec:so-tasks}.
 
 \end{document}
