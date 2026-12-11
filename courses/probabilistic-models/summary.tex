@@ -1441,51 +1441,15 @@ the highest posterior is \emph{MAP} (\cref{ch:inference}). They differ
 whenever the prior is not flat.
 \end{exbox}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/bayes-diagnosis-bars.png}
-\caption{Bayes' rule for the fever example as four functions of the problem.
-Prior (a) times likelihood (b) gives (c); dividing by its sum, $P(\vn{fever})
-= 0.213$, gives the posterior (d). Only (a) and (d) are distributions over the
-problem.}
-\label{fig:bayes-bars}
-\end{figure}
-
 \paragraph{The same thing with a continuous unknown} A coin with unknown bias
-$\theta = P(\text{heads})$ is tossed $n = 10$ times and shows $k = 7$ heads.
-The probability of $k$ heads is the binomial formula
-\[
-P(k \given \theta) = \binom{10}{k}\, \theta^k (1-\theta)^{10-k}.
-\]
-One formula, two readings (\cref{fig:likelihood-coin}):
-\begin{itemize}
-  \item \textbf{Fix $\theta = 0.7$, vary $k$:} the probabilities of
-    $0, 1, \ldots, 10$ heads for this coin. A distribution over
-    \emph{outcomes}; the bars sum to one.
-  \item \textbf{Fix the observed $k = 7$, vary $\theta$:} how well does each
-    possible bias explain seven heads? That is the likelihood
-    $\mathcal{L}(\theta) = 120\, \theta^7 (1-\theta)^3$. It peaks at $\theta =
-    0.7$ (the maximum-likelihood estimate), but the area under the curve is
-    $1/11$, not $1$. (In fact the area is $1/(n+1)$ for every $k$.)
-\end{itemize}
-Multiply the likelihood by a prior over $\theta$ --- here a gentle bump around
-$0.5$, $p(\theta) \propto \theta(1-\theta)$ --- and normalise: the posterior
-$p(\theta \given k = 7) \propto \theta^8 (1-\theta)^4$ peaks at $8/12 \approx
-0.67$, between the prior's favourite ($0.5$) and the likelihood's favourite
-($0.7$). Learning parameters like $\theta$ from data is the topic of
-\cref{ch:learning}.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/likelihood-coin.png}
-\caption{One formula, $P(k \given \theta)$, read two ways. (a) For a fixed
-coin, a distribution over the number of heads. (b) For the fixed observation
-$k = 7$, the likelihood as a function of the bias; its area is $1/11$. (c)
-Prior times likelihood, normalised, gives the posterior, which lands between
-the two (the likelihood is rescaled here to area one so that the curves can be
-compared).}
-\label{fig:likelihood-coin}
-\end{figure}
+$\theta = P(\text{heads})$ shows $k = 7$ heads in $n = 10$ tosses. The binomial
+formula $P(k \given \theta) = \binom{10}{k}\theta^k(1-\theta)^{10-k}$ read with
+$\theta$ fixed is a distribution over the number of heads; read with the
+observed $k = 7$ fixed, $\mathcal{L}(\theta) = 120\,\theta^7(1-\theta)^3$ is the
+likelihood of each possible bias. It peaks at $\theta = 0.7$ (the
+maximum-likelihood estimate), but its area is $1/11$, not $1$. Learning
+parameters like $\theta$ from data is the topic of \cref{ch:learning}, where the
+thumbtack plays the role of this coin.
 
 
 % ----------------------------------------------------------
@@ -3321,82 +3285,46 @@ plugged in:
 P(I, g^3) = \sum_{D}\sum_{L}\sum_{S} P(D)\, P(I)\, P(g^3 \given D, I)\, P(L \given g^3)\, P(S \given I).
 \]
 
-\begin{exbox}[title={Step 1: eliminate $D$}]
-Only $P(D)$ and $P(g^3 \given D, I)$ mention $D$, so push the sum over $D$ in
-front of exactly those two:
+\begin{exbox}[title={Eliminating $D$, $L$ and $S$}]
+\textbf{Step 1: eliminate $D$.} Only $P(D)$ and $P(g^3 \given D, I)$ mention
+$D$, so push the sum over $D$ in front of exactly those two ($\mathbf{U} =
+\{I\}$):
 \[
 P(I, g^3) = \sum_{L}\sum_{S} P(I)\, P(L \given g^3)\, P(S \given I)
-  \underbrace{\sum_{D} P(D)\, P(g^3 \given D, I)}_{T \text{ summed over } D} ,
-\qquad \mathbf{U} = \{I\}.
+  \underbrace{\sum_{D} P(D)\, P(g^3 \given D, I)}_{\tau_D(I)} .
 \]
-Compute $T$ for all combinations of $D$ and $I$, then sum out $D$:
+Compute $T = P(D)\,P(g^3 \given D, I)$ for all four combinations and sum out $D$:
 \begin{center}
 \small
-\begin{tabular}{@{}ccl@{\qquad}cl@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-$D$ & $I$ & $T = P(D)\,P(g^3 \given D, I)$ & $I$ & $\tau_D(I) = \sum_D T$ \\
+ & $d^0$ & $d^1$ \\
 \midrule
-$d^0$ & $i^0$ & $0.6 \times 0.3 = 0.18$   & $i^0$ & $0.18 + 0.28 = 0.46$ \\
-$d^0$ & $i^1$ & $0.6 \times 0.02 = 0.012$ & $i^1$ & $0.012 + 0.08 = 0.092$ \\
-$d^1$ & $i^0$ & $0.4 \times 0.7 = 0.28$   &       & \\
-$d^1$ & $i^1$ & $0.4 \times 0.2 = 0.08$   &       & \\
+$i^0$ & $0.6 \times 0.3 = 0.18$   & $0.4 \times 0.7 = 0.28$ \quad $\Rightarrow\ \tau_D(i^0) = 0.46$ \\
+$i^1$ & $0.6 \times 0.02 = 0.012$ & $0.4 \times 0.2 = 0.08$ \quad $\Rightarrow\ \tau_D(i^1) = 0.092$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-New target: $P(I, g^3) = \sum_L \sum_S P(I)\, P(L \given g^3)\, P(S \given I)\, \tau_D(I)$.
-\end{exbox}
 
-\begin{exbox}[title={Step 2: eliminate $L$}]
-Only $P(L \given g^3)$ mentions $L$, so $\mathbf{U} = \emptyset$:
-\[
-\tau_L = \sum_{L} P(L \given g^3) = 0.99 + 0.01 = 1.0 .
-\]
-A factor without arguments --- a constant. New target:
-\[
-P(I, g^3) = \sum_S P(I)\, P(S \given I)\, \tau_D(I)\, \tau_L .
-\]
-\end{exbox}
+\textbf{Steps 2 and 3: eliminate $L$ and $S$.} Only $P(L \given g^3)$ mentions
+$L$: $\tau_L = 0.99 + 0.01 = 1$, a factor without arguments. Only $P(S \given
+I)$ mentions $S$: $\tau_S(i^0) = 0.95 + 0.05 = 1$, $\tau_S(i^1) = 0.2 + 0.8 = 1$.
 
-\begin{exbox}[title={Step 3: eliminate $S$}]
-Only $P(S \given I)$ mentions $S$, so $\mathbf{U} = \{I\}$:
-\[
-\tau_S(i^0) = 0.95 + 0.05 = 1.0, \qquad \tau_S(i^1) = 0.2 + 0.8 = 1.0 .
-\]
-\end{exbox}
-
-\begin{exbox}[title={Finally: multiply and normalise}]
+\textbf{Finally: multiply and normalise.}
 \[
 P(I, g^3) = P(I)\, \tau_D(I)\, \tau_L\, \tau_S(I)
-= \begin{pmatrix} 0.7 \times 0.46 \times 1 \times 1.0 \\ 0.3 \times 0.092 \times 1 \times 1.0 \end{pmatrix}
+= \begin{pmatrix} 0.7 \times 0.46 \\ 0.3 \times 0.092 \end{pmatrix}
 = \begin{pmatrix} 0.322 \\ 0.0276 \end{pmatrix},
 \]
 \[
-Z = 0.322 + 0.0276 = 0.3496, \qquad
 P(I \given g^3) \approx \begin{pmatrix} 0.921 \\ 0.079 \end{pmatrix}
 \begin{matrix} \leftarrow i^0 \\ \leftarrow i^1 \end{matrix}
 \]
-Joe is highly motivated with probability about $7.9\,\%$ --- the same number we
-got with Bayes' rule in \cref{sec:bn-event-probs}, and $Z = 0.3496 = P(g^3)$
-also matches.
+with $Z = 0.3496 = P(g^3)$. Joe is highly motivated with probability about
+$7.9\,\%$ --- the same number we got with Bayes' rule in
+\cref{sec:bn-event-probs}. No intermediate table ever had more than 4 entries;
+the full joint has 48.
 \end{exbox}
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}clll@{}}
-\toprule
-\textbf{Step} & \textbf{Factors that mention the variable} & \textbf{New factor} & \textbf{Largest table} \\
-\midrule
-eliminate $D$ & $P(D)$, $P(g^3 \given D, I)$ & $\tau_D(I) = (0.46,\ 0.092)$ & $T(D, I)$: 4 entries \\
-eliminate $L$ & $P(L \given g^3)$             & $\tau_L = 1$                 & 2 entries \\
-eliminate $S$ & $P(S \given I)$               & $\tau_S(I) = (1,\ 1)$        & $T(S, I)$: 4 entries \\
-multiply      & $P(I)$, $\tau_D$, $\tau_L$, $\tau_S$ & $P(I, g^3) = (0.322,\ 0.0276)$ & 2 entries \\
-\bottomrule
-\end{tabular}
-\caption{Bookkeeping for $P(I \given g^3)$ with elimination order $D, L, S$.
-No table ever has more than 4 entries, while the full joint has 48.}
-\label{tab:ve-bookkeeping}
-\end{table}
 
 \begin{notebox}[title={Shortcut: unobserved leaves contribute nothing}]
 Steps 2 and 3 produced factors that are identically one. As noticed in
@@ -3936,14 +3864,6 @@ So in total, every complete assignment contributes in proportion to its
 posterior probability --- exactly what we want. The normalisation in the
 estimate formula takes care of the unknown constant $P(\be)$.
 
-\begin{notebox}[title={Bonus: LW also estimates $P(\be)$}]
-Not on the slides, but a nice consequence of the computation above: the
-\emph{average} weight $\frac{1}{M}\sum_m w[m]$ is an estimate of the
-probability of the evidence $P(\be)$. In the three runs for $P(i^1 \given
-g^2, s^1, l^0)$ with $M = 1000$, the average weights were $0.0199$, $0.0205$
-and $0.0218$; the true value is $0.0209$.
-\end{notebox}
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/rejection-vs-likelihood-weighting.png}
@@ -4002,118 +3922,32 @@ Neither is close to $0.667$. Correct in the limit --- useless in practice.
 \label{sec:why-sampling-hard}
 % ----------------------------------------------------------
 
-Before we generalise likelihood weighting, let us step back. Three questions
-come up naturally at this point, and answering them makes everything that
-follows much easier to place. Not all of this is on the slides, but it is the
-glue between them.
-\begin{enumerate}
-  \item If evaluating $P$ at a point is easy, why not simply evaluate it
-    \emph{everywhere} --- on a fine grid --- and be done?
-  \item Why do we need anything about the \emph{whole} distribution, if we
-    only care about a few points?
-  \item If we can evaluate the unnormalised posterior $\tilde P$ (prior times
-    likelihood) anywhere, don't we already know where its mass is? Why can't
-    we just sample from it?
-\end{enumerate}
-
-\subsection{Sampling, once more}
-
-Recall the distinction from \cref{sec:forward-sampling}. \emph{Evaluating}
-$P$ means: you choose an $\bx$, you get back the number $P(\bx)$.
-\emph{Sampling} from $P$ means the reverse: you get back \emph{values} $\bx$ ---
-points on the $x$-axis, not probabilities --- produced at random so that each
-one turns up with frequency $P(\bx)$. A die samples: it spits out numbers. The
-statement ``each face has probability $1/6$'' is the evaluation. With a set of
-samples, any probability is estimated by counting, any expectation by
-averaging.
-
-\subsection{Why not just evaluate everywhere?}
-
-In one dimension, that is exactly what you should do. Take a density on
-$[0, 1]$, evaluate it at 1000 grid points, and you have an excellent picture of
-it. You can even turn the grid into a sampler: add up the values to get the
-cumulative distribution and use the interval method of
-\cref{fig:interval-sampling} with 1000 pieces. Nobody would use importance
-sampling or MCMC for a well-behaved one-dimensional problem. (The 1-D example
-in \cref{fig:is-idea} is one-dimensional only so that we can draw it.)
-
-The problem is \emph{dimension}. A grid with 1000 points per axis has
-$1000^d$ points in $d$ dimensions:
-\begin{center}
-\small
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-dimensions $d$ & 1 & 2 & 3 & 10 \\
-grid points    & $10^3$ & $10^6$ & $10^9$ & $10^{30}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Every single evaluation is cheap; there are just far too many of them. In a
-Bayesian network each variable is one dimension, and the ``grid'' over 50
-binary variables has $2^{50} \approx 10^{15}$ points. Evaluating $\tilde P$ at
-all of them and adding up is nothing but \emph{inference by enumeration}
-(\cref{sec:bn-enumeration}) --- the method we already rejected as too
-expensive.
-
-It gets worse. In high dimensions, almost all the probability mass sits in a
-tiny region of the space, so almost all grid points are wasted on places where
-$P$ is practically zero. If the mass occupies, say, a tenth of the range of each
-axis, then the fraction of grid points that land in it is $0.1^d$ --- one in
-$10^{10}$ for $d = 10$. \Cref{fig:grid-vs-samples} shows the effect already in
-two dimensions.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/grid-vs-samples.png}
-\caption{A narrow, tilted distribution on the unit square. (a) A $20 \times 20$
-grid spends 374 of its 400 evaluations where $P$ is practically zero; the 26
-red points carry 99\,\% of the grid's mass. (b) 400 samples drawn from $P$
-itself all land where the mass is. In $d$ dimensions the useful fraction of the
-grid shrinks exponentially; the samples stay useful.}
-\label{fig:grid-vs-samples}
-\end{figure}
-
-\subsection{Why we need sums over huge sets, not single points}
-
-``But I only care about a few points!'' --- unfortunately not. A ``point'' in a
-BN is a \emph{complete} assignment of all variables, such as $(d^1, i^1, g^3,
-s^1, l^0)$. Our questions almost never concern a single complete assignment.
-``Is Joe motivated, given his C?'' means
-\[
-P(i^1, g^3) = \sum_{d}\sum_{s}\sum_{l} \tilde P(d, i^1, g^3, s, l),
-\]
-a sum over \emph{all} points with $I = i^1$ and $G = g^3$, whatever the other
-variables are. In the student network that is $2 \cdot 2 \cdot 2 = 8$ points
---- trivial. In a network with 100 binary variables and one evidence variable,
-each of the two sets ($i^1$ versus $i^0$) has $2^{98}$ points.
-
-You are right about one thing: for two \emph{single} points, the ratio
-$P(\bx_1 \given \be) / P(\bx_2 \given \be) = \tilde P(\bx_1)/\tilde P(\bx_2)$
-needs no normalisation at all --- the unknown constant cancels. So the real
-problem is not the normaliser as such, but \emph{summing over huge sets of
-points}. The normaliser $P(\be)$ is the sum over everything; $P(i^1, \be)$ is
-the sum over a subset. Same problem, same cost. Where the space is small, this
-problem disappears: in Death Valley there are only two points,
-$\tilde P(\vn{rain}, \vn{wet}) = 0.0001$ and $\tilde P(\neg\vn{rain}, \vn{wet})
-= 0.00005$, and normalising them gives $P(\vn{rain} \given \vn{wet}) = 2/3$
-directly.
-
-\subsection{What does dimension cost a sampler?}
-
-For one event of probability $p$, its frequency in $M$ independent draws
-from $P$ has standard error $\sqrt{p(1-p)/M}$
-(\cref{sec:forward-sampling}). With 10\,000 draws this is at most half a
-percentage point, whether each draw records five variables or five hundred.
-A rare event may still receive almost no hits, and obtaining independent
-draws from a high-dimensional posterior can itself be the expensive part.
-
-\subsection{Why a formula for the target is only a start}
-
-Suppose a program gives you the unnormalised probability $\tilde P(\bx)$ of
-any state you type in. To build the cumulative table used by the interval
-sampler, you would have to type in every state and add the answers.
-Importance sampling and MCMC will use those inexpensive evaluations in
-other ways.
+Before we generalise likelihood weighting, one step back. \emph{Evaluating}
+$P$ means: you choose an $\bx$ and get back the number $P(\bx)$.
+\emph{Sampling} means the reverse: you get back values $\bx$, produced at
+random so that each one turns up with frequency $P(\bx)$
+(\cref{sec:forward-sampling}). Evaluating the unnormalised posterior
+$\tilde P(\by) = P(\by, \be)$ at one point is easy --- a product of CPD
+entries. So why not simply evaluate it everywhere?
+\begin{itemize}
+  \item \textbf{Dimension.} A grid with 1000 points per axis has $1000^d$
+    points in $d$ dimensions, and the ``grid'' over 50 binary variables has
+    $2^{50} \approx 10^{15}$ points. Evaluating $\tilde P$ at all of them and
+    adding up is nothing but inference by enumeration
+    (\cref{sec:bn-enumeration}) --- the method we already rejected. Worse, in
+    high dimensions almost all grid points lie where $P$ is practically zero.
+  \item \textbf{Our questions are sums over huge sets of points.} ``Is Joe
+    motivated, given his C?'' asks for $P(i^1, g^3) = \sum_d \sum_s \sum_l
+    \tilde P(d, i^1, g^3, s, l)$, a sum over \emph{all} complete assignments
+    with $I = i^1$ and $G = g^3$. Only the ratio of two \emph{single} points,
+    $\tilde P(\bx_1)/\tilde P(\bx_2)$, comes for free, because the unknown
+    normaliser cancels.
+  \item \textbf{The posterior has no top-down recipe.} Forward sampling works
+    because every CPD is already a normalised distribution and we go
+    top-down. Evidence further down breaks this: to sample $D$ at the top of
+    the student network correctly, we would already need $P(\be \given d)$ ---
+    inference again.
+\end{itemize}
 
 \begin{intbox}[title={The altimeter in the dark}, unbreakable]
 You stand in a hilly landscape at night with an altimeter. Wherever you stand,
@@ -4124,41 +3958,16 @@ altimeter: it answers ``how high is it \emph{here}?'', never ``where is it
 high?''.
 \end{intbox}
 
-Some distributions come with a ready-made sampling recipe that exploits their
-structure and never needs those global sums: the uniform distribution, the
-Gaussian, a categorical distribution, and --- importantly --- a Bayesian
-network \emph{without evidence}, via forward sampling. Forward sampling works
-because every CPD is already a normalised distribution and we go top-down: at
-each step we know the exact distribution of the next variable.
-
-The posterior $P(\bY \given \be) \propto \text{prior} \times \text{likelihood}$
-has no such recipe. Multiplying in the likelihood of the evidence breaks the
-top-down construction. To sample $D$ at the top of the student network
-correctly, we would already need to know how each value of $D$ changes the
-probability of the evidence further down, $P(\be \given d)$ --- a sum over all
-the variables in between, i.e.\ inference again.
-
-\subsection{Two ways around it}
-
-Both remaining methods of this chapter combine the two things we \emph{can}
-do --- sample from something easy, and evaluate $\tilde P$ pointwise --- in
-different ways.
-
-\paragraph{Importance sampling (\cref{sec:importance-sampling})} Let an easy
-\emph{global} distribution $Q$ decide \emph{where} to look: it supplies the
-$x$-values. Evaluate $\tilde P$ only at those points, and correct with the
-weight $\tilde P/Q$. A grid is in fact a (non-random) special case with a
-uniform $Q$; importance sampling improves on it by letting $Q$ put the points
-roughly where the mass of $P$ is. The obvious question --- where does a good
-$Q$ come from, without knowing $P$? --- is answered in
-\cref{sec:where-q}.
-
-\paragraph{MCMC (\cref{sec:mcmc})} Give up on a global $Q$ and use $\tilde P$
-directly, but only \emph{locally}: walk through the space step by step, always
-comparing the height at a proposed nearby point with the height where you
-stand. The ratio $\tilde P(\bx')/\tilde P(\bx)$ needs no normaliser. Walking
-with the altimeter, the walker spends most of its time where it is high ---
-in exactly the right proportions, as we will see.
+Both remaining methods combine the two things we \emph{can} do --- sample from
+something easy, and evaluate $\tilde P$ pointwise:
+\begin{itemize}
+  \item \textbf{importance sampling} (\cref{sec:importance-sampling}) lets an
+    easy \emph{global} distribution $Q$ decide where to look and corrects with
+    the weight $\tilde P/Q$;
+  \item \textbf{MCMC} (\cref{sec:mcmc}) uses $\tilde P$ only \emph{locally}: it
+    walks through the space step by step and spends most of its time where
+    $\tilde P$ is high --- in exactly the right proportions.
+\end{itemize}
 
 % ----------------------------------------------------------
 \section{The General Idea: Importance Sampling}
@@ -4167,8 +3976,8 @@ in exactly the right proportions, as we will see.
 
 Likelihood weighting is one instance of a much more general and very widely
 used idea, \emph{importance sampling}. It shows up everywhere --- in
-statistics, physics, computer graphics, reinforcement learning (off-policy Monte Carlo
-methods use it) --- so it is worth understanding properly.
+statistics, physics, computer graphics, reinforcement learning (off-policy
+Monte Carlo methods use it).
 
 \subsection{The setting}
 
@@ -4192,28 +4001,14 @@ The correct weight of a sample $\bx$ drawn from $Q$ turns out to be simply
 w(\bx) = \frac{P(\bx)}{Q(\bx)} .
 \]
 
-\subsection{``Wait --- if we cannot sample from \texorpdfstring{$P$}{P}, how can we compute \texorpdfstring{$P(\bx)$}{P(x)} for the weight?''}
-\label{sec:is-confusion}
-
-This is \emph{the} natural question, and the source of most confusion about
-importance sampling. It looks as if the weights need exactly the information
-we do not have. They do not, for two reasons.
-
-\paragraph{Reason 1: evaluating is not sampling} Recall the distinction from
-\cref{sec:forward-sampling}. To compute a weight we only need to
-\emph{evaluate} $P$ at one specific point --- the sample that $Q$ just gave
-us. That is often easy. What is hard is \emph{producing} points with the right
-frequencies, because that needs a global picture of $P$ (in 1-D: the
-cumulative distribution, an integral over everything). Importance sampling
-outsources the hard global part to $Q$ and uses $P$ only locally, one point at
-a time.
-
-\paragraph{Reason 2: we only need $P$ up to a constant} In practice we often
-cannot even evaluate $P$ itself, only an \emph{unnormalised} version $\tilde
-P(\bx) = c \cdot P(\bx)$ with an unknown constant $c$. That is enough. If we
-use the weights $\tilde w(\bx) = \tilde P(\bx)/Q(\bx)$ and \emph{normalise}
-them at the end (divide by their sum), the unknown $c$ appears in the
-numerator and in the denominator and cancels.
+\paragraph{``If we cannot sample from $P$, how can we compute $P(\bx)$ for the
+weight?''} The natural question, and the source of most confusion. Two
+answers. First, \emph{evaluating is not sampling}: the weight needs $P$ only
+at the one point that $Q$ just produced, which is often easy; producing points
+with the right frequencies is the hard, global part, and that is outsourced to
+$Q$. Second, \emph{$P$ is needed only up to a constant}: with unnormalised
+weights $\tilde w = \tilde P/Q$, normalised at the end, an unknown constant
+appears in numerator and denominator and cancels.
 
 \begin{exbox}[title={Both reasons at once, in a Bayesian network}]
 Our target is the posterior $P(\by \given \be)$. Can we sample from it
@@ -4231,23 +4026,6 @@ So $\tilde P(\by) = P(\by, \be)$ is a perfectly good unnormalised target, and
 the normalisation at the end divides the constant away. This is precisely
 what likelihood weighting does.
 \end{exbox}
-
-\begin{intbox}[title={The dart-throwing picture}, unbreakable]
-Suppose you want to pick random spots in Austria in proportion to
-\emph{population density} --- many spots in Vienna, few in the Alps. You have
-a density map: point at any spot and it tells you how densely populated it is
-(evaluating $P$). But you have no machine that spits out spots in proportion
-to density (sampling from $P$); to build one you would have to sum up the
-whole map first.\par\smallskip
-Importance sampling says: throw darts \emph{uniformly} over the country
-($Q$ = uniform --- trivially easy), and give every dart a weight equal to the
-density where it landed, divided by how likely the dart was to land there.
-A dart in central Vienna gets a huge weight, a dart on a glacier almost none.
-The weighted darts now behave like darts thrown in proportion to population.
-And if the map shows only \emph{relative} density (darker = more people) and
-nobody tells you Austria's total population --- no problem, you normalise the
-weights at the end.
-\end{intbox}
 
 \subsection{Why the weight is \texorpdfstring{$P/Q$}{P/Q}}
 
@@ -4308,80 +4086,20 @@ although not a single sample was drawn from $P$.}
 \label{fig:is-idea}
 \end{figure}
 
-\begin{exbox}[title={Three weights by hand}]
-Take three samples that $Q$ might produce and compute their weights:
-\begin{center}
-\small
-\begin{tabular}{@{}rcccl@{}}
-\toprule
-$x$ & $\tilde P(x)$ & $Q(x)$ & $\tilde w = \tilde P(x)/Q(x)$ & normalised \\
-\midrule
-$-5.0$ & $0.0009$ & $0.0411$ & $0.021$ & $0.0003$ \\
-$1.0$  & $4.529$  & $0.1094$ & $41.4$  & $0.497$ \\
-$5.0$  & $1.718$  & $0.0411$ & $41.8$  & $0.502$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-At $x = -5$, $Q$ produces plenty of samples but $P$ is practically zero:
-weight almost nothing. Interesting are the other two. $x = 1$ sits on the
-\emph{highest} peak of $P$, $x = 5$ on a smaller one~--- yet both get the same
-weight. Why? Because $Q$ produces values near $x = 1$ about 2.7 times as
-often as values near $x = 5$, so $x = 1$ is already well represented by
-sheer numbers. The weight measures how much $P$ \emph{exceeds what $Q$
-already delivers}, not how large $P$ is.
-\end{exbox}
-
-\subsection{When importance sampling goes wrong}
+\subsection{When it goes wrong, and where a good proposal comes from}
 
 Importance sampling is always correct in the limit, as long as $Q > 0$
-wherever $P > 0$. How \emph{fast} it gets there depends entirely on how
-similar $Q$ is to $P$. If $Q$ rarely produces samples in a region where $P$
-has a lot of mass, those regions are represented by a handful of samples with
-enormous weights --- or by none at all. \Cref{fig:is-bad} shows what happens
-with a narrow proposal centred on the wrong spot: the right-hand bump of $P$
-holds 26\,\% of the probability mass, but among 20\,000 samples from $Q$ not a
-single one lands there, so the estimate of $P(X > 3)$ is exactly $0$.
+wherever $P > 0$. How \emph{fast} it gets there depends on how similar $Q$ is
+to $P$. If $Q$ rarely produces samples in a region where $P$ has a lot of
+mass, that region is represented by a handful of samples with enormous
+weights --- or by none at all: a narrow proposal centred on the wrong spot can
+miss a whole bump of $P$, and the estimate for that bump is then exactly $0$.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/importance-sampling-bad-proposal.png}
-\caption{A bad proposal. (a) $Q$ covers only the left part of $P$. (b) The
-weighted histogram of 20\,000 samples misses the right bump completely. In
-theory, $Q > 0$ everywhere, so we would get there eventually --- after an
-astronomical number of samples.}
-\label{fig:is-bad}
-\end{figure}
-
-\paragraph{How many samples are you really using?} A handy diagnostic (not on the slides): the \emph{effective sample size}
-\[
-\mathrm{ESS} = \frac{\big(\sum_m w[m]\big)^2}{\sum_m w[m]^2}
-\]
-equals $M$ if all weights are equal and drops towards $1$ if a single sample
-dominates. For the good proposal in \cref{fig:is-idea}, 20\,000 samples are
-worth about $8400$ samples from $P$; for the bad one in \cref{fig:is-bad},
-only about $170$. Death Valley is the same disease in a discrete setting:
-almost all weights are $0.00005$, and the few samples that matter are
-missing.
-
-\subsection{Where does a good proposal come from?}
-\label{sec:where-q}
-
-This sounds like a catch-22: a good $Q$ should put its samples where $P$ has
-its mass --- but finding out where the mass is was the whole problem. Two
-observations defuse it.
-
-\paragraph{The perfect proposal is useless, so we never aim for it} If $Q = P$,
-all weights are equal and importance sampling turns into plain sampling from
-$P$ --- the thing we cannot do. What we need is a $Q$ that satisfies two
-requirements at once: (1) it has a sampling recipe, and (2) it is
-\emph{roughly} similar to $P$, using only knowledge that is cheap to get. It
-does not have to be good; it has to be good \emph{enough} that the weights do
-not degenerate.
-
-\paragraph{Why not take $Q = \text{prior} \times \text{likelihood}$?} Because
-that \emph{is} $\tilde P$ itself, and we cannot sample from it
-(\cref{sec:why-sampling-hard}). But you can split it: put the part you can
-sample from into $Q$ and the rest into the weight,
+So $Q$ should put its samples roughly where $P$ has its mass --- but finding
+that out was the whole problem. The way out: we never aim for the perfect
+proposal ($Q = P$ is exactly what we cannot sample from), only for a $Q$ that
+(1) has a sampling recipe and (2) is \emph{roughly} similar to $P$. For a
+posterior, the natural choice splits prior and likelihood:
 \[
 \tilde P = \underbrace{\text{prior}}_{\to\ Q \text{ (forward sampling works)}}
 \times \underbrace{\text{likelihood of the evidence}}_{\to\ \text{weight}},
@@ -4390,25 +4108,8 @@ sample from into $Q$ and the rest into the weight,
 w = \frac{\tilde P}{Q} = \frac{\text{prior} \times \text{likelihood}}{\text{prior}} = \text{likelihood}.
 \]
 That is exactly likelihood weighting, as the next subsection shows formally.
-It is the natural first choice whenever the prior is easy to sample from,
-and it works well when the evidence does not move the posterior too far from
-the prior.
-
-\paragraph{Other common recipes} (beyond the lecture, for orientation)
-\begin{itemize}
-  \item \textbf{A Gaussian around the peak.} \emph{Finding} the highest point of
-    $\tilde P$ is an optimisation problem: walk uphill with the altimeter,
-    using only local evaluations (or gradients). That is far easier than
-    integrating over the whole space. Then place a Gaussian (or, safer, a
-    distribution with heavier tails) around that peak, with a width that
-    matches the curvature there, and use it as $Q$.
-  \item \textbf{Adaptive proposals.} Start with a broad $Q$, draw a batch of
-    weighted samples, fit a new $Q$ to them (e.g.\ mean and covariance of the
-    weighted samples), and repeat. Each round, $Q$ moves closer to $P$.
-  \item \textbf{Give up on a global $Q$.} If $P$ has a complicated shape in many
-    dimensions, no simple $Q$ will match it everywhere, and the weights
-    degenerate. Then MCMC (\cref{sec:mcmc}) is usually the better tool.
-\end{itemize}
+It works well when the evidence does not move the posterior too far from the
+prior.
 
 \subsection{Likelihood weighting as an instance of importance sampling}
 
@@ -4498,8 +4199,8 @@ the query $P(D \given l^0)$, the mutilated network is the original network
 with only $L$ clamped; every other variable is sampled from its prior, and the
 weights $P(l^0 \given g)$ must do all the work of shifting $P(d^1)$ from $0.4$
 to the posterior $0.538$. Extremely low weights for many samples, and only a
-few samples typical for the evidence --- exactly the situation of
-\cref{fig:is-bad}.
+few samples typical for the evidence --- the bad-proposal situation of
+\cref{sec:importance-sampling}.
 
 \begin{table}[htbp]
 \centering
@@ -4795,17 +4496,8 @@ P(S^{(50)}) &\approx (\tfrac19,\ \tfrac19,\ \tfrac19,\ \tfrac19,\ \tfrac19,\ \tf
 For example, $P(S^{(2)} = 0) = 0.25 \cdot 0.25 + 0.5 \cdot 0.5 + 0.25 \cdot
 0.25 = 0.375$: come back from $-1$, stay twice, or come back from $+1$. The
 distribution spreads out and converges to the uniform distribution --- and
-once there, it stays there (\cref{fig:grasshopper-dist}).
+once there, it stays there, regardless of where the grasshopper started.
 \end{exbox}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/grasshopper-distributions.png}
-\caption{Distribution of the grasshopper's position over time. It starts as a
-spike at $0$, spreads out, and converges to the uniform distribution
-$\nicefrac{1}{9}$ (dashed line), regardless of where it started.}
-\label{fig:grasshopper-dist}
-\end{figure}
 
 The limit distribution has a name. A distribution $\pi$ over the states is
 \emph{stationary} for the chain if one more step does not change it:
@@ -4819,17 +4511,10 @@ and from the right neighbour ($\tfrac19 \cdot 0.25$), which adds up to
 $\tfrac19$ again. For the end state $-4$: $\tfrac19 \cdot 0.75$ (stay) $+
 \tfrac19 \cdot 0.25$ (from $-3$) $= \tfrac19$. Nothing changes.
 
-\begin{intbox}[unbreakable]
-Shuffling a deck of cards is a Markov chain. The states are the $52!$
-possible orders of the deck; each riffle shuffle moves from the current order
-to a new one, depending only on the current order. The stationary
-distribution is uniform (every order equally likely) --- that is what
-``well shuffled'' means. And it is known that about seven riffle shuffles are
-enough to get close to it, no matter how the deck was sorted at the start.
-MCMC turns this around: we \emph{design} the shuffling rule so that its
-stationary distribution is the distribution we want to sample from, shuffle
-for a while, and then read off samples.
-\end{intbox}
+MCMC turns this around: we \emph{design} the transition rule so that its
+stationary distribution is the distribution we want to sample from (like a
+card shuffle whose stationary distribution is ``well shuffled''), run the
+chain for a while, and then read off samples.
 
 \subsection{Gibbs sampling as an MCMC algorithm}
 
@@ -4844,19 +4529,13 @@ Gibbs sampling produces exactly such a chain:
     \mathcal{T}_i\big((y_i, \bx_{-y_i}) \to (y'_i, \bx_{-y_i})\big) = P(y'_i \given \bx_{-y_i}).
     \]
 \end{itemize}
-The posterior is stationary for each such update. To converge in
-distribution from any positive-probability starting assignment, it suffices
-for a finite Gibbs chain to reach every state in the posterior support
-(irreducibility) and have no fixed period (aperiodicity). In the student
-network every CPD entry is positive, every hidden variable is updated,
-and a sweep can leave the assignment unchanged. Enumeration gives
-$P(i^1\given s^1,l^0)=0.7226$, the long-run target in \cref{fig:gibbs}.
-
-For a counterexample, suppose two bits must be equal, with half the mass on
-$00$ and half on $11$. Start at $00$. Updating either bit given the other
-returns zero every time. The posterior is still stationary, yet a single
-chain started there will report zero ones forever. Updating the two bits
-together lets it reach both states.
+The posterior is stationary for each such update. To converge from any
+starting assignment, the chain must also be able to reach every state with
+positive posterior probability. In the student network every CPD entry is
+positive, so this holds, and the chain in \cref{fig:gibbs} settles at the
+exact value $P(i^1 \given s^1, l^0) = 0.7226$. With deterministic or
+near-deterministic CPDs it can fail or become extremely slow
+(\cref{sec:mcmc-multimodal}).
 
 \paragraph{Why the posterior is stationary, in one line} Not a full proof, but the heart of it. Suppose the current sample $\bx$ is
 already distributed according to the posterior $\pi = P(\cdot \given \be)$.
@@ -4870,143 +4549,29 @@ cannot destroy a distribution that is already correct.
 \label{sec:mh}
 
 Gibbs sampling is one way of building a Markov chain with a desired
-stationary distribution. The general MCMC recipe is: given a target $P^*$
+stationary distribution. The general MCMC recipe: given a target $P^*$
 (e.g.\ the posterior), construct a Markov chain over the space of possible
 samples whose distributions $P^{(0)}, P^{(1)}, P^{(2)}, \ldots$ converge to
 $P^*$; draw a sequence of samples from the chain; estimate the target by
-counting relative frequencies. The central problem is how to construct a
-transition model that is guaranteed to converge to $P^*$ and that we can
-actually compute and sample from.
+counting relative frequencies. The central problem is to construct a
+transition model that provably converges to $P^*$ and that we can compute and
+sample from.
 
-The \emph{Metropolis--Hastings algorithm} is a general method for this, for
-\emph{any} desired stationary distribution. Unlike Gibbs sampling, it does not
-assume that we can sample from the ideal transition model directly. Instead,
-it uses a proposal distribution $\mathcal{T}^Q$ (as in importance sampling)
-that suggests a next state $\bx'$, and replaces importance weights by
-\emph{acceptance probabilities} $A(\bx \to \bx')$: the proposed state is
-accepted with probability $A$; otherwise the chain stays where it is. The
-core of the algorithm is an analytic formula for $A$ that makes the resulting
-chain have exactly $P^*$ as its stationary distribution. Formulating M--H for
-Bayesian networks is relatively straightforward, but not discussed further in
-the lecture.
-
-That is all the lecture asks for. The rest of this subsection goes beyond the
-slides; it is here because M--H is the clearest way to see how ``walking with
-the altimeter'' (\cref{sec:why-sampling-hard}) actually produces samples
-from the right distribution.
-
-\paragraph{One step of Metropolis--Hastings} Suppose the chain currently sits at
-$\bx$.
-\begin{enumerate}
-  \item \textbf{Propose} a new point $\bx'$ from the proposal distribution
-    $\mathcal{T}^Q(\bx \to \bx')$, typically a random point near $\bx$.
-  \item \textbf{Compare heights:} compute the acceptance probability
-    \[
-    A(\bx \to \bx') = \min\!\left(1,\ \frac{\tilde P(\bx')\; \mathcal{T}^Q(\bx' \to \bx)}{\tilde P(\bx)\; \mathcal{T}^Q(\bx \to \bx')}\right).
-    \]
-    For the usual \emph{symmetric} proposals (going from $\bx$ to $\bx'$ is as
-    likely as going back), the $\mathcal{T}^Q$ terms cancel and
-    $A = \min\big(1,\ \tilde P(\bx')/\tilde P(\bx)\big)$.
-  \item \textbf{Accept or stay:} with probability $A$, move to $\bx'$.
-    Otherwise stay at $\bx$ --- and record $\bx$ \emph{again} as the next
-    sample.
-\end{enumerate}
-For a symmetric proposal, a move uphill is always accepted. A proposed move
-to half the current density is accepted half the time. Only the ratio
-$\tilde P(\bx')/\tilde P(\bx)$ appears, so the unknown normaliser cancels ---
-the same trick as in self-normalised importance sampling
-(\cref{sec:is-confusion}). No gradients are needed, only evaluations of
-$\tilde P$.
-
-\begin{exbox}[title={Three proposals from the same point}]
-The chain stands at a point with $\tilde P(\bx) = 0.8$ (symmetric proposal).
-\begin{itemize}
-  \item Proposal with $\tilde P(\bx') = 1.2$: ratio $1.5$, so $A = 1$ --- move.
-  \item Proposal with $\tilde P(\bx') = 0.4$: ratio $0.5$, so move with
-    probability 50\,\%; otherwise the next sample is $\bx$ again.
-  \item Proposal with $\tilde P(\bx') = 0.008$: ratio $0.01$, so this deep
-    step down is taken only once in a hundred tries.
-\end{itemize}
-\end{exbox}
-
-Two details matter. First, unlike a hill-climbing optimiser, M--H also
-walks \emph{downhill} --- otherwise it would park on the highest peak and
-never describe the shape around it. Second, the ``stay and count again'' rule
-is essential: high points are left reluctantly, so they collect many repeated
-samples. That is how the time spent at a point becomes proportional to its
-probability.
-
-\paragraph{Why the proportions come out right} Take two neighbouring points,
-$A$ with $\tilde P = 2$ and $B$ with $\tilde P = 1$, and suppose each is
-proposed from the other equally often. Proposals from $B$ to $A$ are always
-accepted; proposals from $A$ to $B$ only half of the time. The traffic in both
-directions balances exactly when the chain spends twice as much time at $A$
-as at $B$ --- which is precisely the ratio $\tilde P(A)/\tilde P(B)$. The
-acceptance rule enforces this balance (called \emph{detailed balance},
-$P^*(\bx)\,\mathcal{T}(\bx \to \bx') = P^*(\bx')\,\mathcal{T}(\bx' \to \bx)$)
-between \emph{every} pair of points, and a chain with this property has $P^*$
-as its stationary distribution.
-
-\paragraph{Where does the ``neighbour'' come from?} The proposal
-$\mathcal{T}^Q$ is a free design choice. Any proposal works in principle, as
-long as the chain can eventually reach every state; the choice only affects
-how \emph{fast} the chain explores.
-\begin{itemize}
-  \item \textbf{Gaussian random walk} (the default for continuous variables):
-    $\bx' = \bx + \sigma\bm{\epsilon}$ with $\bm{\epsilon} \sim
-    \Normal(\mathbf{0}, \eye)$. It depends only on the Euclidean distance from
-    $\bx$ --- not a hard ``ball'' around the current point, but a Gaussian
-    cloud: mostly close by, occasionally further away. It is symmetric, so the
-    simple acceptance rule applies.
-  \item \textbf{The step size $\sigma$} is the main tuning knob
-    (\cref{fig:mh-steps}). Too small: almost every step is accepted, but the
-    chain crawls and consecutive samples are nearly identical. Too large:
-    almost every proposal lands somewhere improbable and is rejected, so the
-    chain stands still for long stretches. A common rule of thumb is to tune
-    $\sigma$ until roughly 25--45\,\% of proposals are accepted (about 44\,\%
-    is optimal in one dimension, about 23\,\% in many dimensions).
-  \item \textbf{Shape matters, too.} If the variables live on very different
-    scales or are strongly correlated (a long, tilted hill as in
-    \cref{fig:grid-vs-samples}), one $\sigma$ for all directions is either
-    too big for the narrow direction or too small for the long one. Then one
-    uses a separate scale per variable, or a full covariance for
-    $\bm{\epsilon}$, often estimated from a pilot run.
-  \item \textbf{Discrete variables} (such as BN nodes): a neighbour is the
-    current assignment with one variable --- or a small block of variables ---
-    changed to another value.
-  \item \textbf{Asymmetric proposals} are allowed; the factor
-    $\mathcal{T}^Q(\bx' \to \bx)/\mathcal{T}^Q(\bx \to \bx')$ in $A$
-    corrects for them. Gradient-based methods (Langevin, Hamiltonian Monte
-    Carlo) use this freedom to propose points \emph{uphill} on purpose.
-\end{itemize}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/mh-step-sizes.png}
-\caption{Random-walk Metropolis--Hastings on a standard normal target (green
-band: $\pm 2$), 500 steps each. Tiny steps: almost everything is accepted, but
-the chain drifts slowly. Huge steps: almost everything is rejected, and the
-chain sits still (flat stretches). A well-tuned step size explores the whole
-distribution quickly.}
-\label{fig:mh-steps}
-\end{figure}
-
-\paragraph{Two special cases worth knowing} \emph{Gibbs sampling} is M--H with
-the proposal ``re-draw one variable from its exact conditional
-distribution''; plugging this into the formula gives $A = 1$, so every
-proposal is accepted. And if the proposal does not depend on the current point
-at all, $\mathcal{T}^Q(\bx \to \bx') = Q(\bx')$ (an ``independence
-sampler''), the acceptance ratio becomes a ratio of importance weights,
-$w(\bx')/w(\bx)$ with $w = \tilde P/Q$ --- importance sampling and MCMC are
-closer relatives than they first appear.
-
-\paragraph{A bit of history} Metropolis--Hastings comes from statistical
-physics. It was developed in the early 1950s by a group of physicists at the
-Los Alamos National Laboratory --- among the authors of the original paper
-(Metropolis, Rosenbluth, Rosenbluth, Teller \& Teller, 1953) is Edward Teller,
-often called the ``father of the hydrogen bomb''. It was first used to
-approximate the Boltzmann distribution and generalised by W.~K.~Hastings in
-1970.
+The \emph{Metropolis--Hastings algorithm} does this for \emph{any} desired
+stationary distribution. Unlike Gibbs sampling, it does not need to sample
+from the ideal transition model. A proposal distribution $\mathcal{T}^Q$ (as in
+importance sampling) suggests a next state $\bx'$, and instead of importance
+weights it uses an \emph{acceptance probability} $A(\bx \to \bx')$: the
+proposal is accepted with probability $A$; otherwise the chain stays where it
+is and records $\bx$ again. For a symmetric proposal,
+\[
+A(\bx \to \bx') = \min\!\left(1,\ \frac{\tilde P(\bx')}{\tilde P(\bx)}\right):
+\]
+uphill moves are always taken, a move to half the current height half of the
+time. Only the ratio of two heights appears, so the normaliser cancels ---
+walking with the altimeter of \cref{sec:why-sampling-hard}. Gibbs sampling is
+the special case in which every proposal is accepted. The lecture stops here
+(``not discussed further''), and so do these notes.
 
 \subsection{Using MCMC in practice}
 \label{sec:mcmc-practice}
@@ -5031,45 +4596,22 @@ handful of sweeps, \cref{fig:gibbs}a); in a big network with strong
 dependencies, a chain can get stuck in one region of the state space for a
 very long time.
 
-\paragraph{2. When should we record the next draw?}
-Slide 58 of set 04b warns that successive draws can be strongly correlated
-and describes estimates from those draws as biased. Its practical advice
-is to allow burn-in, then record every $d$-th state (\emph{thinning}).
-The slide recommends spacing the recorded draws as far apart as the budget
-allows and points out that the appropriate spacing depends on mixing.
-In \cref{fig:gibbs}(b), for example, the first
-ten draws all have $I=i^1$. Ten consecutive observations there tell us less
-than ten independent draws would.
-
-\emph{When is the sample mean biased?} At stationarity, each draw
-has the correct marginal expectation, so their average does too. Positive
-autocorrelation increases the variance of that average. Starting far from
-the target can introduce bias in a finite run. Thinning can reduce
-correlation between retained draws. For a fixed number of transitions it
-also discards observations, so a larger $d$ need not give a more precise mean.
+\paragraph{2. When should we record the next draw?} Successive draws can be
+strongly correlated: in \cref{fig:gibbs}(b) the first ten draws all have
+$I = i^1$, and ten such observations tell us less than ten independent draws
+would. The slides' advice (set 04b, slide 58): allow burn-in, then record only
+every $d$-th state (\emph{thinning}), spaced as far apart as the budget
+allows; the right spacing depends on how fast the chain mixes.
 
 \subsection{Many hills: when MCMC gets stuck}
 \label{sec:mcmc-multimodal}
 
-The mixing-time problem has a very concrete face: a target with several hills
-separated by deep valleys. (This subsection goes beyond the slides.)
+The mixing-time problem has a very concrete face: a target with several
+likely regions separated by almost impossible ones. A chain that changes one
+variable at a time must walk through the improbable region to get from one
+hill to the other, and crossing needs many unlikely steps in a row.
 
-\paragraph{When crossing is possible} Suppose a route connects the two hills
-through states with positive target density, and the proposal can take each
-step in both directions. Each step on that route then has a positive
-acceptance probability. If the support splits into disconnected pieces under
-the proposal, a longer run alone cannot connect them.
-
-\paragraph{In practice, it may not happen in your lifetime} Crossing a valley
-needs many unlikely downhill steps in a row, and their probabilities
-multiply. Ten consecutive steps that are each accepted with probability
-$0.1$ happen with probability $0.1^{10} = 10^{-10}$. In
-\cref{fig:two-hills}(a), the density in the middle of the valley is about
-$6 \cdot 10^{-6}$ times the peak height; a random-walk M--H chain started on
-the left hill does not leave it in 3000 steps, and its samples would tell us,
-with complete confidence, that the right hill does not exist.
-
-\begin{exbox}[title={The same problem in a Bayesian network}]
+\begin{exbox}[title={When Gibbs sampling crawls}]
 Two binary variables $A \to B$ with $P(a^1) = 0.5$ and a nearly
 deterministic link, $P(b = a) = 0.999$. The states $(a^0, b^0)$ and $(a^1,
 b^1)$ are both likely; $(a^0, b^1)$ and $(a^1, b^0)$ are almost impossible.
@@ -5085,64 +4627,11 @@ Strong (near-deterministic) dependencies are the classic way to make Gibbs
 sampling crawl.
 \end{exbox}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/mcmc-two-hills.png}
-\caption{A target with two equally large hills. (a) Random-walk M--H started on
-the left hill explores it nicely but never finds the right one. (b) Its trace:
-3000 steps, all on the left. (c) Parallel tempering (four chains with
-$\beta = 1, 0.3, 0.1, 0.03$; shown is the $\beta = 1$ chain) switches between
-the hills more than 200 times and spends about 40\,\% / 60\,\% of its time on
-the right / left hill --- close to the correct 50\,/\,50 after only 3000
-steps.}
-\label{fig:two-hills}
-\end{figure}
-
-\paragraph{What people do about it}
-\begin{itemize}
-  \item \textbf{Run several chains} from very different starting points and
-    compare them. If they disagree (one says ``left hill'', another ``right
-    hill''), none of them has mixed yet. This does not fix the problem, but it
-    reveals it --- a single chain cannot know what it has never seen.
-  \item \textbf{Move several things at once.} Update strongly coupled
-    variables together (\emph{block Gibbs}: re-sample $A$ and $B$ jointly in
-    the example above, and the problem disappears), or mix small local steps
-    with occasional big jumps.
-  \item \textbf{Flatten the landscape (tempering).} Run additional chains on
-    the flattened target $\tilde P^{\beta}$ with $0 < \beta < 1$: raising to a
-    small power makes the valleys shallow. In \cref{fig:two-hills}, for
-    $\beta = 0.03$ the valley is only about 30\,\% lower than the peaks, so
-    that chain wanders between the hills freely. Every now and then,
-    neighbouring chains propose to swap their current states (accepted with an
-    M--H-type rule). The ``hot'' chains find new hills, the swaps pass them
-    down, and the $\beta = 1$ chain --- the only one whose samples are used ---
-    can jump between hills it could never walk between
-    (\cref{fig:two-hills}c). This is \emph{parallel tempering}.
-  \item \textbf{Use gradients: Hamiltonian Monte Carlo (HMC).} Treat
-    $-\log \tilde P$ as a landscape and roll a ball through it with momentum,
-    simulating the physics for a while before proposing the end point. This
-    produces long-distance proposals that are still accepted with high
-    probability, which makes HMC excellent in high dimensions and for long,
-    tilted hills (it is the workhorse of modern probabilistic programming,
-    e.g.\ Stan, and of Bayesian inference for Gaussian-process
-    hyperparameters). But a ball that does not have enough energy still cannot
-    roll over a high ridge, so HMC does not fundamentally solve the
-    many-hills problem --- and it needs continuous variables and gradients, so
-    it is not applicable to discrete BNs.
-\end{itemize}
-
-\paragraph{Two reality checks} First, a hill with \emph{little} mass hardly
-matters: missing it changes the estimates only a little. The dangerous case is
-a hill with a lot of mass that is cut off by deep valleys. Second, no method
-can \emph{guarantee} to find such a hill --- inference is NP-hard, after all.
-Importance sampling has exactly the same blind spot: a proposal that does not
-cover a hill never sees it (\cref{fig:is-bad}).
-
-\paragraph{Beyond this course} Collapsed particles (sample only part of each
-assignment and represent the rest in closed form), deterministic search for
-high-probability states, and optimisation-based approximate inference over
-clique trees, factor graphs or region graphs --- a large field with a lot of
-literature.
+Run several chains from very different starting points and compare them: if
+they disagree, none of them has mixed yet. Updating strongly coupled
+variables \emph{together} (re-sampling $A$ and $B$ jointly above) removes the
+problem. (Beyond the lecture: tempering and Hamiltonian Monte Carlo are
+further remedies for continuous targets.)
 
 % ----------------------------------------------------------
 \section{Overview: Which Method Does What?}
@@ -5172,42 +4661,13 @@ A Gibbs chain needs to reach the whole posterior support.}
 \label{tab:inference-overview}
 \end{table}
 
-\subsection{Importance sampling vs.\ MCMC}
-
-The two families are not rivals so much as two answers to the same problem
-(\cref{sec:why-sampling-hard}): both approximate sums over $\tilde P$, both
-only ever evaluate $\tilde P$ pointwise (so the normaliser never matters),
-and both use a proposal plus a correction. They differ in \emph{where} the
-proposal comes from.
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
-\toprule
-& \textbf{Importance sampling} & \textbf{MCMC} \\
-\midrule
-Proposal & one fixed, \emph{global} $Q$ & often local to the current point \\
-Correction & weights $\tilde P/Q$ & accept/reject (Gibbs: none needed) \\
-Samples & independent, weighted & dependent (correlated), unweighted \\
-Needs & a good $Q$ in advance & only evaluations of $\tilde P$ (or conditionals) \\
-Strengths & simple, fully parallel, estimates $P(\be)$ for free, easy to diagnose via the weights (ESS) & uses local comparisons or conditional draws even when the normaliser is unknown \\
-Weaknesses & in high dimensions a fixed $Q$ rarely fits $P$ everywhere, so the weights degenerate & burn-in, correlated samples, can get stuck between hills \\
-\bottomrule
-\end{tabular}
-\caption{Importance sampling and MCMC side by side.}
-\label{tab:is-vs-mcmc}
-\end{table}
-
-\paragraph{Rule of thumb} Few dimensions and a reasonable $Q$ at hand (or a
-prior that is easy to sample, with evidence that does not shift things too
-much): importance sampling --- or, in one to three dimensions, simply a grid.
-Many dimensions and a complicated shape: MCMC. In practice the two are often
-combined: MCMC moves inside importance-sampling schemes, importance weights
-inside MCMC (the independence sampler of \cref{sec:mh}), and \emph{particle
-filters} --- importance sampling plus resampling, repeated over time --- for
-the temporal models of the later chapters.
+\paragraph{Importance sampling vs.\ MCMC} Both approximate sums over
+$\tilde P$, both only evaluate $\tilde P$ pointwise (so the normaliser never
+matters), and both combine a proposal with a correction. Importance sampling
+uses one fixed, \emph{global} proposal and weights; its samples are
+independent, but in many dimensions a fixed $Q$ rarely fits $P$ everywhere.
+MCMC proposes \emph{locally} from the current point and needs no weights; its
+samples are correlated, and it needs burn-in and can get stuck between hills.
 
 
 % ----------------------------------------------------------
@@ -5244,10 +4704,8 @@ lists for parts 4a and 4b):
     what it is for;
   \item the practical issues of MCMC: burn-in, mixing time, correlated
     samples;
-  \item \emph{beyond the lecture, for understanding:} why grids and enumeration
-    fail in high dimensions while samples do not, how a Metropolis--Hastings
-    step works (proposal, acceptance, step size), and why MCMC can get stuck
-    between hills.
+  \item \emph{for understanding:} why evaluating $\tilde P$ everywhere fails
+    in high dimensions, and why MCMC can get stuck between hills.
 \end{itemize}
 
 
@@ -6253,32 +5711,20 @@ $(N[x] + \alpha)/(N + \alpha k)$. Not on the slides.)
 
 \subsection{The full Bayesian approach: model averaging}
 
-In Bayesian parameter estimation, the final estimate depends on three choices:
-the prior (possibly uniform), the strength of the evidence (likelihood), and
-how we pick one number from the posterior (mode or mean). But why pick one
-number at all? A true Bayesian considers \emph{all} parameter values possible,
-with different probabilities, and uses all of them for inference.
-
-\begin{thmbox}[title={Bayesian model averaging}, unbreakable]
-The result of learning is not a single $\hat\theta$ but the posterior
-$p(\theta \given \dataset)$ over all possible parameter settings (i.e.\ over all
-models with the given graph). Instead of answering queries with one model,
-$P(x \given \mathcal{M}_{\hat\theta})$, average over all of them, weighted by
-their posterior probability:
+The final estimate depends on three choices: the prior, the strength of the
+evidence (likelihood), and how we pick one number from the posterior (mode or
+mean). A true Bayesian does not pick one number at all. The result of
+learning is the whole posterior $p(\theta \given \dataset)$, and queries are
+answered by averaging over all parameter values, weighted by their posterior
+probability (\emph{Bayesian model averaging}):
 \[
 P(x \given \dataset) = \int_\theta P(x \given \mathcal{M}_\theta)\; p(\theta \given \dataset)\, d\theta .
 \]
-\end{thmbox}
-
-The lecture calls this the ``true Bayesian approach'', but too complex to
-pursue further in general. In the simplest case it is easy, though, and gives
-a nice closing of the circle (not on the slides): for the probability that the
-\emph{next} thumbtack toss lands heads,
-\[
-P(\text{next} = h \given \dataset) = \int_0^1 \theta \cdot p(\theta \given \dataset)\, d\theta = \hat\theta_{\text{mean}} = \frac{k + a}{N + a + b}.
-\]
-For a single binary variable, averaging over all models gives exactly the
-posterior mean --- and with a uniform prior, Laplace smoothing.
+The lecture calls this the ``true Bayesian approach'', but too complex to pursue
+in general. For a single binary variable it is easy: the probability that the
+\emph{next} toss lands heads is $\int_0^1 \theta\, p(\theta \given \dataset)\,
+d\theta = \hat\theta_{\text{mean}} = (k + a)/(N + a + b)$ --- the posterior
+mean, and with a uniform prior, Laplace smoothing.
 
 % ----------------------------------------------------------
 \section{Structure Learning: The Task}
@@ -6321,7 +5767,9 @@ There are three basic families of approaches:
     (structure and parameters) that maximises $F$.
   \item \textbf{Bayesian model averaging:} the fully Bayesian approach ---
     learn a probability distribution over \emph{all} possible structures (and
-    parametrisations). The lecture: ``too difficult for this class''.
+    parametrisations) and let every graph vote on a prediction, weighted by
+    its posterior. The lecture: ``too difficult for this class'' (there are
+    super-exponentially many graphs).
 \end{enumerate}
 The lecture discusses the first two in detail; score-based learning is the
 main topic.
@@ -6330,7 +5778,8 @@ main topic.
 The slides on constraint-based learning (slides 9--22 of part 5b) and the
 slides on search efficiency and Bayesian model averaging (slides 65--69) carry
 the watermark ``WS 2026: Ignore for Exam''. The corresponding parts below
-(\cref{sec:constraint-based,sec:search-efficiency,sec:structure-bma}) carry the same marking below. The ``what you should remember'' slide still lists
+(\cref{sec:constraint-based,sec:search-efficiency}) are marked the same way
+and only summarised. The ``what you should remember'' slide still lists
 the basic idea of the $\chi^2$ test and constraint-based construction --- so
 knowing the \emph{idea} (not the algorithm) cannot hurt.
 \end{notebox}
@@ -6340,25 +5789,15 @@ knowing the \emph{idea} (not the algorithm) cannot hurt.
 \label{sec:constraint-based}
 % ----------------------------------------------------------
 
-\textit{(Not exam material in WS 2026, see above.)}
+\textit{(Not exam material in WS 2026; only the idea is summarised here.)}
 
-The idea: assume that $P^*$ corresponds to some ``ideal'' but unknown network
-$\mathcal{M}^*$ with graph $\mathcal{G}^*$, and construct a graph
-$\mathcal{G}$ whose structure reflects the independencies of $\mathcal{G}^*$
-as well as possible. We need two ingredients:
-\begin{enumerate}
-  \item an \emph{oracle}: an algorithm that decides, from the empirical
-    distribution in $\dataset$, whether $P(X \given Y, \bZ) = P(X \given \bZ)$
-    for any given $X, Y \in \Xall$ and $\bZ \subset \Xall$ --- i.e.\ a method
-    to test conditional independence from training data;
-  \item an algorithm that builds a graph reflecting these independencies.
-\end{enumerate}
+The idea: assume that $P^*$ comes from some ideal but unknown network, and
+build a graph that reflects its independencies. This needs two ingredients:
+an \emph{oracle} that decides from the data whether $P(X \given Y, \bZ) =
+P(X \given \bZ)$, and an algorithm that turns these answers into a graph.
 
-\subsection{Deciding independence from data}
-
-Take a domain with two Boolean variables $X$ and $Y$ and a dataset of 100
-observations with these counts (the \emph{empirical distribution}
-$\tilde P$ in the data):
+\paragraph{Deciding independence from data} Two Boolean variables, 100
+observations:
 \begin{center}
 \small
 \begin{tabular}{@{}l|cc|c@{}}
@@ -6368,129 +5807,31 @@ $x^1$  & 22 & 27 & 49 \\ \hline
        & 48 & 52 & 100
 \end{tabular}
 \end{center}
-Are $X$ and $Y$ independent, i.e.\ is $P(X \given Y) = P(X)$? In the data,
+In the data, $\tilde P(x^0) = 0.51$ but $\tilde P(x^0 \given y^0) = 0.54$ and
+$\tilde P(x^0 \given y^1) = 0.48$ --- so strictly speaking $X$ and $Y$ are
+dependent. Are they? If $X$ and $Y$ are two tossed coins, you blame
+``statistical fluctuations''; if $X$ is LASK Linz winning and $Y$ a home game,
+you might believe in a weak connection. Independencies are almost never
+exactly visible in a finite sample, so we need a \emph{statistical test} that
+weighs the size of the difference against the size of the dataset.
+
+The \textbf{$\chi^2$ test} compares the observed counts with the counts
+expected under independence, $M \cdot \tilde P(x) \cdot \tilde P(y)$:
 \[
-\tilde P(x^0) = \tfrac{51}{100} = 0.51, \qquad
-\tilde P(x^0 \given y^0) = \tfrac{26}{48} = 0.54, \qquad
-\tilde P(x^0 \given y^1) = \tfrac{25}{52} = 0.48 .
+d_{\chi^2}(\dataset) = \sum_{x, y} \frac{\big(N[x, y] - M \cdot \tilde P(x)\, \tilde P(y)\big)^2}{M \cdot \tilde P(x)\, \tilde P(y)} .
 \]
-So $\tilde P(X) \neq \tilde P(X \given Y)$, and strictly speaking $X$ and $Y$
-are \emph{not} independent in the data. But what does that mean? The slides
-tell two stories. Story 1: $X$ and $Y$ are two coins being tossed --- you will
-happily believe they are independent and blame the differences on ``minor
-statistical fluctuations due to the small sample''. Story 2: $X$ is win/loss of
-the football club LASK Linz and $Y$ is home/away game --- now you might be
-willing to believe in a weak connection.
+For the table, $d_{\chi^2} = 0.37$, far below the threshold $3.84$ for one
+degree of freedom at $\alpha = 0.05$: no evidence against independence. The
+same proportions in 11 times as much data would give $4.07$ --- significant.
+Replacing $\tilde P(x)\tilde P(y)$ by $\tilde P(x \given z)\tilde P(y \given
+z)\tilde P(z)$ tests conditional independence.
 
-The lessons:
-\begin{itemize}
-  \item deciding independence from a small sample is hard;
-  \item independencies will almost \emph{never} be exactly visible in a
-    limited set of observations;
-  \item the larger the training set, the closer the empirical distribution
-    gets to the real one;
-  \item so we need \emph{statistical tests} that consider both the size of the
-    observed difference between $\tilde P(X)$ and $\tilde P(X \given Y)$ and
-    the size of the dataset on which it was observed.
-\end{itemize}
-
-\subsection{The \texorpdfstring{$\chi^2$}{chi-squared} test}
-
-\paragraph{Intuition} If $X$ and $Y$ are really independent, then $P^*(X, Y) =
-P^*(X)\,P^*(Y)$, and for a large sample this should also show (more or less)
-in the empirical distribution: $\tilde P(X, Y) \approx \tilde P(X)\,\tilde
-P(Y)$. So we would expect every count to be close to
-\[
-N[x, y] \approx M \cdot \tilde P(x) \cdot \tilde P(y).
-\]
-If the actual counts are very far from these expected counts, independence is
-unlikely. For the table above:
-\begin{center}
-\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-cell & expected if $X \indep Y$ & observed & $\frac{(\text{obs} - \text{exp})^2}{\text{exp}}$ \\
-\midrule
-$x^0, y^0$ & $100 \cdot 0.51 \cdot 0.48 = 24.48$ & 26 & 0.094 \\
-$x^0, y^1$ & $100 \cdot 0.51 \cdot 0.52 = 26.52$ & 25 & 0.087 \\
-$x^1, y^0$ & $100 \cdot 0.49 \cdot 0.48 = 23.52$ & 22 & 0.098 \\
-$x^1, y^1$ & $100 \cdot 0.49 \cdot 0.52 = 25.48$ & 27 & 0.091 \\
-\bottomrule
-\end{tabular}
-\end{center}
-(The last column is already the ingredient of the test statistic below; it is
-not on the slides.)
-
-\begin{defbox}[title={The $\chi^2$ statistic}]
-\[
-d_{\chi^2}(\dataset) = \sum_{x, y} \frac{\big(N[x, y] - M \cdot \tilde P(x) \cdot \tilde P(y)\big)^2}{M \cdot \tilde P(x) \cdot \tilde P(y)},
-\]
-where $M$ is the size of $\dataset$ and $\tilde P(X)$, $\tilde P(Y)$ are the
-relative frequencies in $\dataset$. It measures how far the observed counts
-deviate from the counts expected under the \emph{null hypothesis} $H_0$: ``$X$
-and $Y$ are independent''.
-\end{defbox}
-
-\begin{thmbox}[title={The $\chi^2$ test for (marginal) independence}, unbreakable]
-Under $H_0$, the population variables are independent. Choose a false
-positive rate $\alpha$ (commonly $0.05$). With sufficiently large expected
-counts and independent observations, the statistic is approximately
-$\chi^2$ with $(\abs{\Val(X)}-1)(\abs{\Val(Y)}-1)$ degrees of freedom.
-Reject $H_0$ when the statistic exceeds the $(1-\alpha)$ quantile $t_{1-\alpha}$.
-\end{thmbox}
-
-\begin{exbox}[title={The test on the table above}]
-$d_{\chi^2} = 0.094 + 0.087 + 0.098 + 0.091 = 0.37$. Two Boolean variables give
-$(2-1)(2-1) = 1$ degree of freedom, and the tabulated threshold for $1-\alpha=0.95$
-is $t_{0.95} = 3.84$. Since $0.37 \ll 3.84$, we cannot reject $H_0$: the data are
-perfectly consistent with independence. (Under independence, a deviation at
-least this large happens in about $54\,\%$ of all datasets of size 100.) Both stories remain possible. These counts give us little reason to discard the independent-coins story.\par\smallskip
-Now imagine the same proportions in 11 times as much data ($M = 1100$). Every
-term grows by the factor 11, so $d_{\chi^2} = 4.07 > 3.84$, and we
-\emph{reject} independence. Same difference, more data --- now it is
-significant. (Not on the slides.)
-\end{exbox}
-
-\paragraph{Conditional independence} The test generalises directly. To check
-whether $X$ and $Y$ are independent given $Z$, the null hypothesis is $P(X, Y, Z) = P(X \given Z)\,P(Y \given Z)\,P(Z)$, and
-\[
-d_{\chi^2}(\dataset) = \sum_{x, y, z} \frac{\big(N[x, y, z] - M \cdot \tilde P(x \given z)\,\tilde P(y \given z)\,\tilde P(z)\big)^2}{M \cdot \tilde P(x \given z)\,\tilde P(y \given z)\,\tilde P(z)} ,
-\]
-which extends to a whole set $\bZ$ of conditioning variables in the obvious
-way. With that we have our oracle: it answers conditional independence
-queries from training data (for discrete variables), with some probability of
-error.
-
-\subsection{From independencies to a graph}
-
-The slides show the graph construction algorithm ``for completeness only'' (it
-is from Koller \& Friedman, chapter 3, and explicitly not needed for the exam).
-The basic message: given an oracle, the algorithm \textsc{Build-PDAG} builds a
-graph structure over $\Xall$ that is consistent with the independencies the
-oracle claims. It works in three stages:
-\begin{enumerate}
-  \item \textsc{Build-PMap-Skeleton}: start with the complete \emph{undirected}
-    graph. For every pair $X_i, X_j$, look for a \emph{witness} set $\mathbf{U}$
-    (small sets first, up to some bound $d$) for which the oracle says $(X_i
-    \indep X_j \given \mathbf{U})$. If one is found, remove the edge $X_i -
-    X_j$ and remember $\mathbf{U}$. The result is the skeleton: which pairs are
-    directly connected.
-  \item \textsc{Mark-Immoralities}: wherever $X_i - X_j - X_k$ with $X_i$ and
-    $X_k$ not adjacent, and $X_j$ is \emph{not} in the witness set that
-    separated $X_i$ and $X_k$, orient the edges as $X_i \to X_j \leftarrow X_k$.
-    (Koller \& Friedman call such a v-structure an \emph{immorality}: two
-    parents that are ``not married''.) The reason: in a chain or a fork
-    through $X_j$ we \emph{need} $X_j$ to separate $X_i$ and $X_k$; in a
-    v-structure, observing $X_j$ would \emph{create} a dependence (explaining
-    away, \cref{sec:reasoning-patterns}), so $X_j$ cannot be part of the
-    separating set.
-  \item Orient as many of the remaining edges as possible with a few rules
-    that avoid creating new v-structures or cycles.
-\end{enumerate}
-The output is a \emph{partially directed} graph (PDAG): some edges stay
-undirected, because the data simply cannot tell their direction. Under certain
-assumptions the algorithm needs only a polynomial number of oracle queries, each
-involving only a bounded number of variables.
+\paragraph{From independencies to a graph} The algorithm \textsc{Build-PDAG}
+(shown on the slides ``for completeness only'') removes the edge between two
+variables as soon as some set of other variables separates them, then orients
+v-structures (``immoralities'') and as many further edges as possible. The
+result is a \emph{partially directed} graph, because some directions cannot be
+decided from data:
 
 \begin{intbox}[title={Why the direction of some edges cannot be learned}, unbreakable]
 The chain $A \to B \to C$, the reversed chain $A \leftarrow B \leftarrow C$ and
@@ -6504,20 +5845,9 @@ first thing to orient, and why the rest may stay undecided. (Background, not on
 the slides; the same effect will show up in score-based search below.)
 \end{intbox}
 
-\paragraph{Points to note}
-\begin{itemize}
-  \item Learning the structure is necessarily expensive: many queries to the
-    oracle.
-  \item Independence decisions based on a limited training set are
-    unreliable. At $\alpha=0.05$, roughly five out of 100 tests of
-    \emph{true} null hypotheses reject by chance under the test assumptions.
-    The rate of missed dependencies also depends on effect size and sample size.
-  \item Wrong local decisions in \textsc{Build-PDAG} can proliferate (a wrongly
-    removed edge changes the witness sets and orientations of its neighbours)
-    and lead to a poor graph.
-\end{itemize}
-More robust are \emph{score-and-search} methods, which judge a whole structure
-at once instead of a chain of individual yes/no decisions.
+Independence decisions from limited data are unreliable, and wrong local
+decisions can proliferate through the graph. More robust are
+\emph{score-and-search} methods, which judge a whole structure at once.
 
 % ----------------------------------------------------------
 \section{Score-Based Structure Learning I: Scoring Structures}
@@ -6536,7 +5866,7 @@ So we need a \emph{scoring function} and a \emph{search algorithm}. The goal is
 still that the model reflects the true (in)dependencies of the domain --- that
 is what avoids overfitting. The plan of the next pages: start with the
 intuitive maximum-likelihood score, find that it overfits badly, take a closer
-look at overfitting avoidance via \emph{regularisation} (two excursions into
+look at overfitting avoidance via \emph{regularisation} (an excursion into
 regression), and arrive at a regularised score that falls out of Bayesian
 reasoning: the \emph{BIC score}. Then, in \cref{sec:structure-search}, the
 search.
@@ -6623,46 +5953,22 @@ $\binom{5}{2} = 10$ possible edges. We need a
 mechanism that avoids overfitting and forces the learner to prefer simpler
 structures --- even at the expense of a lower likelihood.
 
-\subsection{Excursus 1: overfitting and regularisation}
+\subsection{Excursus: overfitting and regularisation in regression}
 \label{sec:regularisation}
 
 The lecture takes a detour through a very simple learning task: predicting the
-price of a house from some of its features --- size, number of bedrooms,
-floors, age, kitchen size, \ldots, average income in the neighbourhood. This is
-\emph{regression}: given a training set $\dataset = \{(\bx_1, y_1), \ldots,
-(\bx_M, y_M)\}$ of houses (feature vectors $\bx_i$) with known prices $y_i$,
-learn a function $y = f_{\params}(x_1, \ldots, x_n)$. Common choices are a
-linear function
-\[
-y = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \cdots + \theta_n x_n
-\]
-or, more generally, a polynomial with terms like $x_1^2$ or $x_1 x_2$. Good
-parameters are those that minimise the \emph{mean squared error} (MSE) on the
-training set:
-\[
-\hat\params = \argmin_{\params} \mathrm{MSE}(\params : \dataset)
-= \argmin_{\params} \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(\bx_i) - y_i\big)^2 .
-\]
-(The example and the pictures on the slides are from a video lecture by Andrew
-Ng; the numbers below are made up.)
+price of a house from its features (size, bedrooms, age, \ldots). This is
+\emph{regression}: from training pairs $(\bx_i, y_i)$, learn a function
+$y = f_{\params}(\bx)$, for example a polynomial, by minimising the mean
+squared error $\frac{1}{M}\sum_i (f_{\params}(\bx_i) - y_i)^2$. (The example is
+from a video lecture by Andrew Ng; the numbers below are made up.)
 
-\paragraph{Under- and overfitting} Simplest scenario: one feature $x$, the size
-in m$^2$, and five houses. \Cref{fig:regression-fits} fits polynomials of
-degree 1, 2 and 4.
-\begin{itemize}
-  \item The straight line \textbf{underfits}: it does not represent the training
-    data well. It has high \emph{bias} --- the model firmly ``believes'' that
-    the relationship between size and price is linear, even though the data say
-    otherwise. Consequence: a large error on the training set, and probably on
-    new data too.
-  \item The degree-4 polynomial \textbf{overfits}: with five parameters it can
-    go exactly through all five points (training error zero), and it does so
-    with wild swings in between. It has high \emph{variance}: change one house
-    slightly, and the curve changes drastically. Consequence: poor
-    generalisation --- look at what it predicts for a 210\,m$^2$ house.
-  \item The quadratic is ``somehow just right''.
-\end{itemize}
-These are the two faces of \cref{sec:bias-variance}, now in pictures.
+With one feature (size) and five houses (\cref{fig:regression-fits}), the
+straight line \textbf{underfits} (high \emph{bias}: it insists on a linear
+relationship), the degree-4 polynomial \textbf{overfits} (it passes through
+all five points with wild swings in between --- high \emph{variance}), and the
+quadratic is ``somehow just right''. These are the two faces of
+\cref{sec:bias-variance}, now in pictures.
 
 \begin{figure}[htbp]
 \centering
@@ -6673,128 +5979,23 @@ useless between and beyond the data points.}
 \label{fig:regression-fits}
 \end{figure}
 
-\paragraph{Controlling overfitting via regularisation} The basic idea: permit a
-large class of possibly complex models (because we do not know a priori what
-the right complexity is), but \emph{punish} complex models by putting a penalty
-on the size of the parameters. A first, too simple solution: put a big penalty
-on the coefficients $\theta_3, \theta_4$ of the high-order terms $x^3$ and $x^4$,
-i.e.\ change the objective (to be minimised) from
-\[
-E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(x_i) - y_i\big)^2
-\quad\text{to}\quad
-E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(x_i) - y_i\big)^2 + 1000\,\theta_3^2 + 1000\,\theta_4^2 .
-\]
-Now large $\theta_3$ or $\theta_4$ cost far more than they could ever save in
-squared error. The optimiser keeps them tiny ($\theta_3, \theta_4 \approx 0$),
-and the result is ``almost'' a polynomial of degree 2, with only small
-contributions from $x^3$ and $x^4$ (\cref{fig:regression-reg}a).
-
-\paragraph{The general approach} Usually we do not know which parameters should
-be small. With many features, even a linear function can overfit by relying on
-irrelevant features --- and we do not know which features are the irrelevant
-ones. So we penalise \emph{all} parameters for large values:
+\paragraph{Regularisation} Permit complex models, but \emph{punish}
+complexity by a penalty on the size of the parameters:
 \[
 E(\params : \dataset) = \frac{1}{M} \sum_{i=1}^{M} \big(f_{\params}(\bx_i) - y_i\big)^2
 + \lambda \sum_{j=1}^{n} \theta_j^2 .
 \]
-$\lambda \sum_j \theta_j^2$ is the \emph{regularisation term} and $\lambda$ the
-\emph{regularisation parameter}. $\lambda$ controls the trade-off between fit on
-the training data and complexity of the model. (The constant $\theta_0$ is not
-penalised: it only sets the overall level.)
+The regularisation parameter $\lambda$ sets the trade-off between fit and
+complexity: the model can afford large parameters only where they reduce the
+error a lot. For huge $\lambda$ all $\theta_j \approx 0$ and the model predicts
+the average price for every house --- extreme underfitting.
 
-\begin{intbox}[title={Why punishing large parameters gives simpler models}, unbreakable]
-Think of $\lambda$ as a budget constraint. The model can afford only a few
-large parameter values, unless the reduction in error is very large. But the
-optimiser is free to choose \emph{which} parameters to keep large. The result
-is a model that is complex where complexity pays off in reduced error, while
-dimensions without a big benefit are suppressed.\par\smallskip
-Extreme case: make $\lambda$ huge, say $10^{10}$. Then all $\theta_1, \ldots,
-\theta_n$ are forced to $\approx 0$, and what is left is $y = \theta_0$: the
-model predicts the average price of the training set for every house ---
-extreme underfitting. \Cref{fig:regression-reg}b shows the whole range.
-\end{intbox}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/regression-regularisation.png}
-\caption{Regularising the degree-4 polynomial of \cref{fig:regression-fits}.
-(a) The slides' trick: punishing only $\theta_3$ and $\theta_4$ gives (almost)
-the quadratic. (b) A penalty on all parameters: as $\lambda$ grows, the curve
-becomes smoother, and for huge $\lambda$ only the mean price (261) is left.
-Training MSE (in (1000\,EUR)$^2$): 0, 330, 547 and 3944 for $\lambda = 0,
-0.001, 0.1, 10^{10}$ --- we deliberately pay with training error for
-simplicity. Sizes were rescaled to units of 100\,m$^2$ for the fit.}
-\label{fig:regression-reg}
-\end{figure}
-
-\subsection{Excursus 2: linear regression as a probabilistic model}
-
-Does adding $\lambda \sum_j \theta_j^2$ look like a hack? It is not. If we
-formulate linear regression as a probabilistic model and estimate its
-parameters the Bayesian way (MAP, \cref{sec:bayes-estimation}) with a Gaussian
-prior, both the squared error \emph{and} the penalty fall out automatically.
-The slides add that this kind of ``linear Gaussian'' dependency is the
-building block of the Kalman filter --- which is not covered this year, so here
-it is simply a nice example of where regularisation comes from.
-
-\paragraph{The model} Linear regression assumes that the target $Y$ is a linear
-function of the features, plus random deviations (noise) that are normally
-distributed with mean 0 and a fixed variance $\sigma^2$:
-\[
-y = \weights\T \bx + b + \epsilon, \qquad \epsilon \sim \Normal(0, \sigma^2).
-\]
-The deviations are symmetric, become exponentially less likely with distance
-from the line, and their variance is the same everywhere, independent of $\bx$
-(\emph{homoscedasticity}). Equivalently,
-\[
-p(y \given \bx;\ \weights, b, \sigma^2) = \Normal(\weights\T \bx + b,\ \sigma^2):
-\]
-for each $\bx$, the output is a random variable, normally distributed around a
-mean that is a linear function of the input. This is precisely the
-\emph{linear Gaussian model} of \cref{sec:bn-continuous} (with $\beta_0 = b$
-and $\bm\beta = \weights$, see \cref{fig:linear-gaussian}) --- a conditional
-probabilistic model, so we can write down a likelihood.
-
-\paragraph{MAP estimation} Given $\dataset = \{(\bx_i, y_i)\}$ with
-$|\dataset| = M$, find the parameters $\params = (\weights, b)$ with the
-highest posterior probability. (An estimate of $\sigma^2$ then follows from the
-fitted line and the data.) The denominator of Bayes' rule does not depend on
-$\params$:
-\[
-\params_{\text{MAP}} = \argmax_{\params} p(\params \given \dataset)
-= \argmax_{\params} \frac{p(\dataset \given \params)\, p(\params)}{p(\dataset)}
-= \argmax_{\params} p(\dataset \given \params)\, p(\params).
-\]
-\begin{enumerate}
-  \item \textbf{Likelihood} --- the examples are i.i.d., each contributes one
-    Gaussian density:
-    \[
-    p(\dataset \given \params) = \prod_{i=1}^{M} p(y_i \given \bx_i; \params)
-    = \prod_{i=1}^{M} \frac{1}{\sqrt{2\pi\sigma^2}}\,
-      e^{-\frac{(y_i - (\weights\T \bx_i + b))^2}{2\sigma^2}} .
-    \]
-  \item \textbf{Prior} --- we prefer small parameters and want to control how
-    large they can get. Natural choice: a normal distribution around zero with
-    a fixed variance $\tau^2$, for every parameter. A small $\tau^2$ expresses a
-    strong preference for small values:
-    \[
-    p(\theta) = \Normal(0, \tau^2) = \frac{1}{\sqrt{2\pi\tau^2}}\, e^{-\frac{(\theta - 0)^2}{2\tau^2}} .
-    \]
-    (The Gaussian is also the conjugate prior for a Gaussian likelihood,
-    \cref{sec:bayes-estimation}.)
-\end{enumerate}
-Now take the logarithm (it does not move the maximum) and simplify each part:
-\begin{align*}
-\log p(\dataset \given \params)
-&= \sum_{i=1}^{M} \Big[ \log \frac{1}{\sqrt{2\pi\sigma^2}} - \frac{(y_i - (\weights\T \bx_i + b))^2}{2\sigma^2} \Big]
- = C_1 - C_2 \sum_{i=1}^{M} \big(y_i - (\weights\T \bx_i + b)\big)^2, \\
-\log p(\params)
-&= \sum_{j} \Big[ \log \frac{1}{\sqrt{2\pi\tau^2}} - \frac{\theta_j^2}{2\tau^2} \Big]
- = C_3 - C_4 \sum_{j} \theta_j^2 ,
-\end{align*}
-with constants $C_2 = \frac{1}{2\sigma^2}$ and $C_4 = \frac{1}{2\tau^2}$ (and $C_1$,
-$C_3$ that do not depend on $\params$). Putting it together, and turning
-``maximise $-\ldots$'' into ``minimise'' after dividing by $C_2$:
+\paragraph{Where the penalty comes from} It is not a hack. Model linear
+regression probabilistically, $y = \weights\T \bx + b + \epsilon$ with Gaussian
+noise $\epsilon \sim \Normal(0, \sigma^2)$ --- the linear Gaussian model of
+\cref{sec:bn-continuous} --- and put a Gaussian prior $\Normal(0, \tau^2)$ on
+every parameter. Taking the logarithm of likelihood times prior, the Gaussian
+noise turns into the squared error and the Gaussian prior into the penalty:
 
 \begin{thmbox}[title={MAP with a Gaussian prior = least squares + L2 penalty}, unbreakable]
 \[
@@ -6807,23 +6008,13 @@ Finding the parameters with the highest posterior probability means minimising
 a weighted sum of the squared error and the sum of squared parameter values.
 \end{thmbox}
 
-So the squared-error loss is what Gaussian noise implies, and the L2 penalty is
-what a Gaussian prior implies. The regularisation strength $\lambda$
-corresponds to $\sigma^2 / \tau^2$: a small prior variance $\tau^2$ (strong
-preference for small values) means a large penalty. Without the prior (or with
-$\tau^2 \to \infty$) we are back at maximum likelihood = plain least squares
---- the same ML/MAP relation as for the thumbtack in
-\cref{sec:bayes-estimation}.
-
-\begin{defbox}[title={Regularisation}]
-In statistics and machine learning, \emph{regularisation} denotes methods that
-try to prevent overfitting, typically by introducing a penalty for model
-complexity into the objective function that is optimised. Complexity is usually
-related to the number and/or size of the model parameters. Often the
-regularisation term arises naturally from a probabilistic or
-information-theoretic formulation of the problem --- as in the linear
-regression case.
-\end{defbox}
+A small prior variance $\tau^2$ (strong preference for small values) means a
+large penalty; with $\tau^2 \to \infty$ we are back at maximum likelihood ---
+the same ML/MAP relation as for the thumbtack in
+\cref{sec:bayes-estimation}. In general, \emph{regularisation} means
+preventing overfitting by adding a penalty for model complexity to the
+objective, and such a penalty often falls out of a probabilistic formulation.
+The BIC score is the version of this idea for network structures.
 
 \subsection{The Bayesian Information Criterion (BIC)}
 \label{sec:bic}
@@ -7022,13 +6213,10 @@ of $X_i$ does not depend on what we choose for the other variables. Choosing
 each variable's parents separately therefore gives the best network in
 $\mathcal{S}_\prec$ --- exactly, not just approximately.
 
-\paragraph{How many families do we score?} In position $i$ there are
-$i-1$ possible parents. With a limit of $k$ parents we score
-$\sum_{j=0}^{\min(k,i-1)}\binom{i-1}{j}$ sets for this node, including
-the empty set. With $N=20$ and $k=3$, the final node has
-$1+19+171+969=1160$ choices, down from $2^{19}=524{,}288$. Summing over
-all 20 nodes gives 6195 family evaluations. For fixed $k$ the total count
-grows as $O(N^{k+1})$, before the cost of fitting each family.
+\paragraph{How many families do we score?} With at most $k$ parents per node,
+only parent sets of size $\le k$ among the earlier variables are tried: for
+$N = 20$ and $k = 3$ that is 6195 family evaluations in total instead of
+millions, and the count grows only polynomially, as $O(N^{k+1})$.
 
 \paragraph{But} $\mathcal{S}_\prec$ is only a tiny fraction of all
 structures: an \emph{extremely high bias}. A good ordering is hard to choose
@@ -7184,19 +6372,13 @@ step & run A (tie broken as $L \to G$) & run B (tie broken as $G \to L$) \\
 \end{tabular}
 \end{center}
 Run B finds the true network in four steps. Run A also stops --- no single
-addition, deletion or reversal improves the score --- but at a
-\emph{local} optimum: 6 edges, 20 parameters, BIC $-2834.5$ instead of
-$-2819.7$. What went wrong? Once $G$ has the parent $L$, making $I$ a parent of
-$G$ is less attractive: the CPD of $G$ would double in size, and $L$ already
-explains part of $G$. Its gain drops from $+135.8$ (run B, step 3) to $+66.3$ ---
-less than the $+75.3$ of $G \to S$. So the search wires the remaining
-dependencies ``the other way round''. Getting from there to the true network would take several
-steps at once, and a greedy search has no improving first move.\par\smallskip
-\textbf{Random restarts} are the standard remedy. Starting from 20 random
-graphs, hill climbing ended at 9 distinct terminal scores; 5 of the 20 runs
-reached the best score $-2819.7$ --- all five with the true network, except
-that the edge between $I$ and $S$ pointed the other way ($S \to I$), which
-scores exactly the same. Keep the best of all runs.
+addition, deletion or reversal improves the score --- but at a \emph{local}
+optimum with 6 edges, 20 parameters and BIC $-2834.5$ instead of $-2819.7$.
+Once $G$ has the parent $L$, adding $I$ as a second parent of $G$ is less
+attractive (the CPD of $G$ would double, and $L$ already explains part of
+$G$), so the search wires the remaining dependencies the other way round.\par\smallskip
+\textbf{Random restarts} are the standard remedy: of 20 hill-climbing runs from
+random graphs, 5 reached the best score $-2819.7$. Keep the best of all runs.
 \end{exbox}
 
 \begin{notebox}[title={Score-equivalent structures}]
@@ -7211,75 +6393,18 @@ graph up to such equivalent variants. v-structures such as $D \to G
 \subsection{Making the search efficient: decomposability and caching}
 \label{sec:search-efficiency}
 
-\textit{(Not exam material in WS 2026.)}
-
-Computing the score of a candidate structure is expensive, and it dominates the
-search: each evaluation requires ML estimates $\hat\params$, i.e.\ a pass
-through the entire training set to collect counts. Two tricks make this
-feasible.
-
-\begin{defbox}[title={Decomposable score}]
-A structure scoring function is \emph{decomposable} if the score of a structure
-$\mathcal{G}$ can be written as
+\textit{(Not exam material in WS 2026.)} Scoring a candidate is expensive: it
+needs ML estimates, i.e.\ a pass through the data. But the ML and the BIC score
+are \emph{decomposable}: a sum of one \emph{family score} per variable and its
+parents,
 \[
-\mathrm{score}(\mathcal{G} : \dataset) = \sum_i \mathrm{FamScore}\big(X_i \given \Pa_{\mathcal{G}}(X_i) : \dataset\big),
+\mathrm{score}(\mathcal{G} : \dataset) = \sum_i \mathrm{FamScore}\big(X_i \given \Pa_{\mathcal{G}}(X_i) : \dataset\big)
 \]
-where the \emph{family score} $\mathrm{FamScore}(X \given \mathbf{U} : \dataset)$
-measures how well the set $\mathbf{U}$ serves as parents of $X$ in the data.
-\end{defbox}
-
-The likelihood score is decomposable: this is the decomposition of the
-likelihood that made ML parameter learning ``one counting problem per CPD''
-(\cref{sec:ml-estimation}),
-\[
-\mathrm{score}_L(\mathcal{G} : \dataset) = \ell(\hat\params_{\mathcal{G}} : \dataset)
-= \log \prod_i L(\hat\params_{X_i \given \Pa(X_i)} : \dataset)
-= \sum_i \underbrace{\log L(\hat\params_{X_i \given \Pa(X_i)} : \dataset)}_{\mathrm{FamScore}(X_i \given \Pa(X_i) : \dataset)} .
-\]
-The BIC score is decomposable, too, because $\mathrm{Dim}[\mathcal{G}]$ is also
-a sum over the families.
-
-\paragraph{Exploiting decomposability} In local search, we only care about the
-\emph{improvement} $\delta(\mathcal{G} : o) = \mathrm{score}(o(\mathcal{G}) :
-\dataset) - \mathrm{score}(\mathcal{G} : \dataset)$ brought by one operator
-$o$. With a decomposable score, it depends only on the families that $o$
-changes:
-\begin{align*}
-\text{add } Y \to X: \quad & \delta = \mathrm{FamScore}(X \given \Pa(X) \cup \{Y\}) - \mathrm{FamScore}(X \given \Pa(X)),\\
-\text{delete } Y \to X: \quad & \delta = \mathrm{FamScore}(X \given \Pa(X) - \{Y\}) - \mathrm{FamScore}(X \given \Pa(X)),\\
-\text{reverse } Y \to X: \quad & \delta = \mathrm{FamScore}(Y \given \Pa(Y) \cup \{X\}) + \mathrm{FamScore}(X \given \Pa(X) - \{Y\}) \\
- & \phantom{\delta = {}} - \mathrm{FamScore}(Y \given \Pa(Y)) - \mathrm{FamScore}(X \given \Pa(X)).
-\end{align*}
-\paragraph{Caching} The gain of an operator on a variable $X_i$ with parents
-$\Pa(X_i)$ does not depend on the other variables and their parents. So we can
-cache $\delta$ for each operator, $X_i$, $\Pa(X_i)$ and $Y$, and look it up when
-the same situation occurs again. (The hill-climbing example above computes
-exactly these family scores.)
-
-\paragraph{General conclusion} Score- and search-based structure learning is
-computationally feasible. It will end up in a local optimum, and thus does not
-always give a good picture of the true domain structure --- but the result may
-still be a good approximation of the hidden distribution $P^*$.
-
-% ----------------------------------------------------------
-\section{Outlook: Bayesian Model Averaging over Structures}
-\label{sec:structure-bma}
-% ----------------------------------------------------------
-
-\emph{Outside the WS 2026 exam scope.} Suppose two graphs explain the training records
-almost equally well but disagree about the next case. Bayesian model averaging
-gives each graph a vote. As in \cref{sec:bayes-estimation}, the prior and the
-evidence determine how much each vote counts:
-\[
-P(\mathcal{G}\given\dataset)
-  =\frac{P(\dataset\given\mathcal{G})P(\mathcal{G})}{P(\dataset)},
-\qquad
-P(\bx\given\dataset)
-  =\sum_{\mathcal{G}}P(\bx\given\mathcal{G},\dataset)\,P(\mathcal{G}\given\dataset).
-\]
-The first equation assigns the weights. The second averages the predictions
-for $\bx$. Even in a fixed order of $N$ variables there are $2^{N(N-1)/2}$
-ways to choose forward edges. This is why searching for one good graph is attractive.
+(the same decomposition that made ML parameter learning ``one counting problem
+per CPD'', \cref{sec:ml-estimation}). So an operator changes only the one or
+two family scores it touches, and these gains can be cached and reused. Local
+search thereby becomes feasible; it still ends in a local optimum, which may
+nevertheless approximate $P^*$ well.
 
 % ----------------------------------------------------------
 \section{Chapter Checklist}
@@ -7294,30 +6419,22 @@ Use the revision lists on slides 05/19, 05a/39 and 05b/70 to check your answers.
   \item \textbf{Fitting parameters (05a).} Compute ML estimates for discrete
     distributions and Gaussians. For a fully observed BN, fit each CPD row
     using the cases with those parent values. Explain data fragmentation
-    and what a pseudocount does to a sparse or empty row.
+    and what a pseudocount does: a row with two observations, both false,
+    gets $0$ from ML and $1/4$ with one pseudocount per outcome; an empty
+    row is undefined under ML and gets $1/2$
+    (\cref{sec:smoothing,sec:bayes-estimation}).
   \item \textbf{Bayesian estimation (05a).} Explain why a prior helps,
     what makes it conjugate and what the MAP estimate and posterior mean
-    each represent. \emph{Slide 39 says the exam requires understanding
-    these Bayesian concepts. Memorising their detailed formulas is
-    unnecessary.} The ML calculations above are a separate learning objective.
+    each represent (slide 39: understand the concepts; the detailed formulas
+    need not be memorised).
   \item \textbf{Scoring structures (05b).} Distinguish constraint-based
     and score-based learning. Explain the idea of a $\chi^2$ independence
     test, why regularisation matters, and how BIC balances the cost of
-    encoding the model and the data (the slide's \emph{minimum message length}
-    intuition). \Cref{sec:structure-learning} identifies the
-    detailed slides marked \emph{Ignore for Exam}.
-  \item \textbf{Searching structures (05b).} Compare building a graph from
-    independence tests, searching all allowed families in a fixed node order
-    and searching DAGs by local edge additions, deletions and reversals.
-    Why can local search stop short of the best graph?
+    encoding the model and the data (\emph{minimum message length}).
+  \item \textbf{Searching structures (05b).} Compare complete search in a
+    fixed node order with local search by edge additions, deletions and
+    reversals. Why can local search stop short of the best graph?
 \end{itemize}
-
-\paragraph{Two zeros with different stories.}
-One binary CPD row has two observations, both false. Another has none.
-What does ML say about the chance of true? The first estimate is zero.
-In the empty row every probability fits equally well. Add one pseudocount
-per outcome and the estimates become $1/4$ and $1/2$
-(\cref{sec:smoothing,sec:bayes-estimation}).
 
 % ==========================================================
 %  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9, slide set 6)

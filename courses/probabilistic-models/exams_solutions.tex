@@ -1,0 +1,889 @@
+% Compile with latexmk -pdf exams_solutions.tex.
+% Questions, diagrams and the document layout come from exams.tex.
+% Each block is keyed by the question number printed in both editions.
+\newcommand{\solutionfor}[2]{%
+  \expandafter\def\csname solution@#1\endcsname{#2}}
+
+
+% Probability and distributions
+
+% Q1 — Who studied and who passed?
+\solutionfor{1}{%
+  \stepanswer{1}{Add the two entries in the second column. $P(\neg s)=.1+.2=\mathbf{.3}$.}
+  \stepanswer{2}{Among the students who did not study, the larger share is $.2/.3=\mathbf{2/3}$.}
+  \stepanswer{3}{The larger entry in the pass row is $.5$. Its column is $s$, so the answer is \textbf{true}.}
+  \stepanswer{4}{Sum the fail row to get $P(\neg p)=.2+.2=\mathbf{.4}$.}
+  \stepanswer{5}{The maximum in part 2 occurs in the fail row. The value of $P$ there is \textbf{false}.}
+  \stepanswer{6}{Divide the fail row by $.4$ to get $P(S\mid\neg p)=\mathbf{(.5,.5)}$.}
+  \stepanswer{7}{Divide the columns by $.7$ and $.3$ to obtain $P(P\mid S)=\left(\begin{smallmatrix}5/7&1/3\\2/7&2/3\end{smallmatrix}\right)$. Each column sums to one.}
+}
+
+% Q2 — Marginals, densities and likelihoods
+\solutionfor{2}{%
+  \yes{a}{A zero marginal forces every nonnegative entry in the corresponding row or column to be zero.}
+  \no{b}{Both distributions sum to one. If every entry fell, the conditional would sum to less than one.}
+  \no{c}{A uniform distribution on $[0,.2]$ has density $5$ throughout that interval.}
+  \yes{d}{The marginal $P(x)=\sum_y P(x,y)$ includes the cell in question, and all terms are nonnegative.}
+  \yes{e}{Dividing the nonnegative likelihood by its finite, positive integral gives total area one.}
+  \no{f}{Independence gives $P(X,Y)=P(X)P(Y)$. The proposed equality drops the factor for $Y$.}
+}
+
+% Q3 — What makes a Bayesian network valid?
+\solutionfor{3}{%
+  \no{a}{Every finite DAG has a root. Following parents forever would otherwise force a cycle.}
+  \no{b}{The chain rule always holds. Independence lets us shorten the conditioning sets.}
+  \yes{c}{The product $P(X)P(Y)$ is the same in either order.}
+  \no{d}{Even an isolated node $X$ contributes its marginal $P(x)$ to each complete assignment.}
+  \yes{e}{In topological order the tables need $1,2,4,\ldots,2^{N-1}$ free entries, summing to $2^N-1$.}
+  \no{f}{Both $X\to Y$ and $Y\to X$ can represent any joint distribution of two discrete variables.}
+  \no{g}{Summing out an isolated variable removes its factor. The full joint still includes it.}
+}
+
+% Q4 — Weather reports
+\solutionfor{4}{%
+  \stepanswer{1}{$D,W,H,T$ give \textbf{4 axes} with $7\cdot3\cdot2\cdot2=\mathbf{84}$ entries.}
+  \stepanswer{2}{Fixing temperature and day leaves $W,H$, hence \textbf{2 axes} and $3\cdot2=\mathbf{6}$ entries.}
+  \stepanswer{3}{With Saturday fixed, $T,H$ give \textbf{2 axes} and $2\cdot2=\mathbf{4}$ entries.}
+  \stepanswer{4}{Only weather varies, giving \textbf{1 axis} with \textbf{3 entries}.}
+  \stepanswer{5}{The two independent blocks need $(3\cdot2\cdot2-1)+(7-1)=\mathbf{17}$ parameters.}
+  \stepanswer{6}{In chain order the four tables need $6+7\cdot2+3\cdot1+2\cdot1=\mathbf{25}$ parameters.}
+}
+
+% Q5 — Working from home
+\solutionfor{5}{%
+  \stepanswer{1}{Work and sunshine give \textbf{2 axes} with $3\cdot2=\mathbf{6}$ entries.}
+  \stepanswer{2}{Fixing mood and work leaves \textbf{1 axis} for the \textbf{7} days.}
+  \stepanswer{3}{All four variables vary. Their \textbf{4 axes} hold $7\cdot3\cdot3\cdot2=\mathbf{126}$ entries.}
+  \stepanswer{4}{Moving mood across the conditioning bar still leaves \textbf{4 axes} and \textbf{126 entries}.}
+  \stepanswer{5}{The independent blocks use $(3\cdot2\cdot3-1)+(7-1)=\mathbf{23}$ parameters.}
+  \stepanswer{6}{In the chain, count one free distribution per parent value. $6+7+2\cdot2+3\cdot2=\mathbf{23}$.}
+}
+
+% Q6 — The lawn as an unrestricted table
+\solutionfor{6}{%
+  \stepanswer{1}{$\mathbf{(2,4,3)}$. Four cells describe $C,W$, with one constraint on their sum.}
+  \stepanswer{2}{$\mathbf{(1,2,1)}$. Once $P(w)$ is known, $P(\neg w)=1-P(w)$.}
+  \stepanswer{3}{$\mathbf{(4,16,14)}$. Each value of $W$ gives a separate eight-cell distribution, so $2(8-1)=14$ entries are free.}
+  \stepanswer{4}{$\mathbf{(2,4,2)}$. For each of the two values of $C$, one probability fixes the other.}
+  \stepanswer{5}{$\mathbf{(2,4,3)}$. The four pairs of rain and sprinkler values share one normalisation constraint.}
+}
+
+% Bayesian networks and independence
+
+% Q7 — Which expressions give the joint?
+\solutionfor{7}{%
+  \yes{a}{Every feature has $C$ as its only parent, so multiply its conditional by the other factors and the root prior.}
+  \yes{b}{Treat all features as one vector and apply the product rule to $C$ and that vector.}
+  \no{c}{This is $P(\mathbf F\mid C)$. The joint also needs the prior $P(C)$.}
+  \no{d}{Each factor predicts the class from a feature. The joint needs the probability of each feature given the class.}
+  \no{e}{The features can depend on $C$. Replacing their conditionals by their marginals erases that dependence.}
+  \yes{f}{This is the full chain rule in the order $C,F_1,\ldots,F_n$. The earlier features are redundant given $C$.}
+}
+
+% Q8 — Five more candidates
+\solutionfor{8}{%
+  \no{a}{Adding the feature probabilities counts separate events. The joint requires all feature values simultaneously.}
+  \yes{b}{Reordering the arguments leaves the same joint event.}
+  \no{c}{The expression omits the class and assumes a chain of features.}
+  \no{d}{This assigns a second probability to the class and leaves the feature vector without its likelihood.}
+  \no{e}{Each chain factor loses the direct dependence on $C$ allowed by the star.}
+}
+
+% Q9 — What does observing the centre change?
+\solutionfor{9}{%
+  \yes{a}{Observing the middle of $F_i\leftarrow C\to F_j$ blocks the only path between the features.}
+  \yes{b}{An unknown class can raise the probability of two features together.}
+  \no{c}{For instance, setting both features equal to a fair class makes them perfectly correlated.}
+  \yes{d}{The possible values of $C$ are mutually exclusive and exhaustive.}
+  \par \textbf{Bonus.} In \textbf{naive Bayes}, the features are independent given the class.\par
+}
+
+% Q10 — How expensive is reversal?
+\solutionfor{10}{%
+  \no{a}{The old tables describe $P(F_i\mid C)$. Reversal requires $P(F_i)$ and a new table for $C$.}
+  \no{b}{With $n=3$ the proposed expression gives $18$, while the reversed graph needs $3+8=11$.}
+  \no{c}{The direct edge $C\to F_2$ remains open when we observe $F_1$.}
+  \no{d}{A cycle would require a return path from $F_2$ to $F_1$. Both were leaves before the edit.}
+  \yes{e}{The deleted arrow was the only edge touching $F_1$.}
+  \yes{f}{The $n$ roots use one probability each. The table for $C$ needs $2^n$ more.}
+  \no{g}{One feature table shrinks from two free probabilities to one. The total falls from $1+2n$ to $2n$.}
+  \yes{h}{Adding a Boolean parent doubles the row count for $F_2$ from two to four.}
+}
+
+% Q11 — Fitting the star
+\solutionfor{11}{%
+  \no{a}{Each complete case records the class as well as all $n$ features, for $n+1$ values.}
+  \yes{b}{Estimating $P(F_i\mid C)$ uses only the counts of pairs $(F_i,C)$.}
+  \no{c}{The rows for $C=\mathrm{true}$ have a zero denominator. Every choice for those rows fits equally well.}
+  \no{d}{The ML estimate is the fraction of cases with $c$. It equals one only when every case has $c$.}
+}
+
+% Q12 — Three features, one possible cause
+\solutionfor{12}{%
+  \stepanswer{1}{Under $\neg c$ each feature is false with certainty, giving $.5\cdot1^3=\mathbf{.5}$.}
+  \stepanswer{2}{Under $\neg c$ even one true feature is impossible, so the joint probability is \textbf{zero}.}
+  \stepanswer{3}{Both classes can yield three false features. Add the two routes to get $.5+.0625=\mathbf{.5625}$.}
+  \stepanswer{4}{Under $c$ the three failures contribute $.5^3$, giving $.5\cdot.5^3=\mathbf{.0625}$.}
+  \par \textbf{Topological orders}\par
+  \no{A}{The three leaves can trade places, so the order is not unique.}
+  \no{B}{Even the first position after $C$ has three possible occupants.}
+  \no{C}{After choosing the first feature, the two remaining features can still swap.}
+  \yes{D}{The root must come first. The three leaves then give $3!=6$ permutations.}
+  \no{E}{All six leaf permutations are exhausted. A seventh order would need a leaf before its parent.}
+  \no{F}{Doubling six would require a second legal position for $C$, which must precede every leaf.}
+}
+
+% Q13 — Following a path through the root
+\solutionfor{13}{%
+  \no{a}{Even with a fair root, copying $A$ into $B$ and then $D$ gives different predictions for the two root values.}
+  \no{b}{Removing an edge cannot create a directed cycle. It simply makes $E$ a root.}
+  \no{c}{Information can travel from $E$ through $C$ back to $A$.}
+  \yes{d}{Conditioning on $A$ separates the entire $(B,D)$ branch from the $(C,E)$ branch.}
+  \no{e}{The fork $B\leftarrow A\to C$ turns into a collider, changing which paths are open.}
+  \yes{f}{The product rule applies to the marginal joint of $B$ and $C$.}
+  \no{g}{Both branches can depend on $A$. The proposed product treats the branches and root as independent.}
+  \no{h}{Observing $A$ leaves the direct edge $B\to D$ open.}
+  \par \textbf{Independent pairs.} The answer is \textbf{0}. Every pair has an open path when nothing is observed.\par
+}
+
+% Q14 — Which way does information travel?
+\solutionfor{14}{%
+  \stepanswer{1}{\textbf{E}. $P(D,C,E)$ is a joint marginal. There is no evidence to propagate.}
+  \stepanswer{2}{\textbf{B}. Observing $B$ informs its cause $A$. Once $B$ is known, $D$ adds nothing about $A$.}
+  \stepanswer{3}{\textbf{E}. Read $P(A)$ directly from the root table.}
+  \stepanswer{4}{\textbf{D}. Evidence travels up from $C$ to $A$, then prediction goes down to $B$. The 2022 key also accepts \textbf{C}, although this fork has a common cause and the usual intercausal example has a common effect.}
+}
+
+% Q15 — From a uniform joint to a network
+\solutionfor{15}{%
+  \par Each column sums to $.5$. Dividing $.25$ by $.5$ gives $P(Y)=P(X\mid y)=P(X\mid\neg y)=(.5,.5)$.\par
+  \yes{a}{Both rows for $X$ can use the same probabilities, so this arrow permits the uniform joint.}
+  \yes{b}{Exchanging the roles of the two fair variables gives the same four cells.}
+  \no{c}{The two opposing arrows create a directed cycle, which violates the DAG requirement.}
+  \yes{d}{The product of two independent fair probabilities is $.5\cdot.5=.25$ in every cell.}
+}
+
+% Q16 — What does the wet grass tell us?
+\solutionfor{16}{%
+  \no{a}{The common cause $C$ gives an open path $S\leftarrow C\to R$.}
+  \no{b}{The direct edge from rain to wet grass remains open given both $C$ and $S$.}
+  \no{c}{Bayes' rule gives $P(c\mid w)=P(w\mid c)P(c)/P(w)$. The ratio of marginals can differ from one.}
+  \no{d}{With rain known, wet grass can still inform us about clouds through the sprinkler.}
+  \yes{e}{Conditioning on both parents of $W$ blocks the two paths from $C$ to $W$.}
+  \no{f}{Observing the sprinkler can change our belief about clouds and hence about rain.}
+  \no{g}{Knowing cloud cover leaves the direct influence of rain on the grass intact.}
+}
+
+% Q17 — Adding feedback
+\solutionfor{17}{%
+  \no{A}{The new arrow leaves $W$. Its parents are still $S$ and $R$.}
+  \no{B}{Four parent configurations would require two Boolean parents. The edit adds only one.}
+  \no{C}{One parent would give two rows in a DAG. The proposed graph is cyclic.}
+  \yes{D}{Both $C\to S\to W\to C$ and $C\to R\to W\to C$ are directed cycles.}
+  \no{E}{One Boolean parent has two possible values, ruling out three rows.}
+}
+
+% Q18 — Removing every edge
+\solutionfor{18}{%
+  \no{a}{Even an empty graph can answer a query by looking up the relevant marginals.}
+  \yes{b}{Independent marginals miss associations such as rain making wet grass more likely.}
+  \no{c}{With every path removed, evidence at one node has no effect on another.}
+  \no{d}{An empty graph is acyclic and defines a valid factorisation.}
+  \yes{e}{Each of the four Boolean roots needs just its probability of being true.}
+}
+
+% Q19 — Reversing every edge and refitting by ML
+\solutionfor{19}{%
+  \no{a}{A probabilistic arrow alone cannot establish cause and effect.}
+  \no{b}{Reversal moves the collider and restricts a different set of joint distributions.}
+  \no{c}{Reversal gives $S\ind R\mid W$. Observing $W$ can couple $S$ and $R$ in the original graph.}
+  \no{d}{Both predictive and diagnostic queries remain possible with the arrows reversed.}
+}
+
+% Q20 — Can we diagnose the car from the graph?
+\solutionfor{20}{%
+  \no{a}{The starter and oil can have different prior probabilities and different effects on failure to start.}
+  \yes{b}{Every path from $S$ to $D$ runs through the unobserved collider at $X$.}
+  \no{c}{The meter can tell us about $D$, which in turn informs the battery age $A$.}
+  \no{d}{Lights give direct information about $B$ even if one of its causes, $D$, is known.}
+  \yes{e}{The paths to $O$ meet unobserved common effects such as $H$ or $X$. Observing $T,F$ leaves them closed.}
+  \no{f}{$X$ has no children, so we can place it last.}
+  \no{g}{$M$ has no path back to $X$, so $X\to M$ cannot close a cycle.}
+  \yes{h}{The green node $A$ must precede the orange node $D$.}
+  \no{i}{Counting by number of parents gives $7+4\cdot2+4\cdot4+2^5=\mathbf{63}$ free parameters.}
+}
+
+% Q21 — Tests, evidence and samples
+\solutionfor{21}{%
+  \no{a}{The flat battery can affect the lights, oil light and gas gauge together.}
+  \no{b}{Sum over the unknown causes, weighting each assignment by its probability.}
+  \no{c}{The fork $I\leftarrow O\to H$ connects the dipstick to the oil light.}
+  \no{d}{$P(X)$ averages over the tests. With results in hand the query is $P(X\mid A,M,L,H,J,I)$.}
+  \yes{e}{Only observed nodes supply likelihood factors. The diagnoses are sampled, so their weight factors are one.}
+  \no{f}{Clamping six of sixteen nodes leaves ten to sample. Plain forward sampling draws all sixteen.}
+  \yes{g}{With just $X$ observed, the tests are sampled from their own tables and contribute unit weight.}
+  \no{h}{$B$ already has six neighbours in its blanket, two parents and four children, before counting co-parents.}
+}
+
+% Exact inference and sampling
+
+% Q22 — Two cells of the joint
+\solutionfor{22}{%
+  \par \textbf{Rain and wet grass}\par
+  \no{A}{Summing both routes gives the marginal $P(w)$, including wet days without rain.}
+  \no{B}{This uses the prior twice. The second factor should be the chance of wet grass given rain.}
+  \yes{C}{$P(r,w)=P(r)P(w\mid r)=.0001\cdot1$.}
+  \no{D}{Adding these probabilities gives a value above one.}
+  \par \textbf{No rain and dry grass}\par
+  \no{A}{The zero is $P(\neg w\mid r)$. Here the conditioning event is $\neg r$.}
+  \no{B}{A joint cell requires multiplying a prior by a conditional probability.}
+  \no{C}{This is the chance of wet grass without rain.}
+  \yes{D}{The dry probability given no rain is $1-.00005=.99995$, so the joint is $.9999\cdot.99995$.}
+  \par \textbf{Expected count.} The mean number of rainy days is $10{,}000\cdot.0001=\mathbf{1}$.\par
+  \no{a}{Dry grass is common. A zero denominator occurs only when all sampled days are wet.}
+  \begin{center}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Joint event & Wet grass & Dry grass\\
+      \midrule
+      Rain & $\mathbf{.0001\cdot 1}$ & $.0001\cdot 0$\\
+      No rain & $.9999\cdot .00005$ & $\mathbf{.9999\cdot .99995}$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+}
+
+% Q23 — A broken random number generator
+\solutionfor{23}{%
+  \par The generator always picks $\neg r$, then $\neg w$. All 100 rows are identical.\par
+  \stepanswer{1}{$P(r,w)$ has \textbf{0} matches out of 100 because the generator never selects rain.}
+  \stepanswer{2}{$P(\neg r\mid\neg w)=100/100=\mathbf{1}$. Every dry sample also has no rain.}
+  \stepanswer{3}{$P(\neg r,w)=0/100=\mathbf{0}$. No wet day appears.}
+  \stepanswer{4}{$P(w\mid\neg r)=0/100=\mathbf{0}$. All 100 rows enter the denominator.}
+}
+
+% Q24 — How rare is wet grass?
+\solutionfor{24}{%
+  \par \textbf{Rejection.} Every accepted day is dry. Rain forces wet grass, so the estimate is $\mathbf{0}$.\par
+  \par \textbf{Weight.} The only fixed node is the root, so every draw receives $P(\neg r)=\mathbf{.9999}$.\par
+  \no{a}{Given rain, the chance of dry grass is $1-1=0$.}
+  \yes{b}{Bayes' rule gives $P(r\mid w)=P(w\mid r)P(r)/P(w)$, and both routes to $w$ are in the tables.}
+  \par \textbf{Marginals.} $P(w)=.0001\cdot1+.9999\cdot.00005=.000149995$. Taking complements gives $P(W)=(.000149995,.999850005)$ and $P(R)=(.0001,.9999)$.\par
+  \par \emph{The 2023 Moodle review accepts $.0001499995$ for $P(w)$. The table gives the value calculated above.}\par
+}
+
+% Q25 — If the arrows point towards rain
+\solutionfor{25}{%
+  \no{a}{The common cause $W$ can make both mosquitoes and flowers more likely.}
+  \yes{b}{The four tables use $1+2+2+4=9$ free parameters.}
+  \no{c}{Observing both parents $M,F$ blocks every path from $W$ to $R$.}
+  \yes{d}{Reversal gives $R$ one parent and $F$ two. Their combined contribution stays $2+4=6$.}
+  \yes{e}{The chain rule gives a final factor $P(R\mid M,F,W)$, which simplifies to $P(R\mid M,F)$.}
+  \yes{f}{Choose a fair $W$ and set $M=W$ and $F=W$ deterministically.}
+  \no{g}{With the middle nodes unobserved, information from $R$ can travel back to $W$ along either branch.}
+}
+
+% Q26 — No connections left
+\solutionfor{26}{%
+  \yes{a}{The empty graph factors into individual marginals, so $P(M,F)=P(M)P(F)$.}
+  \yes{b}{Conditioning on other nodes cancels their factors between numerator and denominator.}
+  \no{c}{Changing the parameter at a root changes that variable's marginal immediately.}
+}
+
+% Q27 — What is screened off by wet ground?
+\solutionfor{27}{%
+  \no{a}{The open fork $M\leftarrow W\to F$ allows flowers to inform us about mosquitoes.}
+  \no{b}{Knowing $R$ still leaves uncertainty about $W$, so flowers can add information.}
+  \yes{c}{Observing $W$ blocks the only path between the two children.}
+  \no{d}{$F$ is another direct observation about $W$ even when $M$ is known.}
+  \no{e}{Rain has a direct edge to $W$. Observing flowers leaves that edge open.}
+  \no{f}{The chain $R\to W\to M$ lets mosquitoes provide evidence about rain.}
+}
+
+% Q28 — Which factors do you need?
+\solutionfor{28}{%
+  \no{a}{Sum over $M$ first if convenient. Its conditional probabilities add to one for each $W$.}
+  \yes{b}{Both nodes are leaves. Their observations send information back towards the parent $W$.}
+  \yes{c}{Once $W$ is fixed, the table $P(F\mid W)$ already gives the answer.}
+  \yes{d}{The graph gives equality because $F\ind R\mid W$.}
+  \yes{e}{The root table assigns zero mass to rain, so a forward draw always starts with $\neg r$.}
+  \yes{f}{The factors involving $R$ are $P(R)$ and $P(W\mid R)$. The leaf values drop out.}
+  \yes{g}{Every accepted row has $\neg r$. With zero accepted rows the estimate would be undefined.}
+}
+
+% Q29 — Two observations at once
+\solutionfor{29}{%
+  \yes{a}{The weighted ratio converges to the posterior when its denominator has a positive limit.}
+  \par \textbf{Rejections.} Two coins must match. Expect $100(1-1/4)=\mathbf{75}$ rejections.\par
+  \par \textbf{Graph and enumeration.} Only $R\to W$ survives. Varying $R,W$ gives $2^2=\mathbf4$ terms.\par
+  \no{A}{This averages over $W$, even though a Gibbs sweep fixes its current value.}
+  \yes{B}{Given $W$, the leaves drop out. Normalising $P(R)P(W\mid R)$ yields $P(R\mid W)$.}
+  \no{C}{This likelihood omits the prior for $R$.}
+  \no{D}{The prior alone ignores the current value of the child $W$.}
+  \no{E}{This expression both integrates out $W$ and omits the prior for $R$.}
+}
+
+% Q30 — One observation and a separate Gibbs update
+\solutionfor{30}{%
+  \par \textbf{Edges after observing $m$}\par
+  \no{A}{The original graph has only three edges.}
+  \no{B}{One remaining edge would require clamping both leaves.}
+  \no{C}{Three counts the original graph before fixing $M$.}
+  \yes{D}{Delete $W\to M$. The two surviving arrows are $R\to W$ and $W\to F$.}
+  \no{E}{The two arrows into unobserved nodes still supply their sampling distributions.}
+  \no{F}{Fixing a node cannot increase the edge count from three to five.}
+  \par \textbf{Sampling distributions}\par
+  \no{a}{The sampler still uses $P(F\mid W)$ for flowers.}
+  \yes{b}{The sampler fixes $M=m$ instead of drawing a value from $P(M\mid W)$.}
+  \no{c}{Rain is still drawn from its prior.}
+  \no{d}{Wet ground is still drawn conditional on rain.}
+  \par \textbf{Reconstructed Gibbs prompt.} Items 27--29 lack a stem in the scan. These answers assume a separate sweep with $M$ free.\par
+  \no{e}{The marginal averages over $W$, which is fixed in this update.}
+  \no{f}{Multiplying marginals discards the dependence of mosquitoes on wet ground.}
+  \yes{g}{The full conditional simplifies to $P(M\mid W)$ because $M$ is a leaf.}
+}
+
+% Q31 — Counting the survivors
+\solutionfor{31}{%
+  \stepanswer{1}{The last two rows contain five draws with three false features. Three have $c$ and two have $\neg c$, giving $(3/5,2/5)$.}
+  \stepanswer{2}{Every draw with $\neg f_1$ also has $\neg f_2,\neg f_3$ here. The same five draws give $(3/5,2/5)$.}
+  \stepanswer{3}{The first three rows contain five draws with $f_1$. All have $c$, giving $(1,0)$.}
+  \begin{center}
+    \begin{tabular}{@{}lrrrc@{}}
+      \toprule
+      Evidence & Keep $c$ & Keep $\neg c$ & Total & Estimate for $C$\\
+      \midrule
+      $\neg f_1,\neg f_2,\neg f_3$ & 3 & 2 & 5 & $(3/5,2/5)$\\
+      $\neg f_1$ & 3 & 2 & 5 & $(3/5,2/5)$\\
+      $f_1$ & 5 & 0 & 5 & $(1,0)$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+}
+
+% Q32 — Weighting three proposed samples
+\solutionfor{32}{%
+  \stepanswer{1}{The first draw has $\neg c$, so the likelihood of the observed feature is $P(f_1\mid\neg c)=\mathbf{0}$.}
+  \stepanswer{2}{The second draw has $c$ and therefore receives $P(f_1\mid c)=\mathbf{.5}$.}
+  \stepanswer{3}{The last feature changed, but only $F_1$ is clamped. The weight is again $\mathbf{.5}$.}
+}
+
+% Q33 — What belongs in the Gibbs update?
+\solutionfor{33}{%
+  \yes{a}{A Gibbs step samples $C$ conditional on the current values of all three features.}
+  \yes{b}{Multiplying the root prior by all three child likelihoods gives the joint, which we normalise over $C$.}
+  \no{c}{This drops $F_2$ and $F_3$. Their current values can change the relative weights of the classes.}
+  \no{d}{This also omits the prior for $C$. A single feature likelihood generally cannot replace the full conditional.}
+  \par \emph{Numerical special case.} Here $P(f_1\mid\neg c)=0$, so (c) and (d) happen to give the same point mass. The exam asks for an update valid for the graph in general.\par
+}
+
+% Q34 — The lawn is wet
+\solutionfor{34}{%
+  \par \textbf{Enumeration.} Four pairs $(S,R)$ each allow two values of $C$, giving $\mathbf{8}$ assignments.\par
+  \par \textbf{Weight.} The row for $\neg s,r$ gives $P(w\mid\neg s,r)=\mathbf{.90}$.\par
+  \no{A}{$P(C,w)$ sums to $P(w)$ over the values of $C$. A distribution for drawing $C$ must sum to one.}
+  \no{B}{This conditions on children that have yet to be drawn.}
+  \yes{C}{Rejection sampling starts at the root and draws $C$ from its prior.}
+  \no{D}{This is the full conditional of $C$ given all other variables, appropriate for a Gibbs update.}
+  \no{E}{Drawing directly from this posterior would already incorporate the evidence before rejection.}
+  \par \textbf{Edges.} Fixing $W$ removes two incoming arrows. The \textbf{two} arrows out of $C$ remain.\par
+}
+
+% Q35 — Resampling rain
+\solutionfor{35}{%
+  \no{A}{The extra marginal $P(R)$ counts rain again and loses the evidence from $W$.}
+  \no{B}{The marginal ignores both the parent and the observed child.}
+  \yes{C}{The only factors involving $R$ are its own table $P(R\mid C)$ and its child's table $P(W\mid R,S)$.}
+  \no{D}{$P(W\mid R)$ averages over the current sprinkler setting. The extra $P(C)$ is constant here.}
+  \no{E}{The full joint normalises correctly but includes the unnecessary factors $P(C)P(S\mid C)$.}
+  \no{F}{This marginalises the current cloud and sprinkler values.}
+  \no{G}{Summing out $C$ loses the direct dependence on current cloud cover.}
+  \no{H}{This posterior uses only wetness and averages over the other current node values.}
+}
+
+% Q36 — Counting and ordering
+\solutionfor{36}{%
+  \par \textbf{Table sizes.} Weekend needs one parameter and season three. Each child has four rows, giving $1+3=\mathbf4$, $3+4+4=\mathbf{11}$ and $1+3+4+4=\mathbf{12}$ respectively.\par
+  \yes{a}{The isolated weekend factor sums to one.}
+  \no{b}{$W$ has no parents or children, so it can occupy any position.}
+  \yes{c}{The order puts $S$ before both children and respects every edge.}
+  \no{d}{The factor $P(S)$ is missing. Each possible season needs its own prior weight.}
+  \no{e}{The order in (c) already puts $T$ before $R$, so it also works after the edit.}
+  \yes{f}{The weekend node has no path to temperature.}
+  \no{g}{Weekend gives no information about temperature, so its marginal suffices.}
+  \yes{h}{Summing $P(S)P(R\mid S)P(T\mid S)$ over season gives the joint of the two children.}
+}
+
+% Q37 — Where does the weight come from?
+\solutionfor{37}{%
+  \yes{a}{The rain weight depends on season. Weekend is disconnected from that factor.}
+  \yes{b}{The probability of winter is its prior for either weekend value.}
+  \no{c}{When rain is observed, a wet season and a dry season can receive very different weights.}
+  \yes{d}{A non-weekend draw contradicts the evidence and is discarded.}
+  \no{e}{Changing the query to temperature still leaves $P(r_{\rm obs}\mid S)$ as the weight.}
+}
+
+% Q38 — Updating a leaf
+\solutionfor{38}{%
+  \no{A}{As a function of $R$, this is proportional to $P(S\mid R)$. It omits the prior $P(R)$.}
+  \yes{B}{Rain has one parent and no children, so $P(R\mid S)$ alone gives the full conditional.}
+  \no{C}{The factors $P(S\mid W)$ and $P(T\mid S)$ are constant during the update. They cancel in normalisation.}
+  \no{D}{The extra $P(T\mid S)$ cancels because neither $T$ nor $S$ changes.}
+  \no{E}{Both $P(S)$ and $P(T\mid S)$ are unnecessary constants when drawing $R$.}
+  \no{F}{Reversing $P(S\mid R)$ requires the additional prior $P(R)$ to obtain the desired conditional.}
+}
+
+% Likelihood and parameter learning
+
+% Q39 — Is there a universal bound?
+\solutionfor{39}{%
+  \no{a}{A uniform density on $[0,.2]$ has height five. An observation in that interval gives a likelihood of five.}
+  \no{b}{If every Bernoulli trial is a success, the likelihood at $\theta=1$ is one.}
+  \no{c}{Likelihood holds the observations fixed. Its integral over parameter values need not equal one.}
+  \no{d}{If the distribution depends on $\theta$ only through $\theta^2$, two opposite values can tie at the maximum.}
+}
+
+% Q40 — Read the negation carefully
+\solutionfor{40}{%
+  \par Tick an option when the proposed relation is \emph{impossible} for discrete data.\par
+  \no{a}{A model that produces the observed outcome with certainty gives $L=1$.}
+  \no{b}{Observing heads once with a fair coin gives $L=.5<1$.}
+  \no{c}{Observing heads under a coin that always lands tails gives $L=0$.}
+  \yes{d}{For $0<L\leq1$ we have $\log L\leq0<L$. At zero the logarithm is undefined.}
+}
+
+% Q41 — Duplicating the dataset
+\solutionfor{41}{%
+  \no{a}{The second copy multiplies by $L<1$, so $L_2=L^2<L$.}
+  \no{b}{Duplicating observations doubles the log-likelihood. The likelihood itself is squared.}
+  \no{c}{Taking a square root would increase a number strictly between zero and one.}
+  \no{d}{The only solutions of $L^2=L$ are zero and one, both excluded here.}
+}
+
+% Q42 — A prior and an estimate
+\solutionfor{42}{%
+  \yes{a}{Bayes' rule updates the prior using the likelihood of the observed data.}
+  \yes{b}{Multiplying zero prior mass by a finite likelihood still gives zero posterior mass after normalisation.}
+  \no{c}{A uniform prior gives a MAP estimate at an ML maximum within its support.}
+  \no{d}{With one head and a uniform prior, the posterior mean is $2/3$ while ML gives $1$.}
+  \no{e}{The posterior must integrate to one. The likelihood can have a different integral.}
+  \yes{f}{The prior is constant on its support, so only a constant factor separates posterior and likelihood there.}
+  \yes{g}{For a $\mathrm{Beta}(2,1)$ posterior the mean is $2/3$ and the mode is $1$.}
+}
+
+% Q43 — What does the peak represent?
+\solutionfor{43}{%
+  \no{a}{$3/5$ locates the peak. Its height for the ordered observations is $.6^3\cdot.4^2=.03456$.}
+  \no{b}{Even at the best parameter, other outcomes remain possible. The probability of the count is $.3456$.}
+  \yes{c}{There are $\binom53=10$ orders with three heads, so the count probability is $10(.5)^5=.3125$.}
+  \no{d}{The dataset has five throws. The larger experiment has different exponents and a different count coefficient.}
+  \yes{e}{A thumbtack with $\theta=0$ cannot produce any of the three heads.}
+  \no{f}{The right side would be negative, while a likelihood is nonnegative.}
+  \yes{g}{By definition, the likelihood at $.6$ is the probability of the observed data under $\theta=.6$.}
+}
+
+% Q44 — Ten times as much data
+\solutionfor{44}{%
+  \no{a}{The maximiser stays at $.6$, but raising likelihood ratios to the tenth power makes the peak narrower.}
+  \no{b}{For an ordered sequence the new height is $(.6^3\cdot.4^2)^{10}$, far smaller than the original height.}
+  \no{c}{$\theta$ is still a probability in $[0,1]$ for any number of throws.}
+  \no{d}{The sample fraction stays at $30/50=3/5=.6$, so the ML estimate stays put.}
+}
+
+% Q45 — A belief in fair thumbtacks
+\solutionfor{45}{%
+  \par \textbf{Five throws.} With a $\mathrm{Beta}(a,a)$ prior, $\hat\theta_{\rm MAP}=(k+a-1)/(N+2a-2)$.\par
+  \no{A}{The symmetric prior pulls the estimate towards $.5$, which lies below the observed fraction.}
+  \no{B}{For $a>1$ the prior adds equal positive counts, changing the unequal observed proportions.}
+  \no{C}{Three heads still outweigh two tails. Equal added counts preserve that one-head lead.}
+  \yes{D}{The new mode lies strictly between $.5$ and $.6$. With $a=2$ it is $4/7$.}
+  \par \textbf{Fifty throws}\par
+  \no{A}{The same prior carries less relative weight when the dataset grows.}
+  \no{B}{With $a=2$ the mode changes from $4/7$ to $31/52$.}
+  \yes{C}{The MAP estimate approaches the stable sample fraction $.6$ as observations accumulate.}
+  \par \emph{The choices above follow the 2025 order. The 2021 paper lists each set in reverse.}\par
+  \begin{center}
+    \begin{tikzpicture}[x=1.05cm,y=.72cm,font=\footnotesize,>=Stealth]
+      \draw[accent!65,thick] (-.25,0)--(10.3,0);
+      \foreach \x in {0,...,10} \draw[accent!60] (\x,-.08)--(\x,.08);
+      \fill[accent] (0,0) circle (2pt) node[below=4pt,align=center]{Prior mode\\$.5$};
+      \fill[accent] (10,0) circle (2pt) node[below=4pt,align=center]{ML\\$.6$};
+      \draw[correct,thick,->] (7.14,.42)--(9.61,.42);
+      \fill[correct] (7.14,0) circle (2.1pt);
+      \fill[correct] (9.61,0) circle (2.1pt);
+      \node[anchor=east,text=correct] at (7,.48) {5 throws, $4/7$};
+      \node[anchor=south,text=correct] at (9.44,.68) {50 throws, $31/52$};
+      \node[anchor=west,font=\footnotesize\bfseries] at (-.4,1.08) {MAP with a $\mathrm{Beta}(2,2)$ prior};
+    \end{tikzpicture}
+  \end{center}
+}
+
+% Q46 — Exactly half heads
+\solutionfor{46}{%
+  \no{a}{A flat prior preserves the likelihood's shape. Normalising it changes the vertical scale.}
+  \no{b}{Even for a fair coin there is positive probability of an unbalanced sample.}
+  \yes{c}{Adding the same count to each side gives $(N/2+\alpha)/(N+2\alpha)=1/2$.}
+  \yes{d}{Heads and tails both occurred, so either extreme parameter rules out the observations.}
+  \yes{e}{Swapping $\theta$ and $1-\theta$ leaves $[\theta(1-\theta)]^{N/2}$ unchanged.}
+  \no{f}{A prior favouring heads can move the posterior mode above $.5$ despite balanced data.}
+}
+
+% Q47 — What can outweigh the observations?
+\solutionfor{47}{%
+  \no{a}{A nonconstant prior and the likelihood may peak at the same value.}
+  \no{b}{Duplicating replaces $L$ by $L^2$. The prior stays fixed, so the balance can shift.}
+  \no{c}{A density of one at $x$ leaves room for other values to have greater prior density or likelihood.}
+  \yes{d}{For $w(\theta)=L(\theta)p(\theta)$ the mean is $\int\theta w(\theta)\,d\theta/\int w(\theta)\,d\theta$. The common normalising factor cancels.}
+  \no{e}{A prior centred at $.5$ pulls an off-centre likelihood peak towards the middle.}
+  \no{f}{A single head has zero likelihood under $\theta=0$.}
+}
+
+% Q48 — A thousand days in Death Valley
+\solutionfor{48}{%
+  \par \textbf{Free parameters}\par
+  \no{A}{Twelve would already exceed the total for this graph's one root and three single-parent tables.}
+  \no{B}{Four counts variables, ignoring the separate rows for each value of a parent.}
+  \no{C}{Eight would give every node two rows, but the root needs only one.}
+  \yes{D}{The root needs one parameter and each child needs two, giving $1+2+2+2=7$.}
+  \no{E}{Sixteen counts complete Boolean assignments. The graph factors their probabilities into smaller tables.}
+  \no{F}{Three counts the edges and omits the root probability and additional rows.}
+  \no{G}{One probability describes just the root.}
+  \yes{a}{Equal child values give identical counts in each observed row for their shared parent $W$.}
+  \par \textbf{Laplace smoothing}\par
+  \no{A}{Add one to each count before dividing by the new total. These proposed entries exceed one.}
+  \yes{B}{Both counts become $501$, so the probabilities are $501/1002=.5$ each.}
+  \no{C}{Two entries of $.501$ sum to $1.002$, exceeding one.}
+  \no{D}{Equal counts and equal smoothing leave no advantage for the second outcome.}
+  \no{E}{The first outcome receives exactly the same increment as the second.}
+  \par \textbf{Rain probability}\par
+  \no{b}{The observations concentrate the uniform prior into a $\mathrm{Beta}(501,501)$ posterior.}
+  \yes{c}{The posterior density peaks at $(501-1)/(1002-2)=.5$.}
+  \yes{d}{The posterior mean is $501/1002=.5$.}
+  \yes{e}{The ML estimate is the sample fraction $500/1000=.5$.}
+}
+
+% Structure learning and BIC
+
+% Q49 — What does the score reward?
+\solutionfor{49}{%
+  \yes{a}{Counting redundant entries changes the penalty differences between graphs, which can reverse a ranking.}
+  \no{b}{A complete DAG can match empirical frequencies. It cannot give probability one to two different observations at once.}
+  \no{c}{A higher maximised log-likelihood raises the score for a fixed dimension.}
+  \yes{d}{Counting every entry increases the cost of extra rows and favours simpler structures more strongly.}
+  \yes{e}{The fit term is the log-likelihood evaluated at the ML estimates.}
+}
+
+% Q50 — Two changes to the scoring rule
+\solutionfor{50}{%
+  \par \textbf{Constant fit}\par
+  \yes{A}{The smallest dimension wins when fit is constant, so the empty graph wins.}
+  \no{B}{$(\log M)/2$ sets the cost per parameter. It gives no target parameter count.}
+  \no{C}{The complete graph pays the largest penalty and receives the same fit reward.}
+  \par \textbf{Multiplying the fit term by $c>1$}\par
+  \yes{A}{Dividing the new score by $c$ leaves its ranking intact and reduces the effective penalty to $d\log M/(2c)$.}
+  \no{B}{A smaller effective penalty makes it easier to fit noise, increasing the risk.}
+}
+
+% Q51 — Which changes affect the penalty?
+\solutionfor{51}{%
+  \no{a}{The penalty $(d/2)\log N$ uses only model dimension and sample size.}
+  \yes{b}{Removing a Boolean parent halves the affected table's row count, decreasing $d$.}
+  \yes{c}{An extra Boolean parent doubles the row count in the child's table, increasing $d$.}
+  \yes{d}{Each row for $F$ needs another free probability for each extra value.}
+  \yes{e}{Doubling $N$ increases the penalty by $(d/2)\log 2$ even at identical fitted parameters.}
+}
+
+% Q52 — Four models of three Boolean variables
+\solutionfor{52}{%
+  \no{a}{Parent sets determine how many probabilities are stored, regardless of their magnitudes.}
+  \no{b}{With the same penalty for all graphs, the highest training likelihood wins.}
+  \no{c}{Model (4) can improve the fit enough to cover the cost of its extra parameters.}
+  \no{d}{Of graphs (3) and (4), only (4) can use $A$ to predict $B$ given $C$.}
+  \yes{e}{Repeating identical conditional rows lets the chain reproduce any fit of (1).}
+  \no{f}{The score uses fit and dimension. Causal direction requires more information.}
+  \par \textbf{Equal likelihoods}\par
+  \no{A}{The chain uses $1+2+2=5$ parameters, two more than the minimum.}
+  \yes{B}{The three independent roots need just three parameters, the smallest dimension.}
+  \no{C}{The collider needs $1+1+4=6$ parameters and pays the largest penalty.}
+  \no{D}{One edge gives $1+1+2=4$ parameters, one more than model (1).}
+}
+
+% Q53 — A student model with four parents
+\solutionfor{53}{%
+  \par \textbf{Counts.} $D,S,G,L$ give \textbf{four} unconditional distributions. The binary child $I$ needs one probability for each of $2\cdot2\cdot3\cdot2=\mathbf{24}$ parent assignments.\par
+  \no{a}{The model forces its roots to be independent, excluding joints where difficulty and SAT are correlated.}
+  \no{b}{A sufficiently large improvement in fit can outweigh the additional penalty.}
+  \no{c}{Adding $D\to S$ costs one free parameter. The log-likelihood gain must exceed $(\log N)/2$.}
+  \yes{d}{Their parent sets and observed counts stay the same, so the three local ML estimates stay fixed.}
+  \yes{e}{The expanded model can copy the old $S$ probabilities into both rows and recover the old fit.}
+}
+
+% Q54 — Death Valley revisited
+\solutionfor{54}{%
+  \no{a}{At equal fit, $G_2$ wins with seven parameters against nine for $G_1$.}
+  \no{b}{Copying each case squares the likelihood and doubles the nonpositive log-likelihood. Neither increases.}
+  \yes{c}{Five edges require at least the parent counts $0,1,2,2$ in the cheapest arrangement, giving $1+2+4+4=11$ parameters.}
+  \no{d}{A graph may fit observed associations well even if its arrows lack a causal interpretation.}
+}
+
+% Q55 — Two independent fair bits
+\solutionfor{55}{%
+  \no{a}{A plus sign rewards additional parameters. An edge can already match the empty fit.}
+  \no{b}{Either orientation needs one root parameter and two conditional probabilities.}
+  \yes{c}{Setting both conditional rows equal reproduces the empty graph inside $X\to Y$.}
+  \no{d}{Sampling fluctuations can create an association strong enough to pay for the edge.}
+  \no{e}{Different sample proportions across $X$ can favour separate rows for $Y$.}
+}
+
+% Q56 — Allowing an extra dependency
+\solutionfor{56}{%
+  \no{a}{The graph with $S\to R$ is acyclic, so a search over DAGs can reach it.}
+  \yes{b}{Giving both sprinkler settings identical rain probabilities for each $C$ recovers the original fit.}
+  \no{c}{The new table has two extra free entries. A log-likelihood gain below $\log N$ lowers BIC.}
+}
+
+% Q57 — Ruling out a direct link
+\solutionfor{57}{%
+  \no{a}{Every graph left after the restriction was already available to the unrestricted learner.}
+  \yes{b}{The restriction can force a systematic error if the direct link matters.}
+  \yes{c}{Fewer available edges usually reduce sensitivity to sample fluctuations.}
+  \no{d}{A path such as $C\to R\to S$ can still induce an association between clouds and sprinkler use.}
+}
+
+% Temporal models and hidden Markov models
+
+% Q58 — Is this a state--observation model?
+\solutionfor{58}{%
+  \no{a}{The report has only current parents $L'$ and $F'$, as the state--observation model requires.}
+  \no{b}{The open path $W'\leftarrow W\to F'\to O'$ can make the report informative about current weather.}
+  \no{c}{$V'$ has two parents, $W$ and $V$. First order limits how many time slices back a transition can reach.}
+  \yes{d}{Different failure probabilities for previously working and faulty sensors can model persistent faults.}
+}
+
+% Q59 — How many tables describe one step?
+\solutionfor{59}{%
+  \no{a}{The initial distribution needs one entry per joint state. Four binary variables alone already give $2^4=16$.}
+  \no{b}{Each next-state variable contributes one CPD. Counting both time slices would double the total.}
+  \yes{c}{Only $O'$ is observed, so the observation model consists of $P(O'\mid L',F')$.}
+  \no{d}{Hidden weather influences both velocity and sensor failure. Dropping it can change later predictions.}
+  \no{e}{The fifth table belongs to the observation model. The transition uses four.}
+  \no{f}{Nine counts all four initial tables, four transitions and one observation table together.}
+  \yes{g}{A direct edge from the old failure state to $O'$ would bypass the current state.}
+}
+
+% Q60 — Filtering, predicting or smoothing?
+\solutionfor{60}{%
+  \yes{a}{Each prediction applies the same state transition to the preceding belief.}
+  \no{b}{The vector indexes joint assignments of the four hidden variables, so it has at least sixteen entries.}
+  \no{c}{The first report can still influence later beliefs through the forward recursion.}
+  \no{d}{An uninformative future observation can leave an earlier filtered distribution exactly as it was.}
+  \no{e}{A reported zero is evidence with its own likelihood. Prediction leaves future readings unobserved.}
+  \yes{f}{At $T$ both procedures use the complete observation sequence. Earlier states may gain information from later reports.}
+}
+
+% Q61 — Keep the axes straight
+\solutionfor{61}{%
+  \stepanswer{1}{$B$ has one row for each symbol and one column for each state, giving $M\times N$.}
+  \stepanswer{2}{Fixing $o_2$ selects a row of $B$. Its $N$ likelihoods need not sum to one.}
+  \stepanswer{3}{$P(S\mid o_1)$ assigns a probability to each of the $N$ states and sums to one.}
+  \stepanswer{4}{$A$ connects each of the $N$ current states to each of the $N$ next states, giving $N\times N$.}
+  \stepanswer{5}{Fixing $s_N$ selects one column of $B$ with $M$ possible emissions.}
+  \stepanswer{6}{The initial belief is an $N\times1$ column with one entry per state.}
+}
+
+% Q62 — Two time steps on paper
+\solutionfor{62}{%
+  \yes{a}{Each state follows its predecessor and each observation follows the state that emits it.}
+  \yes{b}{Emissions can wait until the entire hidden chain has been generated. All parents still precede their children.}
+  \no{c}{Both emissions appear before the states responsible for them, violating the arrows $S^{(t)}\to O^{(t)}$.}
+}
+
+% Q63 — Which computation answers the query?
+\solutionfor{63}{%
+  \yes{a}{Filtering summarises the first $t$ observations. One transition then predicts the next state.}
+  \yes{b}{The query has no evidence. Starting from $\Pi$ and propagating $t$ times gives the required marginal.}
+  \yes{c}{Every state redistributes its full mass over the next states because each transition row sums to one.}
+  \yes{d}{Enumeration with all observations fixed gives the same smoothed marginals as forward--backward, usually at greater cost.}
+}
+
+% Q64 — Three different algorithms
+\solutionfor{64}{%
+  \no{a}{Uniform transitions make prediction especially simple. Each next state gets probability $1/N$.}
+  \no{b}{Viterbi finds the single most probable path. Filtering sums over paths to give a distribution at time $t$.}
+  \yes{c}{Every state receives the same likelihood multiplier, which cancels when the belief is normalised.}
+  \no{d}{Baum--Welch uses EM to update parameters across the model using the full observation sequence.}
+  \no{e}{Smoothing estimates past state marginals using later observations. It gives no guarantee about the visual smoothness of a path.}
+}
+
+% Q65 — From a walk to an HMM
+\solutionfor{65}{%
+  \par \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{9}{c}@{}}\toprule Position & $-4$ & $-3$ & $-2$ & $-1$ & $0$ & $+1$ & $+2$ & $+3$ & $+4$\\\midrule $\Pi^\top$ & 0&0&0&0&1&0&0&0&0\\ $A[1,:]$ & .75&.25&0&0&0&0&0&0&0\\ $A[2,:]$ & .25&.5&.25&0&0&0&0&0&0\\ $B[:,4]^\top$ & 0&0&0&.9&.1&0&0&0&0\\ $B[:,5]^\top$ & 0&0&0&0&1&0&0&0&0\\\bottomrule\end{tabular*}\par
+  \par \textbf{Motion.} The fifth entry is position zero. At $-4$ a blocked left jump raises the chance of staying to $.5+.25=.75$, while $-3$ allows both jumps.\par
+  \par \textbf{Hearing.} An error at $-1$ shifts the sound to zero. At zero even the error leaves the reported location unchanged.\par
+}
+
+% Q66 — Suppose hearing is perfect
+\solutionfor{66}{%
+  \no{a}{Exact hearing identifies a position once a sound occurs. A first sound at $+4$ is still impossible from zero.}
+  \no{b}{If the first sound indicates $+1$, every feasible second step must trace back to $+1$.}
+  \no{c}{The observation eliminates all positions except the one heard. Ignoring it would retain impossible states.}
+}
+
+% Q67 — What if all you hear is the direction?
+\solutionfor{67}{%
+  \no{a}{A right chirp can come from any of four positive positions.}
+  \no{b}{A backward entry is the likelihood of the remaining sounds from a given state. Some starting states can make the sequence impossible.}
+  \yes{c}{Before the first chirp, the initial distribution puts all mass at the known position zero.}
+  \no{d}{After two right chirps the grasshopper may be at $+1$ or $+2$.}
+  \no{e}{The terminal backward message contains nine ones and sums to nine.}
+}
+
+% Q68 — Two chirps from the right
+\solutionfor{68}{%
+  \par \textbf{Decoding two right chirps}\par
+  \no{A}{A single jump from zero cannot reach $+4$, and the initial state is missing.}
+  \no{B}{This feasible path has mass $.25^2=.0625$, half that of jumping and staying.}
+  \no{C}{The initial position is wrong, and a four-step jump is impossible.}
+  \no{D}{The path starts away from zero and produces a centre chirp at time one.}
+  \no{E}{The last position would produce a centre chirp.}
+  \yes{F}{Jumping right and staying gives $.25\cdot.5=.125$, the larger of the two feasible path masses.}
+  \no{G}{These are the last two positions of the best path. The required path also includes time zero.}
+  \no{H}{This omits the initial position and describes the less likely pair of jumps.}
+  \par \textbf{Search and initialisation.} Before pruning there are $9^3=\mathbf{729}$ paths. At time zero $v^{(1:0)}=\Pi=(0,0,0,0,1,0,0,0,0)^\top$.\par
+  \par \textbf{Likelihood of two centre chirps}\par
+  \no{A}{$1/9$ assumes a uniform location, while the initial position is known.}
+  \no{B}{Staying twice is possible but either step could move away.}
+  \no{C}{Two stays form a valid path with positive probability.}
+  \no{D}{The first centre chirp alone has probability $.5$, an upper bound on the pair.}
+  \no{E}{This counts only the first stay.}
+  \no{F}{A probability for a discrete observation sequence cannot exceed one.}
+  \yes{G}{Each centre chirp requires another stay, so $P(c,c)=.5\cdot.5=.25$.}
+}
+
+% Q69 — Humidity as a clue to weather
+\solutionfor{69}{%
+  \no{a}{$B\Pi=(.41,.32,.27)^\top$. Dry has the largest probability, $.41$.}
+  \no{b}{A new observation adds one row to $B$, giving $4\times3$.}
+  \no{c}{A new state needs both an incoming column and an outgoing row, giving $4\times4$.}
+  \yes{d}{The same state space indexes current and next positions, so $A$ is square.}
+  \no{e}{A new hidden state can emit the existing three symbols with its own probabilities.}
+  \no{f}{Later humidity readings can favour some initial weather states over others, changing the initial belief.}
+}
+
+% Q70 — A detector with false alarms
+\solutionfor{70}{%
+  \par \[\Pi=\begin{pmatrix}1\\0\end{pmatrix},\qquad A=\begin{pmatrix}.9&.1\\0&1\end{pmatrix},\qquad B=\begin{pmatrix}.99&0\\.01&1\end{pmatrix}.\]\par
+  \stepanswer{1}{The cat starts alive with certainty, so all initial mass is in the first entry.}
+  \stepanswer{2}{Each row of $A$ describes the next state. The second row keeps a dead cat in the absorbing state.}
+  \stepanswer{3}{Each column of $B$ describes the report for a fixed state. Only a living cat can trigger a false death report.}
+}
+
+% Q71 — What does a death report mean?
+\solutionfor{71}{%
+  \no{a}{Without evidence survival is $.9^t$. One alive report restores certainty.}
+  \no{b}{The dead-to-alive transition has probability zero, ruling out every path that uses it.}
+  \yes{c}{Multiplying a current state vector by $B$ gives the probabilities of the two reports.}
+  \no{d}{The backward vector contains likelihoods, so the product needs normalisation.}
+  \no{e}{The state persists, so later reports can inform us about the current state.}
+  \no{f}{At step one Bayes gives $.009/(.009+.1)\approx8.26\%$. The $1\%$ conditions the other way round.}
+  \yes{g}{The next hidden state depends on the past through the current state alone.}
+}
+
+% Q72 — A quiet vacuum cleaner upstairs
+\solutionfor{72}{%
+  \no{a}{Starting at time zero, the probability of 1,000 consecutive on states is $.5(.8)^{999}>0$.}
+  \no{b}{A state with zero initial mass can receive probability through a later transition.}
+  \no{c}{A chain that always switches between two states has zeros but still visits both states.}
+  \no{d}{The on state emits silence with probability $.1$, so silence is possible while cleaning.}
+  \no{e}{At step one the on probability changes from $.65$ to $.065/(.065+.35)\approx.157$ after silence.}
+  \yes{f}{Charging adds a third column to $B$ while the three possible observations still give three rows.}
+}
+
+% Linear Gaussian models and Kalman filtering
+
+% Q73 — A continuous vehicle model
+\solutionfor{73}{%
+  \par \textbf{Dimensions.} $A$ maps four state coordinates to four, giving $4\times4$. The scalar observation needs a $1\times4$ row in $B$.\par
+  \par \textbf{Zeros.} The coefficients for weather and velocity vanish because only location and failure directly affect the report.\par
+  \no{A}{A nonsingular Gaussian density reaches its maximum at its mean.}
+  \yes{B}{Linear Gaussian prediction and conditioning preserve one Gaussian with exactly one mode.}
+  \no{C}{Prediction and correction are successive operations on one belief. They do not generate two peaks.}
+  \no{D}{Updating the mean and covariance still gives just one peak.}
+  \no{E}{The four state coordinates describe the location of one joint maximum.}
+  \no{F}{The observation modifies the same state density. It adds no separate mode.}
+  \no{G}{The old and predicted state vectors describe different times, each with a single Gaussian belief.}
+  \no{H}{Combining state coordinates and a measurement in a joint Gaussian still gives a single mode.}
+  \no{I}{The filter propagates a mean and covariance, so the number of modes stays fixed as $t$ grows.}
+  \no{J}{A continuum of possible states can have a unique density maximum, as a Gaussian does here.}
+  \[
+    \underbrace{\begin{pmatrix} W'\\ V'\\ L'\\ F'\end{pmatrix}}_{4\times1}
+      =\underbrace{A}_{4\times4}
+       \begin{pmatrix} W\\ V\\ L\\ F\end{pmatrix}+\epsilon_x,
+    \qquad
+    O'=\underbrace{\begin{pmatrix}0&0&b_L&b_F\end{pmatrix}}_{B\ \text{has size }1\times4}
+       \begin{pmatrix} W'\\ V'\\ L'\\ F'\end{pmatrix}+\epsilon_z .
+  \]
+}
+
+% Q74 — The bicycle and its GPS
+\solutionfor{74}{%
+  \yes{a}{Filtering estimates current position and velocity jointly using every GPS report through time $t$.}
+  \no{b}{This expression assumes exact knowledge of the previous position and velocity. Filtering integrates over their uncertainty.}
+  \no{c}{This is the transition distribution before incorporating a GPS reading.}
+  \no{d}{This again conditions on exact previous coordinates, even though the previous state is hidden.}
+  \no{e}{The latest position alone loses earlier measurements that help determine velocity.}
+}
+
+% Q75 — What if the GPS keeps reporting the same position?
+\solutionfor{75}{%
+  \no{a}{The model sets the velocity noise distribution in advance. Filtering updates the state belief.}
+  \no{b}{The reading $z$ is a position. Repeated identical positions support a velocity near zero.}
+  \yes{c}{A bicycle at position $z$ with zero velocity predicts the same reading again, giving the limiting mean $(z,0)^\top$.}
+  \no{d}{Prediction adds uncertainty and each GPS update can reduce it. The covariance approaches a steady value here.}
+}
+
+% Q76 — A position sensor and an unobserved speed
+\solutionfor{76}{%
+  \no{a}{Position and velocity can be correlated through motion, so a noisy position can also carry velocity information.}
+  \yes{b}{The change $V'-V=\epsilon_v$ has the same distribution at every current speed.}
+  \yes{c}{The measurement noise variance is constant across all positions.}
+  \yes{d}{With position fixed, the law of $Z=P+\epsilon_z$ is independent of the current velocity.}
+  \yes{e}{Zero-mean velocity noise gives $\mathbb E[V'\mid V]=V$.}
+  \no{f}{Comparing successive positions reveals how fast the bicycle is moving.}
+}
+
+% Q77 — Does the transition matrix have to grow?
+\solutionfor{77}{%
+  \yes{a}{Constant $\Sigma_z$ gives the same GPS precision at every speed.}
+  \no{b}{$P$ already has an input column in $A$. Its effect on $V'$ goes into $A_{21}$.}
+  \no{c}{GPS precision is governed by $\Sigma_z$. The transition matrix describes the motion.}
+  \no{d}{Changing a coefficient leaves the map from two coordinates to two coordinates at $2\times2$.}
+  \no{e}{A long acceleration changes the estimated velocity. Ordinary filtering uses the same fixed transition matrix throughout.}
+}
+
+% Q78 — Consumer confidence from surveys
+\solutionfor{78}{%
+  \no{a}{The filter returns $p(X^{(t)}\mid z^{(1:t)})$. Here $\epsilon_x$ is a noise draw, not a variance.}
+  \no{b}{The state is hidden. The Kalman gain weights the measurement using uncertainty.}
+  \no{c}{This predicts a reading from the state, reversing the direction of the query.}
+  \no{d}{This predicts a survey from hidden states. Filtering estimates the state from known surveys.}
+  \no{e}{Symmetric noise permits both positive and negative changes.}
+  \no{f}{The survey error $\epsilon_z$ is random even with known confidence.}
+  \yes{g}{In $Z=X+\epsilon_z$ a unit change in confidence shifts the expected survey value by one.}
+  \yes{h}{The process noise has mean zero, giving $\mathbb E[X'\mid X=x]=x$.}
+  \no{i}{The persistent hidden state can correlate consecutive readings.}
+}
+
+% Q79 — A more volatile population
+\solutionfor{79}{%
+  \yes{a}{The survey variance $\Sigma_z$ stays constant across confidence levels.}
+  \yes{b}{A symmetric Gaussian gives rises and falls of the same size equal probability.}
+  \no{c}{$A$ controls the state transition. Survey noise $\Sigma_z$ determines precision.}
+  \no{d}{The inferred state can trend upwards with the coefficient fixed at $A=1$.}
+  \no{A}{Changing $A$ changes the conditional mean of the next state.}
+  \no{B}{Changing $B$ rescales the measurement for a given confidence level.}
+  \yes{C}{A larger $\Sigma_x$ spreads out the state increments while keeping them symmetric about zero.}
+  \no{D}{Increasing $\Sigma_z$ makes the survey noisier while state volatility stays fixed.}
+}
+
+\input{exams.tex}

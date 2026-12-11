@@ -1,0 +1,1857 @@
+% Compile this file for the practice paper or exams_solutions.tex for the study edition.
+\documentclass[11pt,oneside]{article}
+\newif\ifworked
+\ifdefined\solutionfor\workedtrue\fi
+\ifworked
+  \newcommand{\edition}{Worked Solutions}
+\else
+  \newcommand{\edition}{Practice Edition}
+\fi
+\usepackage{pifont}
+
+\usepackage[
+  a4paper,
+  top=2.4cm,
+  bottom=2.1cm,
+  left=2.3cm,
+  right=2.3cm,
+  headheight=15pt
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{enumitem}
+\usepackage{booktabs,array,multicol,longtable}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Probabilistic Models -- \edition},pdfauthor={Stefan Eder}}
+\usetikzlibrary{arrows.meta,positioning}
+\setcounter{tocdepth}{1}
+\raggedbottom
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=2.2em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,leftmargin=2.2em}
+
+% ── Colors ───────────────────────────────────────────────
+% Shared accent with summary.tex — do not change.
+\definecolor{accent}{HTML}{1B3A5C}
+\definecolor{q@frame}{HTML}{1A5276}
+\definecolor{q@bg}{HTML}{F6FAFD}
+\definecolor{key@frame}{HTML}{1E8449}
+\definecolor{key@bg}{HTML}{F4FBF6}
+\definecolor{note@frame}{HTML}{9A6A00}
+\definecolor{note@bg}{HTML}{FEF9E7}
+
+% ── Box global style ─────────────────────────────────────
+\tcbset{
+  enhanced,
+  breakable,
+  arc=2.5mm,
+  boxrule=0.5pt,
+  left=4.5mm,
+  right=4mm,
+  top=2.5mm,
+  bottom=2.5mm,
+  fonttitle=\bfseries\small,
+  sharp corners=west,
+  parbox=false
+}
+
+% Question box (blue) — one per group of related exam items.
+\newtcolorbox{qbox}[1][]{
+  breakable=false, colback=q@bg,
+  before skip=0pt,after skip=0pt,
+  before upper={\setlength{\parskip}{5pt}},
+  colframe=q@frame,
+  borderline west={3.5pt}{0pt}{q@frame},
+  title={#1}
+}
+
+% Organizational note box (amber) — structural remarks only.
+\newtcolorbox{notebox}[1][]{
+  colback=note@bg,
+  colframe=note@frame,
+  borderline west={3.5pt}{0pt}{note@frame},
+  title={#1}
+}
+
+% ── Section headings ─────────────────────────────────────
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{accent}}
+  {}{0em}{}
+  [{\vspace{1pt}\color{accent!45}\titlerule[0.45pt]}]
+\titlespacing*{\section}{0pt}{3.2ex plus 1ex minus .2ex}{1.8ex plus .2ex}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{accent!80!black}}
+  {}{0em}{}
+\titlespacing*{\subsection}{0pt}{2.2ex plus 1ex minus .2ex}{1.0ex plus .2ex}
+
+% ── Header & footer ──────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray!70}\edition{} — \coursetitle}
+\fancyhead[R]{\small\color{gray!70}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Document metadata ─────────────────────────────────────
+\newcommand{\coursetitle}{Probabilistic Models}
+
+% Both editions use these questions. The worked edition defines \solutionfor
+% and loads this file after registering its explanations.
+\newcommand{\examref}[2]{%
+  \mbox{#1\,$\to$\,\hyperref[q:#2]{\textbf{\color{accent}Q#2}}}\hskip1.1em\relax}
+\newcommand{\source}[1]{\hfill{\footnotesize\normalfont #1}}
+\newcommand{\repeatnote}{\textit{\small\color{accent}Asked multiple times.}\quad}
+\newcommand{\D}{\mathcal D}
+
+% Keep the horizontal rule independent of the width of the expression to its left.
+\newcommand{\answerline}[1]{\leavevmode{\color{accent!72}\rule[-.32ex]{#1}{.45pt}}}
+\newcommand{\blank}{\answerline{1.6cm}}
+\newcommand{\writeline}[2]{\par\noindent#1\hfill\answerline{#2}\par}
+\newcommand{\workingspace}[1]{%
+  \ifworked\else
+    \begin{tcolorbox}[breakable=false,colback=white,colframe=accent!24,boxrule=.45pt,
+      sharp corners,height=#1,frame style={dashed}]\end{tcolorbox}%
+  \fi}
+\newcommand{\checkcell}{\textcolor{accent}{\raisebox{.02em}{\large$\square$}}}
+\newcommand{\optionlabel}[1]{\makebox[1.52em][l]{#1}\checkcell}
+\newenvironment{statements}
+  {\begin{enumerate}[label={\optionlabel{\textbf{\alph*.}}},
+    leftmargin=3.25em,labelwidth=2.7em,align=left,parsep=0pt,itemsep=3pt,topsep=4pt]}
+  {\end{enumerate}}
+\newcommand{\tf}{\item}
+\newcommand{\moretf}[1]{\item[]\hspace{-3.25em}%
+  \parbox[t]{\dimexpr\linewidth+3.25em\relax}{#1}}
+\newenvironment{options}
+  {\begin{enumerate}[label={\optionlabel{\textbf{\Alph*.}}},
+    leftmargin=3.25em,labelwidth=2.7em,align=left,parsep=0pt,itemsep=3pt,topsep=4pt]}
+  {\end{enumerate}}
+\newcommand{\choice}{\item}
+\newcommand{\pick}[2]{\mbox{\textbf{#1.}\,\checkcell\enspace #2}\quad}
+
+% A question and its worked answer travel together on the page.
+\definecolor{correct}{HTML}{137443}
+\definecolor{incorrect}{HTML}{B03235}
+\newcommand{\correctmark}{\textcolor{correct}{\ding{51}}}
+\newcommand{\wrongmark}{\textcolor{incorrect}{\ding{55}}}
+\newtcolorbox{solutionbox}[1]{
+  breakable=false,colback=key@bg,colframe=key@frame,
+  borderline west={3.5pt}{0pt}{key@frame},
+  title={#1},before skip=5pt,after skip=0pt,
+  before upper={\small\raggedright\setlength{\parskip}{3.2pt}}}
+\newcommand{\verdict}[3]{%
+  \par\noindent\hangindent=3.25em\hangafter=1
+  \makebox[3.25em][l]{\makebox[1.52em][l]{\textbf{#2.}}#1}#3\par}
+\newcommand{\yes}[2]{\verdict{\correctmark}{#1}{#2}}
+\newcommand{\no}[2]{\verdict{\wrongmark}{#1}{#2}}
+\newcommand{\stepanswer}[2]{%
+  \par\noindent\hangindent=1.95em\hangafter=1
+  \makebox[1.95em][l]{\textbf{\color{correct}#1.}}#2\par}
+
+\newcounter{question}
+\newcommand{\questiontitle}[1]{%
+  \par\noindent
+  \begin{minipage}{\linewidth}%
+  \refstepcounter{question}\label{q:\thequestion}%
+  \begin{qbox}[{\hyperlink{answer.\thequestion}{Question \thequestion: #1}}]}
+\newcommand{\closequestion}{%
+  \end{qbox}%
+  \ifworked
+    \begin{solutionbox}{\hypertarget{answer.\thequestion}{}Solution \thequestion}
+      \ifcsname solution@\thequestion\endcsname
+        \csname solution@\thequestion\endcsname
+      \else
+        \PackageError{exams}{Missing solution for question \thequestion}{Add a matching solution block.}
+      \fi
+    \end{solutionbox}%
+  \fi
+  \end{minipage}\par}
+\newcommand{\practicebreak}{\ifworked\else\clearpage\fi}
+\newcommand{\studybreak}{\ifworked\clearpage\fi}
+\newcommand{\keyentry}[2]{%
+  \par\noindent\begin{minipage}[t]{\linewidth}%
+  \hangindent=3.8em\hangafter=1
+  \makebox[3.8em][l]{\raisebox{1.2\baselineskip}[0pt][0pt]{\hypertarget{answer.#1}{}}%
+  \hyperref[q:#1]{\textbf{\color{accent}Q#1}}}#2%
+  \end{minipage}\par}
+
+\tikzset{
+  net/.style={>=Stealth,thick,draw=accent,font=\small},
+  var/.style={circle,draw=accent,fill=white,inner sep=2pt,minimum size=6.4mm},
+  nodebox/.style={draw=accent,rounded corners=3pt,fill=white,inner sep=3pt,align=center}
+}
+
+\newcommand{\ind}{\mathbin{\perp\!\!\!\perp}}
+\newcommand{\countsrow}[1]{#1 & \blank & \blank\\[5pt]}
+\newcommand{\triple}[1]{#1 & \blank & \blank & \blank\\[5pt]}
+\newcommand{\sprinkler}{%
+\begin{tikzpicture}[net,x=1.6cm,y=1cm,baseline=(C.center)]
+  \node[var] (C) at (0,1) {$C$};
+  \node[var] (S) at (-1,0) {$S$};
+  \node[var] (R) at (1,0) {$R$};
+  \node[var] (W) at (0,-1) {$W$};
+  \foreach \i/\j in {C/S,C/R,S/W,R/W} \draw[->] (\i)--(\j);
+\end{tikzpicture}}
+\newcommand{\valley}{%
+\begin{tikzpicture}[net,x=1.55cm,y=.75cm,baseline=(W.center)]
+  \node[var] (R) at (0,0) {$R$};
+  \node[var] (W) at (1,0) {$W$};
+  \node[var] (M) at (2,1) {$M$};
+  \node[var] (F) at (2,-1) {$F$};
+  \foreach \i/\j in {R/W,W/M,W/F} \draw[->] (\i)--(\j);
+\end{tikzpicture}}
+\newcommand{\stargraph}{%
+\begin{tikzpicture}[net,x=1.45cm,y=1.1cm,baseline=(C.center)]
+  \node[var] (C) at (0,1) {$C$};
+  \node[var] (a) at (-1.5,0) {$F_1$};
+  \node[var] (b) at (-.5,0) {$F_2$};
+  \node at (.5,0) {$\cdots$};
+  \node[var] (c) at (1.5,0) {$F_n$};
+  \foreach \i in {a,b,c} \draw[->] (C)--(\i);
+\end{tikzpicture}}
+
+\newcommand{\diagnosisgraph}{%
+\begin{center}
+\begin{tikzpicture}[net,x=1cm,y=1cm,font=\footnotesize,
+  test/.style={nodebox,fill=green!10!white},
+  fault/.style={nodebox,fill=orange!20!white},
+  aux/.style={nodebox,fill=black!7}]
+  \node[test]  (A) at (1.3,4.7) {$A$ Battery age};
+  \node[fault] (T) at (4.4,4.7) {$T$ Alternator broken};
+  \node[fault] (F) at (8.0,4.7) {$F$ Fan belt broken};
+  \node[fault] (D) at (1.3,3.55) {$D$ Battery dead};
+  \node[aux]   (C) at (5.8,3.55) {$C$ No charging};
+  \node[test]  (M) at (1.3,2.4) {$M$ Battery meter};
+  \node[aux]   (B) at (4.45,2.4) {$B$ Flat battery};
+  \node[fault] (O) at (8.3,2.4) {$O$ No oil};
+  \node[test]  (I) at (11.4,3.55) {$I$ Dipstick};
+  \node[fault] (G) at (11.4,2.4) {$G$ No gas};
+  \node[test]  (L) at (1.3,1.15) {$L$ Lights};
+  \node[test]  (H) at (3.85,1.15) {$H$ Oil light};
+  \node[test]  (J) at (11.35,1.15) {$J$ Gas gauge};
+  \node[fault] (U) at (1.9,-.15) {$U$ Fuel line blocked};
+  \node[fault] (S) at (11.4,-.15) {$S$ Starter broken};
+  \node[nodebox,fill=red!12] (X) at (7,-.15) {$X$ Won't start};
+  \foreach \i/\j in {A/D,T/C,F/C,D/M,D/B,C/B,B/L,B/H,B/J,B/X,O/I,O/H,O/X,G/J,G/X,U/X,S/X}
+    \draw[->] (\i)--(\j);
+\end{tikzpicture}
+\end{center}}
+
+\newcommand{\valleygraphs}{%
+\begin{center}
+\begin{tabular}{cc}
+\begin{tikzpicture}[net,x=1.5cm,y=.75cm,baseline=(W.center)]
+  \foreach \i/\x/\y in {W/0/0,M/1/1,F/1/-1,R/2/0} \node[var] (\i) at (\x,\y) {$\i$};
+  \foreach \i/\j in {W/M,W/F,M/R,F/R} \draw[->] (\i)--(\j);
+\end{tikzpicture}
+\hspace{2cm}&\valley\\
+$G_1$ \hspace{2cm}&$G_2$
+\end{tabular}
+\end{center}}
+
+\newcommand{\seasongraph}{%
+\begin{center}
+\begin{tikzpicture}[net,x=1.5cm,y=.75cm]
+  \foreach \i/\x/\y in {S/0/0,R/1/1,T/1/-1,W/-1.5/0} \node[var] (\i) at (\x,\y) {$\i$};
+  \draw[->] (S)--(R);\draw[->] (S)--(T);
+\end{tikzpicture}
+\end{center}}
+
+\newcommand{\vehiclegraph}{%
+\begin{center}
+\ifworked
+  \begin{tikzpicture}[net,x=1.2cm,y=1.18cm,baseline=(P.center)]
+    \node[font=\small\bfseries] at (1,1.65) {Initial state};
+    \foreach \i/\x in {F/0,W/1,L/2} \node[var] (\i) at (\x,1) {$\i$};
+    \node[var] (P) at (2,0) {$V$};
+    \draw[->] (L)--(P);
+  \end{tikzpicture}\hspace{1.3cm}%
+\fi
+\begin{tikzpicture}[net,x=2.15cm,y=1.18cm,baseline=(nW.center)]
+  \ifworked\node[font=\small\bfseries] at (1.5,1.65) {One transition};\fi
+  \foreach \i/\x in {F/0,W/1,V/2,L/3} {
+    \node[var] (\i) at (\x,1) {$\i$};
+    \node[var] (n\i) at (\x,0) {$\i'$};
+    \draw[->] (\i)--(n\i);
+  }
+  \node[var,fill=accent!12] (Z) at (1.5,-.9) {$O'$};
+  \foreach \i/\j in {W/nF,W/nV,V/nL,nL/Z,nF/Z} \draw[->] (\i)--(\j);
+\end{tikzpicture}
+\end{center}}
+
+\begin{document}
+
+% ── Title page ───────────────────────────────────────────
+\thispagestyle{empty}
+\vspace*{.48cm}
+\begin{center}
+  {\color{accent}\rule{\linewidth}{1.8pt}}\par
+  \vspace{0.65cm}
+  {\fontsize{26}{32}\selectfont\bfseries\color{accent}Exam Questions\\[2pt] \coursetitle\par}
+  \vspace{.22cm}
+  {\Large\bfseries\color{key@frame}\edition\par}
+  \vspace{.38cm}
+  {\color{accent!35}\rule{\linewidth}{0.5pt}}\par
+  \vspace{0.55cm}
+  {\large Stefan Eder\par}
+  \vspace{0.15cm}
+  {\small\color{gray!70}\today\par}
+\end{center}
+
+\vspace{.55cm}
+\begin{notebox}[How to use this edition]
+\textbf{Tick every true statement.} Leave false statements blank. A group can have
+any number of true statements, including zero. For capital-letter choices, select
+one option per prompt unless specified otherwise.
+
+\ifworked
+  Each question is followed by its solution. A \correctmark{} marks a correct option
+  and a \wrongmark{} marks an incorrect one. The letters match the question above.
+\else
+  Click a question title to check it in the \hyperref[key]{answer key}.
+  Click the Q number there to return to the question.
+\fi
+\end{notebox}
+
+\tableofcontents
+
+\clearpage
+\phantomsection\label{papers}
+\section*{Find a past paper}
+\addcontentsline{toc}{section}{Find a past paper}
+\begin{center}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llr@{\hspace{1.2cm}}llr@{}}
+\toprule
+Tag & Sitting & Items & Tag & Sitting & Items\\
+\midrule
+2021  & 2 Feb 2021 & 46 & 2024  & 23 Jan 2024 & 75\\
+2022  & 1 Feb 2022 & 53 & 2024R & WS 2023/24 retake & 60\\
+2022R & 1 Mar 2022 & 42 & 2025  & 21 Jan 2025 & 41\\
+2023  & 24 Jan 2023 & 59 & 2026  & 20 Jan 2026 & 38\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small The eight papers contain 414 numbered items, grouped here into 79 questions.
+The tags list the year and original item numbers. R marks a retake. We paraphrased
+the prompts and marked repeats. The answers use Moodle feedback and independent
+calculations. Reconstructed items are flagged where parts of the scans are missing.}
+
+\subsection*{From an original item to its question}
+Read each row from left to right. For example, 2021 item 8 is in
+\hyperref[q:39]{\textbf{\color{accent}Q39}}. A shared box can contain parts from another sitting.
+The blue Q numbers are links.
+
+\begingroup\raggedright\linespread{1.15}\selectfont
+\setlength{\parskip}{10pt}
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2021}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--7}{1}%
+\examref{8}{39}%
+\examref{9--14}{2}%
+\examref{15--20}{7}%
+\examref{21--25}{9}%
+\examref{26--31}{27}%
+\examref{32--36}{29}%
+\examref{37--38}{45}%
+\examref{39--40}{50}%
+\examref{41--44}{64}%
+\examref{45}{71}%
+\examref{46}{64}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2022}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--6}{4}%
+\examref{7--15}{13}%
+\examref{16--19}{14}%
+\examref{20--23}{34}%
+\examref{24}{35}%
+\examref{25--28}{40}%
+\examref{29--32}{41}%
+\examref{33--36}{42}%
+\examref{37--42}{15}%
+\examref{43--47}{55}%
+\examref{48--49}{65}%
+\examref{50--53}{66}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2022R}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--11}{36}%
+\examref{12--16}{37}%
+\examref{17}{38}%
+\examref{18--23}{47}%
+\examref{24--26}{56}%
+\examref{27--30}{57}%
+\examref{31--34}{58}%
+\examref{35--38}{73}%
+\examref{39--42}{75}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2023}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--7}{16}%
+\examref{8}{17}%
+\examref{9--13}{18}%
+\examref{14--17}{19}%
+\examref{18--22}{6}%
+\examref{23--28}{24}%
+\examref{29--32}{43}%
+\examref{33--37}{49}%
+\examref{38--44}{59}%
+\examref{45--50}{60}%
+\examref{51--55}{67}%
+\examref{56--59}{68}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2024}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1}{8}%
+\examref{2}{7}%
+\examref{3--6}{8}%
+\examref{7--14}{10}%
+\examref{15--18}{11}%
+\examref{19--23}{12}%
+\examref{24--26}{31}%
+\examref{27--29}{32}%
+\examref{30--33}{33}%
+\examref{34--37}{43}%
+\examref{38--41}{39}%
+\examref{42--44}{42}%
+\examref{45--51}{52}%
+\examref{52--57}{61}%
+\examref{58--60}{62}%
+\examref{61--64}{63}%
+\examref{65--69}{74}%
+\examref{70--75}{76}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2024R}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--7}{3}%
+\examref{8--13}{5}%
+\examref{14--17}{22}%
+\examref{18--21}{23}%
+\examref{22--29}{30}%
+\examref{30--36}{48}%
+\examref{37--41}{51}%
+\examref{42--44}{70}%
+\examref{45--51}{71}%
+\examref{52--60}{78}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2025}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--9}{20}%
+\examref{10--17}{21}%
+\examref{18--21}{44}%
+\examref{22--23}{45}%
+\examref{24--30}{53}%
+\examref{31--36}{69}%
+\examref{37--41}{77}%
+\end{minipage}\par
+\noindent\begin{minipage}[t]{.10\linewidth}\textbf{2026}\end{minipage}%
+\begin{minipage}[t]{.90\linewidth}\raggedright
+\examref{1--7}{25}%
+\examref{8--10}{26}%
+\examref{11--17}{28}%
+\examref{18--23}{46}%
+\examref{24--27}{54}%
+\examref{28--33}{72}%
+\examref{34--38}{79}%
+\end{minipage}\par
+\endgroup
+
+% ============================================================
+\clearpage
+\section{Probability and distributions}
+Order Boolean vectors as (true, false). Write $s$ for $S=\mathrm{true}$ and $\neg s$ for $S=\mathrm{false}$. Assume positive evidence probability unless stated otherwise.
+
+\questiontitle{Who studied and who passed?\source{2021 / 1--7}}
+\begin{minipage}{.67\linewidth}
+Use the joint distribution of passing ($P$) and studying ($S$) to find the seven quantities below.
+\end{minipage}\hfill
+\begin{minipage}{.27\linewidth}\centering
+$\begin{array}{c|cc}
+ &s&\neg s\\\hline
+ p&.5&.1\\
+ \neg p&.2&.2
+\end{array}$
+\end{minipage}
+
+\smallskip
+% Optical margin alignment would shift the numbered rows slightly.
+\microtypesetup{protrusion=false,expansion=false}
+\newcommand{\field}[2]{%
+  \makebox[.474\linewidth][l]{\textbf{#1.}\enspace$#2$\hfill$=$\enspace\answerline{2.25cm}}}
+\field{1}{P(\neg s)}\hfill\field{2}{\max_x P(P=x\mid\neg s)}\\[9pt]
+\field{3}{\arg\max_x P(p,S=x)}\hfill\field{4}{P(\neg p)}\\[9pt]
+\field{5}{\arg\max_x P(P=x\mid\neg s)}\hfill\field{6}{P(S\mid\neg p)}
+
+\smallskip
+\textbf{7.}\enspace Fill in $P(P\mid S)$ in the same order.
+\hfill $\begin{pmatrix}
+  \answerline{2.25cm}&\answerline{2.25cm}\\[7pt]
+  \answerline{2.25cm}&\answerline{2.25cm}
+\end{pmatrix}$
+\closequestion
+
+\questiontitle{Marginals, densities and likelihoods\source{2021 / 9--14}}
+Assume finite discrete $X,Y$ except in the two statements about densities.
+\begin{statements}
+  \tf The joint table has at least as many zero entries as either marginal.
+  \tf For fixed $y$, we can have $P(x_i\mid y)<P(x_i)$ for every value $x_i$.
+  \tf A continuous density can never exceed one.
+  \tf $P(x,y)$ cannot exceed $P(x)$.
+  \tf A likelihood with a finite, positive integral becomes a density when normalised.
+  \tf If $X$ and $Y$ are independent, then $P(X,Y)=P(X)$.
+\end{statements}
+\closequestion
+
+\questiontitle{What makes a Bayesian network valid?\source{2024R / 1--7}}
+\begin{statements}
+  \tf Every node must have at least one parent.
+  \tf The probability chain rule itself needs conditional independence assumptions.
+  \tf Independence is symmetric.
+  \tf An isolated variable contributes no factor to a complete assignment.
+  \tf A fully connected Boolean DAG on $N$ nodes has $2^N-1$ free parameters.
+  \tf Each joint distribution has exactly one Bayesian network representation.
+  \tf An isolated variable is excluded from the joint distribution.
+\end{statements}
+\closequestion
+
+\practicebreak
+\subsection*{How large is a table?}
+Count one axis per unfixed variable, including unfixed conditioning variables. Count all cells for \emph{entries} and only independently adjustable numbers for \emph{free parameters}.
+
+\questiontitle{Weather reports\source{2022 / 1--6}}
+Weather $W$ is sunny, rainy or cloudy. Humidity $H$ and temperature $T$ are low or high. Day $D$ has seven values.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule Table & Dimensions & Entries\\\midrule
+\countsrow{$P(D,W\mid H,T)$}
+\countsrow{$P(W,H,T=\mathrm{high},D=\mathrm{Wed})$}
+\countsrow{$P(T,H\mid D=\mathrm{Sat})$}
+\countsrow{$P(W\mid H=\mathrm{low},T=\mathrm{high})$}
+\bottomrule
+\end{tabular}
+\end{center}
+How many free parameters does the joint need in each case?
+
+$(W,H,T)\ind D$ \blank \hfill $D\to W\to T\to H$ \blank
+\closequestion
+
+\studybreak
+\questiontitle{Working from home\source{2024R / 8--13}}
+Sunshine $S$ is Boolean. Day $D$ has seven values, work $W$ has three (home, office, none) and mood $M$ has three (low, medium, high).
+\begin{center}
+\begin{tabular}{lcc}
+\toprule Table & Dimensions & Entries\\\midrule
+\countsrow{$P(W\mid S)$}
+\countsrow{$P(D\mid M=\mathrm{low}, W=\mathrm{office})$}
+\countsrow{$P(D,W,M\mid S)$}
+\countsrow{$P(D,W\mid S,M)$}
+\bottomrule
+\end{tabular}
+\end{center}
+How many free parameters does the joint need in each case?
+
+$(W,S,M)\ind D$ \blank \hfill $D\to S\to W\to M$ \blank
+\closequestion
+
+\questiontitle{The lawn as an unrestricted table\source{2023 / 18--22}}
+All four variables are Boolean. Ignore any graph structure.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule Table & Dimensions & Entries & Free parameters\\\midrule
+\triple{$P(C,W)$}
+\triple{$P(W)$}
+\triple{$P(C,S,R\mid W)$}
+\triple{$P(W\mid C)$}
+\triple{$P(R,S)$}
+\bottomrule
+\end{tabular}
+\end{center}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Bayesian networks and independence}
+\begin{minipage}{.59\linewidth}
+Read each equality as a guarantee for all compatible parameters. Each $F_i$ has just one parent, $C$. Write $\mathbf F=(F_1,\ldots,F_n)$ with $n\geq2$.
+\end{minipage}\hfill
+\begin{minipage}{.36\linewidth}\centering\stargraph\end{minipage}
+
+\questiontitle{Which expressions give the joint?\source{2021 / 15--20 \enspace 2024 / 2}}
+\repeatnote Test each expression against $P(C,\mathbf F)$. Products run over $i=1,\ldots,n$.
+\begin{statements}
+  \tf $P(C)\prod_i P(F_i\mid C)$
+  \tf $P(C)P(\mathbf F\mid C)$
+  \tf $\prod_i P(F_i\mid C)$
+  \tf $P(C)\prod_i P(C\mid F_i)$
+  \tf $P(C)\prod_i P(F_i)$
+  \tf $P(C)\prod_i P(F_i\mid C,F_1,\ldots,F_{i-1})$
+\end{statements}
+\closequestion
+
+\questiontitle{Five more candidates\source{2024 / 1,3--6}}
+For a feature chain, take the first factor to be $P(F_1)$. Again test for equality to the joint.
+\begin{statements}
+  \tf $P(C)\sum_i P(F_i\mid C)$
+  \tf $P(F_1,\ldots,F_n,C)$
+  \tf $\prod_i P(F_i\mid F_{i-1})$
+  \tf $P(C)P(C\mid F_1,\ldots,F_n)$
+  \tf $P(C)\prod_i P(F_i\mid F_{i-1})$
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\begin{minipage}{.55\linewidth}
+\subsection*{Features with a common parent}
+For $i=1,\ldots,n$, the only parent of $F_i$ is $C$.
+\end{minipage}\hfill
+\begin{minipage}{.39\linewidth}\centering\stargraph\end{minipage}
+\fi
+
+\questiontitle{What does observing the centre change?\source{2021 / 21--25}}
+\begin{statements}
+  \tf For $i\ne j$, $P(F_i,F_j\mid C)=P(F_i\mid C)P(F_j\mid C)$.
+  \tf With $C$ unobserved, two features can be dependent.
+  \tf The features are pairwise independent without conditioning.
+  \tf $\sum_c P(C=c)=1$.
+\end{statements}
+
+\writeline{\textbf{Bonus.} If $C$ is a class and the $F_i$ are features, name this model.}{3.5cm}
+\closequestion
+
+\practicebreak
+\subsection*{Changing an arrow}
+All nodes are Boolean. Start from the original star with $n\geq2$ features for each edit.
+
+\questiontitle{How expensive is reversal?\source{2024 / 7--14}}
+\begin{statements}
+  \tf Reversing every arrow and keeping the old tables preserves the joint.
+  \tf The reversed graph has $n\cdot 2n$ free parameters for general $n$.
+  \tf Deleting $C\to F_1$ makes $C$ independent of $F_2$ given $F_1$.
+  \tf Adding $F_1\to F_2$ creates a cycle.
+  \tf Removing $C\to F_1$ isolates $F_1$.
+  \tf Reversing all arrows gives $2^n+n$ free parameters.
+  \tf Removing $C\to F_1$ halves the total parameter count.
+  \tf Adding $F_1\to F_2$ doubles the free parameters of the $F_2$ table.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Learning from the star}
+\begin{center}\stargraph\end{center}
+\fi
+
+\questiontitle{Fitting the star\source{2024 / 15--18}}
+\begin{statements}
+  \tf Each complete training case contains $n$ variable values.
+  \tf To fit $P(F_i\mid C)$ by ML we can ignore the other features.
+  \tf If every variable is false in every case, ML uniquely sets all true probabilities to zero.
+  \tf The fitted probability $P(c)$ is always one.
+\end{statements}
+\closequestion
+
+\questiontitle{Three features, one possible cause\source{2024 / 19--23}}
+Set $n=3$, $P(c)=.5$ and for every $i$ let $P(f_i\mid c)=.5$ and $P(f_i\mid\neg c)=0$. Compute in order
+\[
+\begin{array}{@{}l@{\;=\;}l@{\qquad}l@{\;=\;}l@{}}
+ P(\neg c,\neg f_1,\neg f_2,\neg f_3)&\blank & P(\neg c,f_1,f_2,f_3)&\blank\\[8pt]
+ P(\neg f_1,\neg f_2,\neg f_3)&\blank & P(c,\neg f_1,\neg f_2,\neg f_3)&\blank
+\end{array}
+\]
+How many topological orders are possible?
+
+\pick{A}{1}\pick{B}{2}\pick{C}{3}\pick{D}{6}\pick{E}{7}\pick{F}{12}
+\workingspace{1.6cm}
+\closequestion
+
+\clearpage
+\begin{minipage}{.56\linewidth}
+\subsection*{Two branches of a tree}
+All variables are Boolean. Use the graph to decide which paths stay open.
+\end{minipage}\hfill\begin{minipage}{.36\linewidth}\centering
+\begin{tikzpicture}[net,x=1.65cm,y=.8cm]
+  \foreach \i/\x/\y in {A/0/0,B/1/1,C/1/-1,D/2/1,E/2/-1}
+    \node[var] (\i) at (\x,\y) {$\i$};
+  \foreach \i/\j in {A/B,A/C,B/D,C/E} \draw[->] (\i)--(\j);
+\end{tikzpicture}
+\end{minipage}
+
+\questiontitle{Following a path through the root\source{2022 / 7--15}}
+\begin{statements}
+  \tf $P(a)=.5$ would imply $P(D\mid a)=P(D\mid\neg a)$.
+  \tf Removing $C\to E$ makes this graph invalid.
+  \tf $P(A)=P(A\mid E)$.
+  \tf $P(A,B,D,C,E)=P(C,E\mid A)P(A)P(B,D\mid A)$.
+  \tf Reversing every arrow preserves the independence structure.
+  \tf $P(B,C)=P(B\mid C)P(C)$.
+  \tf $P(A,B,D,C,E)=P(B,D)P(A)P(C,E)$.
+  \tf $B\ind D\mid A$.
+\end{statements}
+
+\writeline{How many unordered pairs are guaranteed marginally independent?}{2cm}
+\closequestion
+
+\questiontitle{Which way does information travel?\source{2022 / 16--19}}
+Classify each query using the choices below. Use the same letters for all four.
+
+\begin{tabular}{@{}ll}
+\textbf{A} Causal reasoning & \textbf{B} Evidential reasoning\\
+\textbf{C} Intercausal reasoning & \textbf{D} A mixture of several types\\
+\textbf{E} None of these & \textbf{F} An invalid query
+\end{tabular}
+
+$P(D,C,E)$ \blank \quad $P(A\mid D,B)$ \blank \quad $P(A)$ \blank \quad $P(B\mid C)$ \blank
+\closequestion
+
+\studybreak
+\questiontitle{From a uniform joint to a network\source{2022 / 37--42}}
+The four entries of $P(X,Y)$ are all $.25$. Fill in these distributions for $Y\to X$.
+
+$P(Y)=$ \answerline{2cm}\qquad $P(X\mid y)=$ \answerline{2cm}\qquad $P(X\mid\neg y)=$ \answerline{2cm}
+
+Can each of these graphs represent this joint?
+\begin{statements}
+  \tf $X\leftarrow Y$
+  \tf $X\to Y$
+  \tf $X\rightleftarrows Y$ with both directed edges
+  \tf Two isolated nodes, in either left-to-right order
+\end{statements}
+\closequestion
+
+\practicebreak
+\subsection*{The sprinkler network}
+\begin{minipage}{.67\linewidth}
+Clouds ($C$) affect the sprinkler ($S$) and rain ($R$). Both can wet the grass ($W$). All four variables are Boolean. Start from the drawing for each modification.
+\end{minipage}\hfill\begin{minipage}{.27\linewidth}\centering\sprinkler\end{minipage}
+
+\questiontitle{What does the wet grass tell us?\source{2023 / 1--7}}
+\begin{statements}
+  \tf $S\ind R$.
+  \tf $R\ind W\mid C,S$.
+  \tf $P(W\mid C)=P(C\mid W)$.
+  \tf $P(C\mid R,W)=P(C\mid R)$.
+  \tf $W\ind C\mid S,R$.
+  \tf $P(R\mid S)=P(R)$.
+  \tf $R\ind W\mid C$.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\textbf{Original graph}\qquad $C\to S,\ C\to R,\ S\to W,\ R\to W$. Start again for each edit.
+\fi
+
+\questiontitle{Adding feedback\source{2023 / 8}}
+Add $W\to C$. Which statement describes the result?
+\begin{options}
+  \choice The table for $W$ now has eight rows.
+  \choice The table for $C$ now has four rows.
+  \choice The table for $C$ now has two rows.
+  \choice This is an invalid Bayesian network structure.
+  \choice The table for $C$ now has three rows.
+\end{options}
+\closequestion
+
+\questiontitle{Removing every edge\source{2023 / 9--13}}
+\begin{statements}
+  \tf Inference is impossible.
+  \tf This is a highly restrictive model with high potential bias.
+  \tf Only evidential reasoning is possible.
+  \tf The graph is invalid.
+  \tf Four numbers suffice to specify its distribution.
+\end{statements}
+\closequestion
+
+\questiontitle{Reversing every edge and refitting by ML\source{2023 / 14--17}}
+\begin{statements}
+  \tf The graph must be rejected because it suggests that rain and sprinklers cause clouds.
+  \tf Refitting is guaranteed to reproduce the original joint.
+  \tf The two graphs encode the same independencies.
+  \tf Only evidential reasoning remains possible.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{The car that will not start}
+A mechanic can inspect six green tests. Orange nodes are possible diagnoses, grey nodes are intermediate conditions and red marks the reported problem. The graph is redrawn from the 2025 paper, which credits Stuart J. Russell.
+\diagnosisgraph
+
+\questiontitle{Can we diagnose the car from the graph?\source{2025 / 1--9}}
+\begin{statements}
+  \tf $P(S\mid X)=P(O\mid X)$.
+  \tf $S\ind D$.
+  \tf $P(A)=P(A\mid M)$.
+  \tf $P(B\mid L,D)=P(B\mid D)$.
+  \tf $C\ind O\mid T,F$.
+  \tf No topological order can end in $X$.
+  \tf Adding $X\to M$ creates an illegal graph.
+  \tf No topological order can put every orange node before all other nodes.
+  \tf With Boolean variables the model has $16^1=16$ free parameters.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{What can the mechanic observe?}
+Green marks tests, orange marks diagnoses, grey marks intermediate nodes and red marks the reported problem.
+\diagnosisgraph
+\fi
+
+\questiontitle{Tests, evidence and samples\source{2025 / 10--17}}
+\begin{statements}
+  \tf All six tests are mutually independent.
+  \tf Computing $P(B)$ requires knowing the values of $D,T,F$.
+  \tf The dipstick tells us nothing about the oil light.
+  \tf $P(X)$ is the chance of failure to start given all test outcomes.
+  \tf With only $X$ observed, each diagnosis contributes weight one in likelihood weighting.
+  \tf With all six tests observed, forward sampling must sample nine variables.
+  \tf With only $X$ observed, each test contributes weight one in likelihood weighting.
+  \tf Every node has at most five variables in its Markov blanket.
+\end{statements}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Exact inference and sampling}
+\subsection*{Death Valley I}
+You find wet grass in a place where it almost never rains. Was it rain? The entire Boolean network is $R\to W$ with $P(r)=.0001$, $P(w\mid r)=1$ and $P(w\mid\neg r)=.00005$.
+
+\questiontitle{Two cells of the joint\source{2024R / 14--17}}
+Which expression gives $P(r,w)$?
+
+\begin{tabular}{@{}p{.48\linewidth}l@{}}
+\pick{A}{$.0001\cdot1+.9999\cdot.00005$} & \pick{B}{$.0001\cdot.0001/1.0$}\\[4pt]
+\pick{C}{$.0001\cdot1$} & \pick{D}{$.0001+1.0$}
+\end{tabular}
+
+Which expression gives $P(\neg r,\neg w)$? \emph{Partly obscured digits restored.}
+
+\begin{tabular}{@{}p{.48\linewidth}l@{}}
+\pick{A}{$.9999\cdot0.0$} & \pick{B}{$.9999+.00005$}\\[4pt]
+\pick{C}{$.9999\cdot.00005$} & \pick{D}{$.9999\cdot.99995$}
+\end{tabular}
+
+\writeline{How many rainy days do you expect in 10,000 independent forward samples?}{2cm}
+\begin{statements}
+  \tf Rejection sampling for $P(r\mid\neg w)$ always results in division by zero.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Death Valley I}
+For $R\to W$, use $P(r)=.0001$, $P(w\mid r)=1$ and $P(w\mid\neg r)=.00005$.
+\fi
+
+\questiontitle{A broken random number generator\source{2024R / 18--21}}
+At every draw the program picks the most probable value given the sampled parents. Use the resulting 100 samples to estimate each quantity by counting and rejecting. Enter $-1$ if the estimate is undefined.
+\[
+ \begin{array}{l@{\;=\;}l@{\qquad\qquad}l@{\;=\;}l}
+ P(r,w)&\blank & P(\neg r\mid\neg w)&\blank\\[7pt]
+ P(\neg r,w)&\blank & P(w\mid\neg r)&\blank
+ \end{array}
+\]
+\closequestion
+
+\questiontitle{How rare is wet grass?\source{2023 / 23--28}}
+Draw 100 forward samples and assume at least one passes the rejection test.
+\writeline{What estimate of $P(r\mid\neg w)$ do you obtain?}{2.6cm}
+
+\writeline{For $P(W\mid\neg r)$, what is the weight of each sample?}{2.6cm}
+\begin{statements}
+  \tf Forward sampling can produce $(r,\neg w)$.
+  \tf Bayes' rule and these tables suffice to compute $P(r\mid w)$.
+\end{statements}
+
+Give the exact marginals in true, false order.
+
+$P(W)=$ \answerline{5.1cm}\hfill $P(R)=$ \answerline{5.1cm}
+\workingspace{1.7cm}
+\closequestion
+
+\clearpage
+\subsection*{Death Valley II}
+Let $R,W,M,F$ stand for rain, wet ground, mosquitoes and flowers. The exams use two Boolean graphs for the same variables. Check the arrows before answering.
+\valleygraphs
+
+\questiontitle{If the arrows point towards rain\source{2026 / 1--7}}
+Use $G_1$.
+\begin{statements}
+  \tf $M$ and $F$ are marginally independent.
+  \tf Nine free parameters suffice and are required in general.
+  \tf With both $M$ and $F$ false, learning $w$ can change our belief about $R$.
+  \tf Reversing $F\to R$ preserves the total number of free parameters.
+  \tf $P(W,M,F,R)=P(W,M,F)P(R\mid M,F)$.
+  \tf A choice of parameters can make $M$ and $F$ perfectly correlated.
+  \tf Learning the value of $R$ can never change our belief about $W$.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Which graph are we using?}
+\valleygraphs
+\fi
+
+\questiontitle{No connections left\source{2026 / 8--10}}
+Remove all edges from $G_1$.
+\begin{statements}
+  \tf The model cannot capture correlation between $M$ and $F$.
+  \tf $P(X\mid e)=P(X)$ for any query variable outside the evidence.
+  \tf The numerical parameters no longer matter.
+\end{statements}
+\closequestion
+
+\questiontitle{What is screened off by wet ground?\source{2021 / 26--31}}
+Use $G_2$.
+\begin{statements}
+  \tf $P(M)=P(M\mid F)$.
+  \tf $P(M\mid R)=P(M\mid F,R)$.
+  \tf $P(F\mid W)=P(F\mid W,M)$.
+  \tf $P(W\mid M)=P(W\mid M,F)$.
+  \tf $P(W\mid F)=P(W\mid F,R)$.
+  \tf $P(R)=P(R\mid M)$.
+\end{statements}
+\closequestion
+
+\clearpage
+\begin{minipage}{.61\linewidth}
+\subsection*{Inference in the second graph}
+Use $G_2$. For Gibbs updates, hold the other nodes fixed. The mutilated graph describes the likelihood-weighting proposal.
+\end{minipage}\hfill\begin{minipage}{.32\linewidth}\centering\valley\end{minipage}
+
+\questiontitle{Which factors do you need?\source{2026 / 11--17}}
+\begin{statements}
+  \tf For $P(W\mid F)$ we must sum out $R$ before $M$.
+  \tf Nontrivial queries with $M$ or $F$ as evidence involve evidential reasoning.
+  \tf For $P(F\mid\neg w)$ we can ignore $R$.
+  \tf $P(f\mid w,r)$ cannot exceed $P(f\mid w)$.
+  \moretf{Now set $P(r)=0$, $P(w\mid r)=1$ and $P(w\mid\neg r)=.1$.}
+  \tf Forward sampling cannot produce rain.
+  \tf A Gibbs update of $R$ can ignore $M,F$ given $W$.
+  \tf Rejection sampling cannot give a positive estimate of $P(r\mid m,f)$.
+\end{statements}
+\closequestion
+
+\questiontitle{Two observations at once\source{2021 / 32--36}}
+Use general tables for $G_2$ again. Query $P(R\mid m,\neg f)$.
+\begin{statements}
+  \tf With positive evidence probability, likelihood weighting is consistent.
+\end{statements}
+
+\writeline{With a fair coin for each variable, how many of 100 draws should be rejected?}{1.6cm}
+
+\writeline{How many edges remain after clamping the evidence?}{1.6cm}
+\writeline{How many complete assignments are enumerated across both values of $R$?}{1.6cm}
+
+Which distribution, up to normalisation, updates $R$ in Gibbs sampling?
+
+\pick{A}{$P(R\mid M,F)$}\pick{B}{$P(R\mid W)$}\pick{C}{$P(W\mid R)$}\pick{D}{$P(R)$}\pick{E}{$P(M,F\mid R)$}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{A single observed leaf}
+\begin{center}\valley\end{center}
+\fi
+
+\questiontitle{One observation and a separate Gibbs update\source{2024R / 22--29}}
+For $P(R\mid m)$ how many edges remain in the mutilated graph?
+
+\pick{A}{4}\pick{B}{1}\pick{C}{3}\pick{D}{2}\pick{E}{0}\pick{F}{5}
+
+Tick each node whose sampling distribution changes.
+\begin{statements}
+  \tf $F$
+  \tf $M$
+  \tf $R$
+  \tf $W$
+  \moretf{\emph{Reconstructed prompt for items 27--29.} In a separate Gibbs sweep, assume $M$ is free. Which candidates give its full conditional?}
+  \tf $P(M)$
+  \tf $\frac{1}{Z}P(M)P(F)P(W)P(R)$
+  \tf $\frac{1}{Z}P(M\mid W,F,R)$
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{Sampling from the star}
+In the Boolean star, $C$ is the only parent of $F_1,F_2,F_3$. As before, $P(c)=.5$ and for each feature $P(f_i\mid c)=.5$, $P(f_i\mid\neg c)=0$. Each row below represents one or more samples in order $(C,F_1,F_2,F_3)$.
+
+\questiontitle{Counting the survivors\source{2024 / 24--26}}
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule $C$ & $F_1$ & $F_2$ & $F_3$ & Occurrences\\\midrule
+T&T&F&F&2\\
+T&T&T&F&1\\
+T&T&T&T&2\\
+F&F&F&F&2\\
+T&F&F&F&3\\\bottomrule
+\end{tabular}
+\end{center}
+Use rejection sampling to estimate the following distributions in true, false order.
+
+\begin{tabular}{@{}l@{\enspace}cl@{}}
+$P(C\mid\neg f_1,\neg f_2,\neg f_3)$ & $=$ & \answerline{4.5cm}\\[7pt]
+$P(C\mid\neg f_1)$ & $=$ & \answerline{4.5cm}\\[7pt]
+$P(C\mid f_1)$ & $=$ & \answerline{4.5cm}
+\end{tabular}
+\workingspace{1.8cm}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Sampling from the star}
+\begin{minipage}{.55\linewidth}
+For three features use $P(c)=.5$,
+$P(f_i\mid c)=.5$ and $P(f_i\mid\neg c)=0$.
+Read each tuple in order $(C,F_1,F_2,F_3)$.
+\end{minipage}\hfill
+\begin{minipage}{.38\linewidth}\centering\stargraph\end{minipage}
+\fi
+
+\questiontitle{Weighting three proposed samples\source{2024 / 27--29}}
+Estimate $P(C\mid f_1)$ by likelihood weighting. Give the unnormalised weight of each proposed sample.
+\[
+(\mathrm F,\mathrm T,\mathrm F,\mathrm F)\ \blank \qquad
+(\mathrm T,\mathrm T,\mathrm T,\mathrm T)\ \blank \qquad
+(\mathrm T,\mathrm T,\mathrm T,\mathrm F)\ \blank
+\]
+\closequestion
+
+\questiontitle{What belongs in the Gibbs update?\source{2024 / 30--33}}
+For the same query, test each expression as a \emph{general} Gibbs update for $C$ on this graph. All features have current values. Allow a normalising factor $1/Z$.
+\begin{statements}
+  \tf $P(C\mid F_1,F_2,F_3)$
+  \tf $P(C)\prod_{i=1}^{3}P(F_i\mid C)$
+  \tf $P(C)P(F_1\mid C)$
+  \tf $P(F_1\mid C)$
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{A sprinkler observed indirectly}
+\begin{minipage}{.65\linewidth}
+All nodes are Boolean. Use $P(c)=.50$ and the tables below.
+\[
+\begin{array}{c|cc}
+ &P(s\mid C)&P(r\mid C)\\\hline
+ c&.10&.80\\
+ \neg c&.50&.20
+\end{array}
+\qquad
+\begin{array}{cc|c}
+ S&R&P(w\mid S,R)\\\hline
+ t&t&.99\\
+ t&f&.90\\
+ f&t&.90\\
+ f&f&.01
+\end{array}
+\]
+\end{minipage}\hfill\begin{minipage}{.29\linewidth}\centering\sprinkler\end{minipage}
+
+\questiontitle{The lawn is wet\source{2022 / 20--23}}
+\writeline{How many complete assignments are enumerated for $P(S,R\mid w)$?}{2.2cm}
+
+\writeline{What likelihood weight goes to $(\neg c,\neg s,r,w)$?}{2.2cm}
+
+Which distribution is used to draw $C$ in rejection sampling?
+
+\pick{A}{$P(C,w)$}\pick{B}{$P(C\mid S,R)$}\pick{C}{$P(C)$}\pick{D}{$P(C\mid S,R,w)$}\pick{E}{$P(C\mid w)$}
+
+\writeline{How many edges remain in the mutilated network?}{2.2cm}
+\workingspace{3cm}
+\closequestion
+
+\questiontitle{Resampling rain\source{2022 / 24}}
+For $W=w$, select the minimal local Gibbs update for $R$. Allow a common factor $1/Z$.
+\begin{multicols}{2}
+\begin{options}
+  \choice $P(R\mid C)P(R)$
+  \choice $P(R)$
+  \choice $P(R\mid C)P(W\mid R,S)$
+  \choice $P(W\mid R)P(R\mid C)P(C)$
+  \choice $P(R,S,C,w)$
+  \choice $P(R)P(W\mid R)$
+  \choice $P(R,S,W)$
+  \choice $P(R\mid w)$
+\end{options}
+\end{multicols}
+\closequestion
+
+\clearpage
+\subsection*{Does the weekend affect the weather?}
+Weekend $W$ is Boolean, season $S$ takes four values, and rain $R$ and temperature $T$ are binary. There are exactly two arrows.
+\seasongraph
+
+\questiontitle{Counting and ordering\source{2022R / 1--11}}
+How many free parameters does this graph require for each distribution?
+
+$P(W,S)$ \blank \qquad $P(S,R,T)$ \blank \qquad $P(W,S,R,T)$ \blank
+\begin{statements}
+  \tf We can ignore $W$ when computing $P(T)$.
+  \tf Every topological ordering places $W$ before $T$.
+  \tf $S,T,R,W$ is a valid topological order.
+  \tf $P(W,S,R,T)=P(W)P(R\mid S)P(T\mid S)$.
+  \tf Adding $T\to R$ makes a topological ordering impossible.
+  \tf $P(T)=P(T\mid W)$.
+  \tf Answering $P(T\mid W)$ requires causal reasoning.
+  \tf For $P(R,T)$ we need only sum over $S$ after exploiting independence.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Weekend, season and the two weather variables}
+\seasongraph
+\fi
+
+\questiontitle{Where does the weight come from?\source{2022R / 12--16}}
+For all weighting claims, use likelihood weighting.
+\begin{statements}
+  \tf For $P(W\mid R)$ the sampled weekend value cannot affect the weight.
+  \tf $P(S=\mathrm{winter}\mid W)$ is the same for both weekend values.
+  \tf For $P(S\mid R)$ the weight is unaffected by the sampled season.
+  \tf Rejection sampling for $P(R\mid W=\mathrm{yes})$ discards non-weekends.
+  \tf For $P(T\mid R)$ the weight is unaffected by the sampled season.
+\end{statements}
+\closequestion
+
+\questiontitle{Updating a leaf\source{2022R / 17}}
+For $P(R\mid S)$ select the minimal local Gibbs factor for $R$. Allow $1/Z$.
+\begin{multicols}{2}
+\begin{options}
+  \choice $P(S\mid R)P(S\mid T)$
+  \choice $P(R\mid S)$
+  \choice $P(S\mid W)P(R\mid S)P(T\mid S)$
+  \choice $P(R\mid S)P(T\mid S)$
+  \choice $P(S)P(R\mid S)P(T\mid S)$
+  \choice $P(S\mid R)$
+\end{options}
+\end{multicols}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Likelihood and parameter learning}
+\subsection*{What is the function of?}
+Write $L(\theta)=P(\D\mid\theta)$ for discrete observations, with the corresponding density for continuous observations. The data are fixed as the parameter varies.
+
+\questiontitle{Is there a universal bound?\source{2021 / 8 \enspace 2024 / 38--41}}
+\repeatnote Consider likelihoods in general, allowing continuous data.
+\begin{statements}
+  \tf A likelihood can never be greater than one.
+  \tf The likelihood at $\theta=0$ and $\theta=1$ is always zero when both are allowed.
+  \tf A likelihood is a probability distribution over $\theta$.
+  \tf A likelihood must have a unique maximum.
+\end{statements}
+\closequestion
+
+\questiontitle{Read the negation carefully\source{2022 / 25--28}}
+Use only discrete data. Tick a relation only if it is \textbf{impossible} for every model and dataset.
+\begin{statements}
+  \tf $L=1$
+  \tf $L<1$
+  \tf $L=0$
+  \tf $L=\log L$
+\end{statements}
+\closequestion
+
+\studybreak
+\questiontitle{Duplicating the dataset\source{2022 / 29--32}}
+For a fixed model, let $0<L<1$ be the likelihood of an i.i.d.\ dataset. Copy every training example once and call the new likelihood $L_2$.
+\begin{statements}
+  \tf $L_2>L$
+  \tf $L_2=2L$
+  \tf $L_2=\sqrt L$
+  \tf $L_2=L$
+\end{statements}
+\closequestion
+
+\questiontitle{A prior and an estimate\source{2022 / 33--36 \enspace 2024 / 42--44}}
+\begin{statements}
+  \tf Bayesian estimation uses Bayes' rule.
+  \tf A parameter with zero prior mass remains excluded by a finite likelihood.
+  \tf A Bayesian estimate can never coincide with an ML estimate.
+  \tf Under a uniform prior, the posterior mean always equals the ML estimate.
+  \tf A uniform prior makes the posterior density equal to the likelihood in general.
+  \tf A uniform prior makes the posterior proportional to the likelihood on its support.
+  \tf The posterior mean can differ from the MAP estimate.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{Learning from a thumbtack}
+Let $\theta$ be the probability of heads. Five independent throws give three heads and two tails. Use the same data for the first three questions unless the sample size changes explicitly.
+
+\questiontitle{What does the peak represent?\source{2023 / 29--32 \enspace 2024 / 34--37}}
+\repeatnote Distinguish the parameter value at the maximum from the height of the function.
+\begin{statements}
+  \tf $L(.6)=3/5$.
+  \tf $L(.6)=1$.
+  \tf For data recorded as a head count, $L(.5)$ is the chance of three heads in five throws with a fair thumbtack.
+  \tf $L(.6)$ here describes the chance of obtaining 300 heads in 500 throws.
+  \tf $L(0)=0$.
+  \tf $L(.4)=L(.6)-2$.
+  \tf $L(.6)=P(\D\mid\theta=.6)$.
+\end{statements}
+\closequestion
+
+\questiontitle{Ten times as much data\source{2025 / 18--21}}
+Replace the data by 30 heads and 20 tails.
+\begin{statements}
+  \tf The peak stays put and the likelihood becomes broader.
+  \tf The height at the maximum is ten times the old height.
+  \tf The horizontal axis now goes from zero to ten.
+  \tf The peak shifts towards $.5$.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Estimating the chance of heads}
+\fi
+
+\questiontitle{A belief in fair thumbtacks\source{2021 / 37--38 \enspace 2025 / 22--23}}
+\repeatnote Start again with three heads in five throws. Use a smooth symmetric prior peaked at $.5$, such as $\mathrm{Beta}(a,a)$ with $a>1$. Where is the MAP estimate?
+\begin{options}
+  \choice Larger than $\hat\theta_{\rm ML}$
+  \choice The same as $\hat\theta_{\rm ML}$
+  \choice Exactly $.5$
+  \choice Smaller than $\hat\theta_{\rm ML}$
+\end{options}
+
+With 30 heads in 50 throws and the same prior, how does MAP change?
+\begin{options}
+  \choice It moves farther from ML.
+  \choice It stays the same but with higher probability.
+  \choice It moves closer to ML.
+\end{options}
+\closequestion
+
+\clearpage
+\subsection*{When symmetry helps}
+
+\questiontitle{Exactly half heads\source{2026 / 18--23}}
+For a thumbtack with head probability $\theta$, $N>0$ is even and $k=N/2$ throws give heads. Interpret smoothing as adding the same $\alpha>0$ to both outcome counts.
+\begin{statements}
+  \tf Under a flat prior the posterior density is identical to the likelihood.
+  \tf $L(.5)=1$.
+  \tf Laplace smoothing leaves the ML estimate unchanged for every $\alpha$.
+  \tf The likelihood is zero at both endpoints.
+  \tf The likelihood is symmetric around $.5$.
+  \tf The posterior mode must be $.5$ under every prior.
+\end{statements}
+\closequestion
+
+\questiontitle{What can outweigh the observations?\source{2022R / 18--23}}
+Take one continuous parameter $\theta\in[0,1]$ and discrete observations. Assume the posterior exists.
+\begin{statements}
+  \tf A nonconstant prior prevents MAP and ML from coinciding.
+  \tf Duplicating every observation always preserves MAP.
+  \tf If the prior density is one at $x$, then $x$ must maximise the posterior.
+  \tf The posterior mean can be computed without separately knowing $P(\D)$.
+  \tf A Gaussian prior centred at $.5$ and restricted to $[0,1]$ always gives MAP equal to ML.
+  \tf A dataset cannot have zero likelihood under a given parameter.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Learning the Death Valley tables}
+\begin{center}\valley\end{center}
+\fi
+
+\questiontitle{A thousand days in Death Valley\source{2024R / 30--36}}
+The Boolean network has $R\to W$, $W\to M$, $W\to F$. From 1,000 complete cases, how many free parameters must we fit? \emph{Some option digits are reconstructed.}
+
+\pick{A}{12}\pick{B}{4}\pick{C}{8}\pick{D}{7}\pick{E}{16}\pick{F}{3}\pick{G}{1}
+\begin{statements}
+  \tf If $M=F$ in every case, the two ML tables coincide wherever their rows have data.
+  \moretf{Suppose all 1,000 days have wet ground and 500 have flowers. With Laplace smoothing $\alpha=1$, choose $P(F\mid w)$.\par \pick{A}{$[.5+1,.5+2]$}\pick{B}{$[.5,.5]$}\pick{C}{$[.501,.501]$}\pick{D}{$[.499,.501]$}\pick{E}{$[.501,.499]$}}
+  \moretf{Now 500 of the 1,000 days have rain. Use a uniform prior on $\theta=P(r)$.}
+  \tf The posterior equals the prior.
+  \tf The MAP estimate is $.5$.
+  \tf The posterior mean is $.5$.
+  \tf The ML estimate is $.5$.
+\end{statements}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Structure learning and BIC}
+Assume complete i.i.d.\ data, unrestricted discrete conditional probability tables and ML fitting for each candidate DAG. Use the convention that a larger score wins. Let $d$ count free parameters and $N>1$ count training cases.
+
+\questiontitle{What does the score reward?\source{2023 / 33--37}}
+\begin{statements}
+  \tf Counting every CPD entry instead of free parameters can change the winning model.
+  \tf A fully connected graph always attains a maximised likelihood of one.
+  \tf BIC penalises high likelihood.
+  \tf Counting every table entry tends to increase the learner's bias towards simpler graphs.
+  \tf BIC uses likelihood to measure fit to the data.
+\end{statements}
+\closequestion
+
+\questiontitle{Two changes to the scoring rule\source{2021 / 39--40}}
+Write $M$ for the sample size here. Replace the entire fit term by a constant and search exhaustively. Which graph wins?
+\begin{options}
+  \choice The fully unconnected model with no parent links
+  \choice A model with $\approx(\log M)/2$ parameters
+  \choice The fully connected model with all variables connected
+\end{options}
+
+Instead, keep the fit term and multiply it by a constant greater than one. What effect does this have?
+
+\pick{A}{Increase the chance of overfitting}\pick{B}{Decrease the chance of overfitting}
+\closequestion
+
+\studybreak
+\questiontitle{Which changes affect the penalty?\source{2024R / 37--41}}
+Consider the Boolean Death Valley graph $R\to W$, $W\to M$, $W\to F$. Tick each edit that changes the complexity penalty.
+\begin{statements}
+  \tf Multiply only the log-likelihood by a constant greater than one.
+  \tf Delete one edge.
+  \tf Add one legal edge between distinct unconnected nodes.
+  \tf Increase the number of possible values of $F$.
+  \tf Duplicate all training examples.
+\end{statements}
+\closequestion
+
+\practicebreak
+\ifworked\else\subsection*{Comparing candidate graphs}\fi
+
+\questiontitle{Four models of three Boolean variables\source{2024 / 45--51}}
+Fit each model to the same 100 independent observations.
+\[
+\begin{array}{ll}
+ (1)\quad A\quad B\quad C & (2)\quad A\to B\to C\\[3pt]
+ (3)\quad A\quad B\leftarrow C & (4)\quad A\to B\leftarrow C
+\end{array}
+\]
+\begin{statements}
+  \tf Only the magnitudes of CPD probabilities determine description length.
+  \tf A positive constant in place of the dimension term guarantees selection of (1).
+  \tf BIC must favour (1) over (4) because (1) has fewer parameters.
+  \tf Models (3) and (4) always have identical maximised likelihoods.
+  \tf Model (1) can never have higher maximised likelihood than (2).
+  \tf The direction of causality makes (2) preferable to (4).
+\end{statements}
+
+If all four likelihoods tie, which model wins under BIC?
+
+\pick{A}{2}\pick{B}{1}\pick{C}{4}\pick{D}{3}
+\closequestion
+
+\studybreak
+\questiontitle{A student model with four parents\source{2025 / 24--30}}
+Difficulty $D$, SAT $S$, grade $G$ and letter $L$ each point to intelligence $I$. There are no other edges. All variables are Boolean except $G$, which has three values.
+
+\writeline{How many unconditional distributions are fitted?}{2.4cm}
+
+\writeline{How many free parameters does the table for $I$ need?}{2.4cm}
+\begin{statements}
+  \tf This model can represent every possible joint distribution.
+  \moretf{Now add $D\to S$. Judge each claim for the refitted model.}
+  \tf Adding edges can only decrease BIC.
+  \tf Any increase in likelihood guarantees a higher BIC.
+  \tf ML estimates for $D,G,L$ remain unchanged.
+  \tf The maximised likelihood cannot decrease.
+\end{statements}
+\closequestion
+
+\questiontitle{Death Valley revisited\source{2026 / 24--27}}
+Compare $G_1$ with $W\to M,W\to F,M\to R,F\to R$ and $G_2$ with $R\to W,W\to M,W\to F$. All four variables are Boolean.
+\begin{statements}
+  \tf At equal maximised likelihood BIC favours $G_1$.
+  \tf Duplicating the dataset increases the ML score of both graphs.
+  \tf Any five-edge DAG here has a higher dimension than either candidate.
+  \tf $G_1$ cannot fit better because some arrows point against the causal direction.
+\end{statements}
+\closequestion
+
+\clearpage
+\ifworked\else\subsection*{The cost of an extra edge}\fi
+
+\questiontitle{Two independent fair bits\source{2022 / 43--47}}
+Fit all three two-node DAGs to 100 draws from a uniform joint on two bits.
+\begin{statements}
+  \tf Changing the BIC minus sign to a plus always selects the empty graph.
+  \tf BIC prefers $X\to Y$ to $X\leftarrow Y$ because it has fewer parameters.
+  \tf The empty graph cannot have higher maximised likelihood than $X\to Y$.
+  \tf BIC must prefer the empty graph to $X\leftarrow Y$ because it is smaller.
+  \tf $X\to Y$ cannot have higher maximised likelihood than the empty graph.
+\end{statements}
+\closequestion
+
+\ifworked
+  \textbf{Sprinkler model.} Start from $C\to S,\ C\to R,\ S\to W,\ R\to W$ with Boolean nodes.
+\else
+  \begin{minipage}{.64\linewidth}
+  Start from the Boolean lawn model. The sprinkler $S$ and rain $R$ both depend on clouds $C$, and the grass $W$ may get wet from either source.
+  \end{minipage}\hfill\begin{minipage}{.29\linewidth}\centering\sprinkler\end{minipage}
+\fi
+
+\questiontitle{Allowing an extra dependency\source{2022R / 24--26}}
+Add $S\to R$ and refit the model.
+\begin{statements}
+  \tf None of the structure-learning methods from the course can learn this graph.
+  \tf The fitted likelihood cannot be lower than before.
+  \tf BIC cannot be lower than before.
+\end{statements}
+\closequestion
+
+\questiontitle{Ruling out a direct link\source{2022R / 27--30}}
+Forbid a direct $C$--$S$ link in either direction. Which effects would you expect compared with unrestricted search? For bias and variance, use the usual tendencies.
+\begin{statements}
+  \tf Improve the best achievable training fit.
+  \tf Increase bias in the usual bias--variance trade-off.
+  \tf Decrease variance in that trade-off.
+  \tf Make every association between $C$ and $S$ impossible to represent.
+\end{statements}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Temporal models and hidden Markov models}
+\subsection*{Following a vehicle}
+At time zero, weather $W$, location $L$ and sensor failure $F$ are roots. Location is the only parent of velocity $V$. The diagram shows one transition. Primes denote the next time step. The only observed variable is the report $O'$.
+\vehiclegraph
+
+\questiontitle{Is this a state--observation model?\source{2022R / 31--34}}
+\begin{statements}
+  \tf It is invalid because the observation depends directly on the previous state.
+  \tf $P(O')=P(O'\mid W')$.
+  \tf It is invalid because $V'$ depends on more than two previous variables.
+  \tf The edge $F\to F'$ allows failures at consecutive times to be correlated.
+\end{statements}
+\closequestion
+
+\studybreak
+\ifworked
+\textbf{Vehicle model.} $F$ is sensor failure, $W$ weather, $V$ velocity and $L$ location. The current report $O$ has parents $L$ and $F$.
+\fi
+
+\questiontitle{How many tables describe one step?\source{2023 / 38--44}}
+Assume each hidden variable has at least two discrete values.
+\begin{statements}
+  \tf The full initial state distribution has four entries.
+  \tf Eight CPDs define the transition model.
+  \tf One CPD describes the observation model.
+  \tf Being hidden makes weather dispensable.
+  \tf Five CPDs define the transition model.
+  \tf Nine CPDs define the transition model.
+  \tf Adding a direct edge $F\to O'$ would violate the state--observation assumption.
+\end{statements}
+\closequestion
+
+\questiontitle{Filtering, predicting or smoothing?\source{2023 / 45--50}}
+\begin{statements}
+  \tf Prediction from the filtered belief propagates along the state Markov chain.
+  \tf The forward message has four entries.
+  \tf After step two, the first report can no longer affect the filtered belief.
+  \tf Filtering and smoothing must differ at every time $t<T$.
+  \tf Prediction equals filtering with each future report set to zero.
+  \tf Smoothing can change every filtered distribution except the one at $T$.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{Reading an HMM}
+Use $N$ states and $M$ observation symbols. The course convention is $A_{ij}=P(S'=s_j\mid S=s_i)$ and $B_{ki}=P(O=o_k\mid S=s_i)$. Initial probabilities form a column vector $\Pi$. Unless stated otherwise, $S^{(0)}$ precedes the first observation.
+
+\questiontitle{Keep the axes straight\source{2024 / 52--57}}
+Give rows and columns for matrices and $\Pi$. For the other three quantities give the number of entries.
+\begin{center}
+\begin{tabular}{ll@{\hspace{1.35cm}}ll}
+\toprule Quantity & Size & Quantity & Size\\\midrule
+$B$ & \blank\ $\times$ \blank & $P(o_2\mid S)$ & \blank\\[6pt]
+$P(S\mid o_1)$ & \blank & $A$ & \blank\ $\times$ \blank\\[6pt]
+$P(O\mid s_N)$ & \blank & $\Pi$ & \blank\ $\times$ \blank\\\bottomrule
+\end{tabular}
+\end{center}
+\closequestion
+
+\questiontitle{Two time steps on paper\source{2024 / 58--60}}
+Is each order topological in the HMM unrolled to $T=2$?
+\begin{statements}
+  \tf $S^{(0)},S^{(1)},O^{(1)},S^{(2)},O^{(2)}$
+  \tf $S^{(0)},S^{(1)},S^{(2)},O^{(1)},O^{(2)}$
+  \tf $S^{(0)},O^{(1)},S^{(1)},O^{(2)},S^{(2)}$
+\end{statements}
+\closequestion
+
+\studybreak
+\questiontitle{Which computation answers the query?\source{2024 / 61--64}}
+\begin{statements}
+  \tf To obtain $P(S^{(t+1)}\mid o^{(1:t)})$, filter to $t$ and predict one step.
+  \tf For the unconditional $P(S^{(t)})$ we can ignore all observations.
+  \tf The prediction message sums to one.
+  \tf Smoothing can be done by unrolling the graph and enumerating with all observations fixed.
+\end{statements}
+\closequestion
+
+\questiontitle{Three different algorithms\source{2021 / 41--44,46}}
+\begin{statements}
+  \tf Uniform state transitions make prediction impossible.
+  \tf Viterbi gives a more precise state distribution at time $t$ than filtering.
+  \tf Identical uniform emission distributions make conditioning on observations irrelevant for filtering.
+  \tf Baum--Welch constructs the HMM one state at a time from left to right.
+  \tf Smoothing necessarily gives smoother paths but less reliable estimates because it uses future evidence.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{The hidden grasshopper}
+The grasshopper starts at position $0$. Each step it stays with probability $.5$, jumps left with $.25$ and jumps right with $.25$. An attempted jump beyond either boundary becomes a stay. Order the states as $-4,-3,-2,-1,0,+1,+2,+3,+4$.
+\begin{center}
+\begin{tikzpicture}[net,x=1.35cm]
+  \foreach \i in {-4,...,4} \node[var] (s\i) at (\i,0) {$\i$};
+  \foreach \i in {-4,...,3} {
+    \pgfmathtruncatemacro{\nexti}{\i+1}
+    \draw[<->] (s\i)--(s\nexti);
+  }
+\end{tikzpicture}
+\end{center}
+
+\questiontitle{From a walk to an HMM\source{2022 / 48--49}}
+Write $\Pi$ and the first two rows of $A$ in the state order above.
+
+\writeline{$\Pi^\top$}{12cm}
+\writeline{$A[1,:]$}{12cm}
+\writeline{$A[2,:]$}{12cm}
+
+The sounds $n_{-4},\ldots,n_4$ identify the positions. We hear the correct position with probability $.9$. Otherwise we hear it one step closer to the centre. A sound at the centre stays there. Fill in the indicated columns, transposed for writing.
+
+\writeline{$B[:,4]^\top$}{12cm}
+\writeline{$B[:,5]^\top$}{12cm}
+\closequestion
+
+\studybreak
+\ifworked
+\subsection*{Listening to the grasshopper}
+The walk starts at zero and moves one step left or right with probability $.25$ each. It stays put with probability $.5$, and attempted jumps past the boundary become stays.
+\fi
+
+\questiontitle{Suppose hearing is perfect\source{2022 / 50--53}}
+\repeatnote Each sound now identifies the exact current position.
+\begin{statements}
+  \tf Every observation sequence has probability (model likelihood) one.
+  \tf For any sequence, every Viterbi backpointer at $t>1$ points to position zero.
+  \tf The forward algorithm can ignore observations.
+\end{statements}
+\closequestion
+
+\questiontitle{What if all you hear is the direction?\source{2023 / 51--55}}
+The chirp is now $\ell,c,r$ for negative, zero and positive positions respectively. Let $\delta_0$ denote a point mass at position zero.
+\begin{statements}
+  \tf This is equivalent to directly observing the grasshopper's position.
+  \tf The backward message $b^{(1:T)}$ is necessarily close to uniform with entries $1/9$.
+  \tf $f^{(1:0)}=\delta_0$.
+  \tf Every filtered distribution has exactly one entry equal to one.
+  \tf Every backward message sums to one.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{From a sound to a path}
+Keep the same walk, starting at zero, with step probabilities $(.25,.5,.25)$ for left, stay and right. A chirp reports only the sign of the position. Include the initial state when writing a path.
+
+\questiontitle{Two chirps from the right\source{2023 / 56--59}}
+Which path maximises $P(s^{(0:2)}\mid r,r)$?
+\begin{multicols}{2}
+\begin{options}
+  \choice $(+4,+4)$
+  \choice $(0,+1,+2)$
+  \choice $(-4,0,+4)$
+  \choice $(-1,0,+1)$
+  \choice $(0,+1,0)$
+  \choice $(0,+1,+1)$
+  \choice $(+1,+1)$
+  \choice $(+1,+2)$
+\end{options}
+\end{multicols}
+\writeline{Count all length-three paths before pruning, including impossible starts.}{2.2cm}
+
+\writeline{Initialise $v^{(1:0)}$ in order $-4$ through $+4$.}{7.3cm}
+
+What is the likelihood of hearing $c,c$ instead?
+
+\pick{A}{$1/9$}\pick{B}{1}\pick{C}{0}\pick{D}{$8/9$}\pick{E}{$.5$}\pick{F}{$1.11$}\pick{G}{$.25$}
+\workingspace{2cm}
+\closequestion
+
+\studybreak
+\questiontitle{Humidity as a clue to weather\source{2025 / 31--36}}
+The states are rainy, cloudy and sunny. Observations are dry, medium and humid. For the first claim allow an emission at time zero.
+\[
+ \Pi=\begin{pmatrix}.2\\.3\\.5\end{pmatrix},\qquad
+ A=\begin{pmatrix}.4&.3&.3\\.2&.6&.2\\.1&.1&.8\end{pmatrix},\qquad
+ B=\begin{pmatrix}.1&.3&.6\\.5&.4&.2\\.4&.3&.2\end{pmatrix}.
+\]
+\begin{statements}
+  \tf At time zero the most likely observation is humid.
+  \tf Adding the observation \emph{wet} makes $B$ a $4\times4$ matrix.
+  \tf Adding the state \emph{snowing} makes $A$ a $3\times4$ matrix.
+  \tf $A$ must always be square.
+  \tf An additional state requires an additional observation symbol.
+  \tf Smoothing always gives $P(S^{(0)}\mid o^{(1:T)})=\Pi$.
+\end{statements}
+\closequestion
+
+\practicebreak
+\ifworked\subsection*{A detector with two reports}\else\subsection*{Two hidden states, two different sensors}\fi
+
+\questiontitle{A detector with false alarms\source{2024R / 42--44}}
+A cat is initially alive. It survives each step with probability $.9$. Death is absorbing. The detector always reports a dead cat as dead, but gives a false death report for a living cat with probability $.01$.
+
+Use the order (alive, dead) for both states and reports. Write $\Pi$, the transition matrix $A$ (current state in rows) and the emission matrix $B$ (reports in rows).
+\workingspace{2.3cm}
+\closequestion
+
+\studybreak
+\ifworked
+\textbf{Cat detector.} Initially alive, survival $.9$, false death report $.01$, death absorbing.
+\fi
+
+\questiontitle{What does a death report mean?\source{2024R / 45--51 \enspace 2021 / 45}}
+\repeatnote Row (d) also appeared in 2021.
+\begin{statements}
+  \tf The filtered probability of being alive decreases every step regardless of the reports.
+  \tf A possible Viterbi path can go from dead back to alive.
+  \tf A state distribution can be used to predict the distribution of reports.
+  \tf Normalised forward times unscaled backward always sums to one (pointwise product).
+  \tf The current hidden state is independent of future reports.
+  \tf A death report means that the cat has a one percent chance of being alive.
+  \tf The hidden state process is Markov.
+\end{statements}
+\closequestion
+
+\questiontitle{A quiet vacuum cleaner upstairs\source{2026 / 28--33}}
+Use states (on, off) and sounds (squeak, rattle, silence).
+\[
+ \Pi=\begin{pmatrix}.5\\.5\end{pmatrix},\qquad
+ A=\begin{pmatrix}.8&.2\\.5&.5\end{pmatrix},\qquad
+ B=\begin{pmatrix}.5&0\\.4&0\\.1&1\end{pmatrix}.
+\]
+\begin{statements}
+  \tf Staying on for 1,000 consecutive steps has probability zero.
+  \tf A zero in $\Pi$ necessarily leaves a state unreachable at all later times.
+  \tf A zero in $A$ necessarily leaves a state unreachable.
+  \tf If the first observation is silence, the robot cannot be on at time one.
+  \tf Silence at $t$ always gives the filtering vector $(1,0)^\top$.
+  \tf Adding a charging state with the same sound alphabet makes $B$ a $3\times3$ matrix.
+\end{statements}
+\closequestion
+
+% ============================================================
+\clearpage
+\section{Linear Gaussian models and Kalman filtering}
+For a fixed linear Gaussian model use $X'=AX+\epsilon_x$ and $Z=BX+\epsilon_z$, with independent zero-mean Gaussian noise of covariances $\Sigma_x$ and $\Sigma_z$ respectively. Assume a Gaussian initial state and positive noise variances.
+
+\questiontitle{A continuous vehicle model\source{2022R / 35--38}}
+Return to the vehicle model. Weather, velocity, location and sensor failure are now four scalar hidden variables. The single scalar observation has only location and failure as parents.
+
+\writeline{Size of the transition matrix $A$ (rows $\times$ columns)}{4.2cm}
+\writeline{Size of the observation matrix $B$ (rows $\times$ columns)}{4.2cm}
+\writeline{At least how many entries of $B$ are zero?}{4.2cm}
+
+How many distinct modes can the filtered density $p(x^{(t)}\mid z^{(1:t)})$ have at most?
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\pick{A}{0} & \pick{B}{1} & \pick{C}{2} & \pick{D}{3} & \pick{E}{4}\\[4pt]
+\pick{F}{5} & \pick{G}{8} & \pick{H}{9} & \pick{I}{$\lim_{t\to+\infty}4^t$} & \pick{J}{$+\infty$}
+\end{tabular*}
+\closequestion
+
+\studybreak
+\questiontitle{The bicycle and its GPS\source{2024 / 65--69}}
+A bicycle moves on a line. Its position $P$, velocity $V$ and GPS reading $Z$ obey
+\[
+ P'=P+V+\epsilon_p,\qquad V'=V+\epsilon_v,\qquad Z=P+\epsilon_z .
+\]
+Which distributions are the output of filtering at time $t$? Here $X^{(t)}=(P^{(t)},V^{(t)})^\top$.
+\begin{statements}
+  \tf $p(X^{(t)}\mid z^{(1:t)})$
+  \tf $p(X^{(t)}\mid z^{(t)},p^{(t-1)},v^{(t-1)})$
+  \tf $p(X^{(t)}\mid P^{(t-1)},V^{(t-1)})$
+  \tf $p(X^{(t)}\mid z^{(1:t)},p^{(t-1)},v^{(t-1)})$
+  \tf $p(X^{(t)}\mid z^{(t)})$ in general
+\end{statements}
+\closequestion
+
+\questiontitle{What if the GPS keeps reporting the same position?\source{2022R / 39--42}}
+For the same bicycle let the observations be $z,z,z,\ldots$.
+\begin{statements}
+  \tf Each filtering iteration increases the velocity noise $\epsilon_v$.
+  \tf The filtered mean velocity tends to $z$.
+  \tf The filtered Gaussian approaches a mean of $(z,0)^\top$.
+  \tf The forward message gets broader at every time step.
+\end{statements}
+\closequestion
+
+\clearpage
+\subsection*{What is in the matrices?}
+Use $X=(P,V)^\top$, $A=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$ and $B=(1\ \ 0)$. Keep the noise variances fixed.
+
+\questiontitle{A position sensor and an unobserved speed\source{2024 / 70--75}}
+\begin{statements}
+  \tf $Z^{(t)}$ and $V^{(t)}$ are marginally independent.
+  \tf The probability of a given amount of slowing down is independent of current velocity.
+  \tf The GPS sensor has the same inaccuracy at every location.
+  \tf Given the current state, the GPS distribution depends only on current position.
+  \tf The bicycle tends to maintain its velocity between steps.
+  \tf GPS readings provide no information about velocity.
+\end{statements}
+\closequestion
+
+\questiontitle{Does the transition matrix have to grow?\source{2025 / 37--41}}
+\begin{statements}
+  \tf This fixed-noise model cannot express GPS precision varying with speed.
+  \tf Letting $V'$ also depend on $P$ would require an extra column in $A$.
+  \tf $A$ specifies the expected precision of GPS observations.
+  \tf Letting $V'$ also depend on $P$ would double the size of $A$.
+  \tf A long period of acceleration changes the matrix $A$ during ordinary filtering.
+\end{statements}
+\closequestion
+
+\studybreak
+
+\questiontitle{Consumer confidence from surveys\source{2024R / 52--60}}
+For confidence $X$ and survey result $Z$ use $X'=X+\epsilon_x$, $Z=X+\epsilon_z$. Test (a--d) as filtering outputs and (e--i) as assumptions.
+\begin{statements}
+  \tf $\mathcal N(x^{(t-1)},\epsilon_x)$
+  \tf $\mathcal N(x^{(t)}+z^{(t)},\epsilon_z)$
+  \tf $p(Z^{(t)}\mid x^{(t)})$
+  \tf $p(Z^{(t)}\mid x^{(1:t)})$
+  \tf Positive process variance means confidence can only grow.
+  \tf The exact hidden state determines the survey result without error.
+  \tf Survey results and confidence are measured on the same scale.
+  \tf $\mathbb E[X'\mid X=x]=x$.
+  \tf Consecutive survey results are independent.
+\end{statements}
+\closequestion
+
+\questiontitle{A more volatile population\source{2026 / 34--38}}
+\begin{statements}
+  \tf Survey precision cannot depend on the current confidence level here.
+  \tf This random walk cannot express faster deterioration than improvement.
+  \tf $A$ encodes the precision of the survey.
+  \tf A long upward trend changes $A$ during filtering.
+\end{statements}
+
+Which quantity increases the size of symmetric fluctuations in confidence?
+
+\pick{A}{$A$}\pick{B}{$B$}\pick{C}{$\Sigma_x$}\pick{D}{$\Sigma_z$}
+\closequestion
+
+\ifworked\else
+\clearpage
+\phantomsection\label{key}
+\section*{Answer Key}
+\addcontentsline{toc}{section}{Answer Key}
+Tick the listed lowercase letters. \emph{None} means all statements are false.
+Capital letters identify the correct choices in printed order. Click a Q number to return.
+\small
+\setlength{\parskip}{1.8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\subsection*{Probability and distributions}
+\keyentry{1}{$.3,\ 2/3,\ \mathrm{true},\ .4,\ \mathrm{false},\ (.5,.5)$.\quad $P(P\mid S)=\begin{pmatrix}5/7&1/3\\2/7&2/3\end{pmatrix}$}
+\keyentry{2}{a, d, e}
+\keyentry{3}{c, e}
+\keyentry{4}{$(4,84),\ (2,6),\ (2,4),\ (1,3)$. Free parameters \textbf{17} and \textbf{25}.}
+\keyentry{5}{$(2,6),\ (1,7),\ (4,126),\ (4,126)$. Free parameters \textbf{23} and \textbf{23}.}
+\keyentry{6}{$(2,4,3),\ (1,2,1),\ (4,16,14),\ (2,4,2),\ (2,4,3)$.}
+\subsection*{Bayesian networks and independence}
+\keyentry{7}{a, b, f}
+\keyentry{8}{b}
+\keyentry{9}{a, b, d. Bonus \textbf{naive Bayes}.}
+\keyentry{10}{e, f, h}
+\keyentry{11}{b}
+\keyentry{12}{$.5,\ 0,\ .5625,\ .0625$. Orders \textbf{D} (6).}
+\keyentry{13}{d, f. Marginally independent pairs \textbf{0}.}
+\keyentry{14}{\textbf{E, B, E, D}. The 2022 key also accepts \textbf{C} for $P(B\mid C)$.}
+\keyentry{15}{All three vectors $(.5,.5)$. Graphs a, b, d.}
+\keyentry{16}{e}
+\keyentry{17}{\textbf{D}}
+\keyentry{18}{b, e}
+\keyentry{19}{\emph{None}}
+\keyentry{20}{b, e, h}
+\keyentry{21}{e, g}
+\subsection*{Exact inference and sampling}
+\keyentry{22}{\textbf{C, D}. Expected count \textbf{1}. Statement a is false.}
+\keyentry{23}{$0,\ 1,\ 0,\ 0$.}
+\keyentry{24}{Estimate $0$, weight $.9999$. Tick b. $P(W)=(.000149995,.999850005)$, $P(R)=(.0001,.9999)$.}
+\keyentry{25}{b, d, e, f}
+\keyentry{26}{a, b}
+\keyentry{27}{c}
+\keyentry{28}{b, c, d, e, f, g}
+\keyentry{29}{Tick a. Expected rejections \textbf{75}, edges \textbf{1}, assignments \textbf{4}. Gibbs \textbf{B}.}
+\keyentry{30}{Edges \textbf{D} (2). Changed table b. Reconstructed Gibbs update g.}
+\keyentry{31}{$(3/5,2/5),\ (3/5,2/5),\ (1,0)$.}
+\keyentry{32}{$0,\ .5,\ .5$.}
+\keyentry{33}{a, b}
+\keyentry{34}{\textbf{8} assignments, weight $.90$, draw \textbf{C}, \textbf{2} edges.}
+\keyentry{35}{\textbf{C}}
+\keyentry{36}{Free parameters \textbf{4, 11, 12}. Tick a, c, f, h.}
+\keyentry{37}{a, b, d}
+\keyentry{38}{\textbf{B}}
+\clearpage
+\subsection*{Likelihood and parameter learning}
+\keyentry{39}{\emph{None}}
+\keyentry{40}{d}
+\keyentry{41}{\emph{None}}
+\keyentry{42}{a, b, f, g}
+\keyentry{43}{c, e, g}
+\keyentry{44}{\emph{None}}
+\keyentry{45}{First \textbf{D}, then \textbf{C} in the printed order.}
+\keyentry{46}{c, d, e}
+\keyentry{47}{d}
+\keyentry{48}{Parameter count \textbf{D} (7). Smoothed row \textbf{B}. Tick a, c, d, e.}
+\subsection*{Structure learning and BIC}
+\keyentry{49}{a, d, e}
+\keyentry{50}{Constant fit \textbf{A}. Overfitting risk \textbf{A}.}
+\keyentry{51}{b, c, d, e}
+\keyentry{52}{Tick e. For equal likelihoods choose \textbf{B} (model 1).}
+\keyentry{53}{\textbf{4} unconditional tables, \textbf{24} free parameters for $I$. Tick d, e.}
+\keyentry{54}{c}
+\keyentry{55}{c}
+\keyentry{56}{b}
+\keyentry{57}{b, c}
+\subsection*{Temporal models and hidden Markov models}
+\keyentry{58}{d}
+\keyentry{59}{c, g}
+\keyentry{60}{a, f}
+\keyentry{61}{$B:M\times N$, $P(o_2\mid S):N$, $P(S\mid o_1):N$, $A:N\times N$, $P(O\mid s_N):M$, $\Pi:N\times1$.}
+\keyentry{62}{a, b}
+\keyentry{63}{a, b, c, d}
+\keyentry{64}{c}
+\keyentry{65}{$\Pi^\top=(0,0,0,0,1,0,0,0,0)$, $A_{1,:}=(.75,.25,0,0,0,0,0,0,0)$, $A_{2,:}=(.25,.5,.25,0,0,0,0,0,0)$, $B_{:,4}^\top=(0,0,0,.9,.1,0,0,0,0)$, $B_{:,5}=\Pi$.}
+\keyentry{66}{\emph{None}}
+\keyentry{67}{c}
+\keyentry{68}{Path \textbf{F}, count $729$, $v^{(1:0)}=(0,0,0,0,1,0,0,0,0)^\top$. Likelihood \textbf{G} ($.25$).}
+\keyentry{69}{d}
+\keyentry{70}{$\Pi=\begin{pmatrix}1\\0\end{pmatrix},\quad A=\begin{pmatrix}.9&.1\\0&1\end{pmatrix},\quad B=\begin{pmatrix}.99&0\\.01&1\end{pmatrix}$.}
+\keyentry{71}{c, g}
+\keyentry{72}{f}
+\subsection*{Linear Gaussian models and Kalman filtering}
+\keyentry{73}{$A:4\times4$, $B:1\times4$, at least \textbf{2} zeros. Modes \textbf{B} (1).}
+\keyentry{74}{a}
+\keyentry{75}{c}
+\keyentry{76}{b, c, d, e}
+\keyentry{77}{a}
+\keyentry{78}{g, h}
+\keyentry{79}{Tick a, b. Increase \textbf{C} ($\Sigma_x$).}
+\fi
+\end{document}

@@ -2,6 +2,8 @@
 
 [Read the study notes (PDF)](summary.pdf) · [LaTeX source](summary.tex)
 
+[Study with worked solutions (PDF)](exams_solutions.pdf) · [Practice paper and answer sheet (PDF)](exams.pdf)
+
 These notes accompany G. Widmer's JKU lecture in WS 2026/27. The six chapters cover the nine available slide sets through dynamic Bayesian networks (VO 1–9). A pianist playing two identical notes opens the notes and returns in a short HMM preview. The dedicated HMM lectures (VO 10–11) are scheduled later. The course schedule lists the Kalman filter as a supplementary video.
 
 ## Find your way through the course
@@ -21,9 +23,23 @@ These notes accompany G. Widmer's JKU lecture in WS 2026/27. The six chapters co
 - Chapter 4 uses fixed-seed sampling runs alongside exact probabilities. Chapter 6 adds a two-state car with explicit transition and observation probabilities so that filtering and smoothing can be checked by hand.
 - The ALARM diagram redraws the blood-pressure part of the network on slide 44 of set 03. The full model is available from the [Bayesian Network Repository](https://www.bnlearn.com/bnrepository/discrete-medium.html#alarm).
 
+## Length and trim review
+
+The repository's length rule is in [docs/style-guide.md](../../docs/style-guide.md): ideally under 100 pages, preferably under 120, without cutting anything needed for understanding.
+
+- **2026-12-11** (after the past-exam collection was added): 129 → 115 pages. Shortened were parts that none of the eight past papers tests, or that go beyond the slides. In chapter 4 these are the sampling interlude, generic importance sampling (the worked weights and the bad-proposal plot), the Metropolis–Hastings and "many hills" material beyond the lecture, and the importance sampling versus MCMC table. The variable-elimination example is now one box. In chapter 5 these are the "Ignore for Exam" parts of structure learning (constraint-based learning, search efficiency, model averaging), the regression excursion and the parameter model averaging. Chapter 2 lost a plot that repeated a table and the coin likelihood plot.
+- Everything the past papers test stayed in full. That covers BN semantics and independence, enumeration, forward and rejection sampling, and likelihood weighting with the mutilated network. It also covers Gibbs updates and Markov blankets, ML, MAP and Laplace smoothing, BIC, overfitting and bias–variance, and the temporal models.
+- Review the length again once the HMM lectures (VO 10–11) are written.
+
+## Past exams
+
+The collection groups 414 numbered items from eight sittings (2021–2026) into 79 questions. Pick a topic from the contents or use the index on page 2 to follow one paper in its original order. Tick every true statement. The study edition explains each option directly below the question. The practice edition links each question to the answer sheet on the last two pages.
+
+The papers include HMMs and Kalman filtering beyond the current notes. The key flags ambiguous items and explains where a calculation differs from the original feedback. In the 2024 retake, the prompt for items 27–29 is missing. Question 30 states the assumption used to reconstruct it.
+
 ## Build
 
-Run `latexmk -pdf summary.tex` in this folder. The plots are in [figures/](figures/). The network diagrams are drawn in the LaTeX source. Commit the rebuilt PDF with any source or figure changes.
+Run `latexmk -pdf summary.tex` for the notes or `latexmk -pdf exams.tex exams_solutions.tex` for both exam editions. The summary plots are in [figures/](figures/). The [worked solutions](exams_solutions.tex) load the [shared questions and diagrams](exams.tex). Rebuild both PDFs after changing a question.
 
 ## Notes for editing
 
