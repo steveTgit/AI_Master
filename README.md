@@ -24,9 +24,9 @@ Each course folder contains:
 
 | File | What it is | When |
 |------|------------|------|
-| `summary.pdf` / `summary.tex` | Comprehensive lecture summary | always |
+| `summary.pdf` / `summary.tex` | Lecture summary | linked once the first course chapter is ready |
 | `exams.pdf` / `exams.tex` | Curated old exam questions with an answer key | when past exams are available |
-| `exams_solutions.pdf` / `exams_solutions.tex` | The same questions with worked solutions inline | optional |
+| `exams_solutions.pdf` / `exams_solutions.tex` | The same questions with worked solutions inline | included in the template for new collections |
 
 (Deep Reinforcement Learning additionally ships a dense 2-sided `cheatsheet`.)
 
@@ -38,20 +38,20 @@ The summaries are written in a consistent visual style: one accent color, typed 
 
 | Course | Summary | Exams | Status |
 |--------|---------|-------|--------|
-| [AI in Life Sciences](courses/ai-in-life-sciences/) | [PDF](courses/ai-in-life-sciences/summary.pdf) | [PDF](courses/ai-in-life-sciences/exams.pdf) | reviewed |
-| [Biological Sequence Analysis](courses/biological-sequence-analysis/) | [PDF](courses/biological-sequence-analysis/summary.pdf) | — | draft (chapters 1–9) |
+| [AI in Life Sciences](courses/ai-in-life-sciences/) | [PDF](courses/ai-in-life-sciences/summary.pdf) | [Worked solutions](courses/ai-in-life-sciences/exams_solutions.pdf) · [Practice](courses/ai-in-life-sciences/exams.pdf) | reviewed |
+| [Biological Sequence Analysis](courses/biological-sequence-analysis/) | [PDF](courses/biological-sequence-analysis/summary.pdf) | — | draft (chapters 1–16) |
 | [Computer Vision](courses/computer-vision/) | [PDF](courses/computer-vision/summary.pdf) | [PDF](courses/computer-vision/exams.pdf) | reviewed |
 | [Deep Reinforcement Learning](courses/deep-reinforcement-learning/) | [PDF](courses/deep-reinforcement-learning/summary.pdf) | [PDF](courses/deep-reinforcement-learning/exams.pdf) | reviewed |
-| [DL Architectures & Generative Techniques](courses/dl-architectures-generative-techniques/) | [PDF](courses/dl-architectures-generative-techniques/summary.pdf) | [PDF](courses/dl-architectures-generative-techniques/exams.pdf) | reviewed |
+| [DL Architectures & Generative Techniques](courses/dl-architectures-generative-techniques/) | [PDF](courses/dl-architectures-generative-techniques/summary.pdf) | [Worked solutions](courses/dl-architectures-generative-techniques/exams_solutions.pdf) · [Practice](courses/dl-architectures-generative-techniques/exams.pdf) | reviewed |
 | [DL Basic Techniques](courses/dl-basic-techniques/) | [PDF](courses/dl-basic-techniques/summary.pdf) | — | draft (chapters 1, 3–4) |
-| [Genome Analysis & Transcriptomics](courses/genome-analysis-transcriptomics/) | [PDF](courses/genome-analysis-transcriptomics/summary.pdf) | — | draft |
+| [Genome Analysis & Transcriptomics](courses/genome-analysis-transcriptomics/) | — | — | template ready (first chapter pending) |
 | [LSTM & Transformers](courses/lstm_and_transformers/) | [PDF](courses/lstm_and_transformers/summary.pdf) | — | draft (chapters 0–6, 9–10) |
 | [ML Supervised Techniques](courses/ml-supervised-techniques/) | [PDF](courses/ml-supervised-techniques/summary.pdf) | [PDF](courses/ml-supervised-techniques/exams.pdf) | draft |
-| [ML Unsupervised Techniques](courses/ml-unsupervised-techniques/) | [PDF](courses/ml-unsupervised-techniques/summary.pdf) | [PDF](courses/ml-unsupervised-techniques/exams.pdf) | reviewed |
+| [ML Unsupervised Techniques](courses/ml-unsupervised-techniques/) | [PDF](courses/ml-unsupervised-techniques/summary.pdf) | [Worked solutions](courses/ml-unsupervised-techniques/exams_solutions.pdf) · [Practice](courses/ml-unsupervised-techniques/exams.pdf) | reviewed |
 | [Probabilistic Models](courses/probabilistic-models/) | [PDF](courses/probabilistic-models/summary.pdf) | [Worked solutions](courses/probabilistic-models/exams_solutions.pdf) · [Practice](courses/probabilistic-models/exams.pdf) | usable (VO 1–9, HMM lectures pending) |
 | [Reinforcement Learning](courses/reinforcement-learning/) | [PDF](courses/reinforcement-learning/summary.pdf) | [PDF](courses/reinforcement-learning/exams.pdf) | reviewed |
-| [Robopsychology](courses/robopsychology/) | [PDF](courses/robopsychology/summary.pdf) | — | reviewed |
-| [Structural Bioinformatics](courses/structural-bioinformatics/) | [PDF](courses/structural-bioinformatics/summary.pdf) | — | draft |
+| [Robopsychology](courses/robopsychology/) | [PDF](courses/robopsychology/summary.pdf) | [In chapter 6](courses/robopsychology/summary.pdf#nameddest=chapter.6) | reviewed |
+| [Structural Bioinformatics](courses/structural-bioinformatics/) | — | — | template ready (first chapter pending) |
 
 **Status legend:** `draft` = work in progress, `usable` = reasonably complete, `reviewed` = cross-checked against the course.
 
@@ -106,7 +106,8 @@ AI_Master/
 ├── LICENSE
 ├── templates/
 │   ├── summary_template.tex   ← copy this to start a new summary
-│   └── exams_template.tex     ← copy this to start a new exam collection
+│   ├── exams_template.tex     ← shared questions and practice answer key
+│   └── exams_solutions_template.tex ← study edition with worked solutions
 ├── docs/
 │   ├── style-guide.md         ← LaTeX style rules for human contributors
 │   └── maintainer-notes.md    ← notes for repo maintainers
@@ -119,7 +120,7 @@ AI_Master/
         ├── README.md
         ├── summary.tex / summary.pdf
         ├── exams.tex / exams.pdf              (when past exams exist)
-        ├── exams_solutions.tex / .pdf         (optional, worked solutions)
+        ├── exams_solutions.tex / .pdf         (worked solutions)
         └── figures/
 ```
 

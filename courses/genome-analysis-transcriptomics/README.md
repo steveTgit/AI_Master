@@ -1,17 +1,8 @@
 # Genome Analysis & Transcriptomics
 
-Covers computational methods for genome analysis and transcriptomics: sequence alignment, RNA-seq, gene expression analysis, and related bioinformatics topics.
+**Status:** Course template ready. The first lecture chapter and exam collection are pending.
 
-**Status:** draft — summary in early stages
-**Missing:** most content; no exam question collection
-
-## Files
-
-| File | Description |
-|------|-------------|
-| `summary.pdf` | Lecture summary (early draft, compiled) |
-| `summary.tex` | LaTeX source |
-| `figures/` | Figure directory |
+The [LaTeX source](summary.tex) is ready for contributors. The current PDF is a cover page.
 
 ## How to help
 

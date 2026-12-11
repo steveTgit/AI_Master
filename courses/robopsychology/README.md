@@ -9,9 +9,8 @@ Covers the intersection of robotics and psychology: user needs and technology ac
 
 | File | Description |
 |------|-------------|
-| `summary.pdf` | Complete lecture summary (7 chapters, incl. an Old Exam Questions chapter) |
+| `summary.pdf` | Complete lecture summary (6 numbered chapters, ending with Old Exam Questions, plus a reading guide) |
 | `summary.tex` | LaTeX source |
-| `figures/` | Figure directory |
 
 ## How to help
 

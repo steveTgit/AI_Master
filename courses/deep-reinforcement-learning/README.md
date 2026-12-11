@@ -14,7 +14,6 @@ Covers deep RL methods: DQN, policy gradients (REINFORCE, PPO, SAC), actor-criti
 | `exams.tex` | LaTeX source |
 | `cheatsheet.pdf` | Dense 2-sided exam cheat sheet (formulas + rules/intuitions/traps) |
 | `cheatsheet.tex` | LaTeX source |
-| `figures/` | Figure directory |
 
 The cheat sheet is a Deep-RL-specific extra; most courses only ship a summary and an exam collection.
 
