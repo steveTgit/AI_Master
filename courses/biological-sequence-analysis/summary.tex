@@ -454,6 +454,8 @@
 % \keystar in running text, \titlestar in box titles (white on colour).
 \newcommand{\keystar}{\textcolor{figamber}{\ensuremath{\bigstar}}\nobreak\hspace{0.3em}}
 \newcommand{\titlestar}{\ensuremath{\bigstar}\ }
+% Outlined star for priorities supported by incomplete student recollections.
+\newcommand{\recallstar}{\textcolor{figblue}{\ensuremath{\star}}\nobreak\hspace{0.3em}}
 
 % ── Figure colours (aliases of the template palette) ──────
 \colorlet{figblue}{def@frame}
@@ -559,7 +561,9 @@
 
   \medskip
   \color{gray!80!black}
-  \keystar marks points that are especially important for the exam.
+  \keystar marks points highlighted in the course.
+  \recallstar marks topics recalled by students. Use these as study
+  priorities alongside the chapter checklists.
 \end{minipage}
 \end{center}
 
@@ -945,7 +949,7 @@ nothing like a resting one.
 \section{The Central Dogma of Molecular Biology}
 \label{sec:central-dogma}
 
-Who tells a cell what to do, and when? Inside the cell, the work is done by
+\recallstar Who tells a cell what to do, and when? Inside the cell, the work is done by
 \textbf{proteins}: they act as sensors, as data cables and as engines. But a
 cell cannot simply build everything all the time --- that would waste
 energy. It needs strict control over \emph{which} protein to build,
@@ -982,14 +986,13 @@ instructions (``genes'') for how to build proteins.
   \draw[flow] (dna) -- node[above, lbl] {transcription} node[below, lbl] {RNA polymerase} (rna);
   \draw[flow] (rna) -- node[above, lbl] {translation} node[below, lbl] {ribosome} (prot);
   \draw[flow] (dna.north west) to[out=120, in=60, looseness=4] node[above, lbl] {replication (DNA polymerase)} (dna.north east);
-  % exceptions
+  % Other transfers of sequence information.
   \draw[-{Stealth[length=2.2mm]}, thick, dashed, figgreen] (rna.south west) to[out=-150, in=-30] node[below, lbl, figgreen!70!black] {reverse transcription (retroviruses)} (dna.south east);
   \draw[-{Stealth[length=2.2mm]}, thick, dashed, figgreen] (rna.north west) to[out=120, in=60, looseness=4] node[above, lbl, figgreen!70!black] {RNA replication (RNA viruses)} (rna.north east);
 \end{tikzpicture}
-\caption{The central dogma (solid) and the most important ``violations''
-found later (dashed): reverse transcription and RNA replication. Prions are
-a third, special case: misfolded proteins that pass on their \emph{shape}
-to other proteins.}
+\caption{The usual cellular routes (solid) and other routes of
+nucleic-acid copying (dashed). Crick's central dogma concerns which
+molecules can transfer sequence information.}
 \label{fig:central-dogma}
 \end{figure}
 
@@ -1000,19 +1003,15 @@ misunderstood the word: in science one talks of hypotheses and theories, and
 of such historical names (``chromosome'' means ``coloured body'', because
 these structures took up dye under the microscope).
 
-\paragraph{Exceptions}
-For about 20 years after the discovery of DNA, the dogma was believed to hold
-strictly. Since then, several exceptions have been found
-(\cref{fig:central-dogma}):
-\begin{itemize}
-  \item \textbf{reverse transcription} (RNA $\to$ DNA): retroviruses such as
-    HIV write their RNA genome back into the DNA of the host cell;
-  \item \textbf{RNA replication} (RNA $\to$ RNA): many RNA viruses copy their
-    RNA directly, with an RNA-dependent RNA polymerase;
-  \item \textbf{prions}: proteins that can change the shape of other
-    proteins of the same kind, causing diseases such as mad cow disease (BSE)
-    and Creutzfeldt--Jakob disease.
-\end{itemize}
+\paragraph{What the dogma rules out}
+DNA $\to$ RNA $\to$ protein is the usual route of gene expression.
+Crick's central dogma says that sequence information cannot be
+transferred out of a protein to specify a nucleic acid or another
+protein residue by residue. Reverse transcription (RNA $\to$ DNA)
+and RNA replication (RNA $\to$ RNA) are compatible with it. Prions
+propagate a protein's shape. The amino acid sequence of each copy
+still comes from translation.
+See \href{https://doi.org/10.1038/227561a0}{Crick (1970)}.
 
 \paragraph{Prokaryotes vs.\ eukaryotes}
 In prokaryotes the pipeline is short: DNA is transcribed into mRNA, and the
@@ -1075,8 +1074,9 @@ group (OH) is where the next nucleotide can attach.}
 \end{figure}
 
 \subsection{Base Pairing}
+\label{sec:base-pairing}
 
-The two strands are held together by \textbf{hydrogen bonds} between the
+\recallstar The two strands are held together by \textbf{hydrogen bonds} between the
 bases, and only two pairings fit:
 \[
   \seq{A} \text{---} \seq{T} \quad (2 \text{ hydrogen bonds}),
@@ -1394,8 +1394,8 @@ Study tip: write the whole course onto one sheet of paper, by hand
 \begin{itemize}
   \item prokaryotes vs.\ eukaryotes (nucleus!), and what the main organelles
     do --- especially nucleus, ribosomes and mitochondria;
-  \item the central dogma: replication, transcription, translation, and the
-    known exceptions;
+  \item replication, transcription, translation and reverse transcription. Explain what
+    Crick meant by transfer of sequence information.
   \item DNA: nucleotides (sugar, phosphate, base), the four bases, base
     pairing A--T (2 H-bonds) and G--C (3 H-bonds), GC content, $5' \to 3'$
     direction, antiparallel strands, reverse complement;
@@ -1723,7 +1723,7 @@ to obtain the mRNA \seq{AUGGCUUAA}.}
 \section{Translation: From RNA to Protein}
 \label{sec:translation}
 
-The ribosome reads the mRNA in steps of three nucleotides. Each triplet,
+\recallstar The ribosome reads the mRNA in steps of three nucleotides. Each triplet,
 called a \textbf{codon}, stands for one amino acid. The adapter between the
 two languages is \textbf{transfer RNA (tRNA)}: each tRNA carries one specific
 amino acid on one end and an \emph{anticodon} --- three bases complementary
@@ -2090,6 +2090,13 @@ standard alignments do not model them.}
 \label{tab:mutations}
 \end{table}
 
+\recallstar A \textbf{synonymous substitution} changes a coding codon
+while leaving the encoded amino acid unchanged. In this sense it is
+often called silent, although it can still affect expression or
+splicing. A gap between two present-day sequences is compatible
+with an insertion in one lineage or a deletion in the other.
+Inferring the direction takes additional evidence such as an outgroup.
+
 \section{Why Align? Similarity Means Relationship}
 
 The underlying idea is simple. All living things --- us, animals, trees,
@@ -2270,7 +2277,7 @@ chain, viewed along the opening. Coordinates from
 \end{figure}
 
 \begin{notebox}[title={Be careful with sequence similarity}]
-Sequence similarity is only part of the story. When you study evolution or
+\recallstar Sequence similarity is only part of the story. When you study evolution or
 function, do not rely on sequence alignment alone --- look at the 3D
 structure as well. Today that is easy, thanks to millions of predicted
 structures (AlphaFold). How to \emph{quantify} the similarity of two
@@ -3642,6 +3649,10 @@ disastrous one.
 \section{The BLOSUM Idea}
 \label{sec:blosum}
 
+\recallstar Remember the order of operations. Take ungapped blocks,
+cluster near-duplicate segments, count weighted residue pairs between
+clusters, and turn their observed-to-expected ratios into log-odds scores.
+
 \begin{defbox}[title={BLOSUM = BLOcks SUbstitution Matrix}]
 A substitution matrix computed from \textbf{blocks}: short, highly conserved
 regions of multiple alignments of related proteins, \emph{without gaps}. The
@@ -3734,13 +3745,13 @@ also be read as one sequence per cluster with a ``fractional'' last letter:
 \seq{VII}[50\,\% L, 50\,\% I] and \seq{VLL}[33\,\% I, 67\,\% V].
 \end{exbox}
 
-\begin{notebox}[title={The BLOSUM number runs the ``wrong'' way}]
-In BLOSUM$x$, sequences up to $x\,\%$ similarity are kept as separate
-sequences. A \textbf{high} $x$ (BLOSUM90) keeps very similar sequences: the
-matrix describes \textbf{short} evolutionary distances. A \textbf{low} $x$
-(BLOSUM45) merges everything above 45\,\%, so only distant relationships are
-counted: the matrix is for \textbf{distant} relatives. For PAM it is the
-opposite: a high number means a long distance (\cref{fig:pam-blosum-axis}).
+\begin{notebox}[title={What the BLOSUM number measures}]
+At least $x\,\%$ identity is enough to link two segments for clustering
+in BLOSUM$x$. Direct pairs at or above that threshold are within a cluster
+and do not contribute as separate pairs. Lowering $x$ groups more sequences
+and shifts the counts towards more distant comparisons. A higher BLOSUM
+number therefore suits closer comparisons, while a higher PAM number
+models more change (\cref{fig:pam-blosum-axis}).
 \end{notebox}
 
 \section{Building a BLOSUM, Step by Step}
@@ -6090,7 +6101,7 @@ step by step and runs it by hand on two small examples.
 \section{Alignments Are Paths}
 \label{sec:alignment-paths}
 
-Take the dotplot grid of \cref{sec:dotplots}, but put the letters
+\recallstar Take the dotplot grid of \cref{sec:dotplots}, but put the letters
 \emph{between} the grid lines, and start one step outside the matrix, at the
 corner $(0,0)$. Now walk from the top-left to the bottom-right corner using
 only three kinds of steps:
@@ -6305,6 +6316,10 @@ For a tie you can check yourself, align \seq{AA} to \seq{A} with match
 $+1$ and $d=1$. Both \seq{AA}/\seq{A-} and \seq{AA}/\seq{-A} score zero.
 \section{Needleman--Wunsch}
 \label{sec:nw}
+
+\recallstar Practise initialising the borders, filling the score table and
+following every tied predecessor on an optimal traceback
+(\cref{app:nw-check,app:matrix-fragment}).
 
 \begin{defbox}[title={Needleman--Wunsch algorithm (global alignment)}]
 The dynamic-programming algorithm above, with boundary conditions
@@ -6667,7 +6682,7 @@ the aligned region.
 \section{From Global to Local in Three Small Changes}
 \label{sec:sw}
 
-If the first few columns cost three points overall, dropping them
+\recallstar If the first few columns cost three points overall, dropping them
 improves the score of everything that follows. That gives us the option
 to restart at zero while keeping mismatches that sit inside a good match.
 
@@ -7560,12 +7575,13 @@ sequence. The star marks the strongest region.}
 \section{BLAST}
 \label{sec:blast-algorithm}
 
-BLAST (Lipman, Altschul, Myers and others, 1990) extends FASTA's word idea
+\recallstar BLAST (Lipman, Altschul, Myers and others, 1990) extends FASTA's word idea
 with one clever twist. In FASTA a $k$-mer of the query must occur
 \emph{identically} in the database. But a single mutation inside the word
 destroys the hit, even if the replacement is a harmless, similar amino acid.
-BLAST therefore searches not only for the query word, but for all its
-``friends''.
+BLAST searches for neighbouring words and extends promising hits into
+local alignments. This seed-and-extend heuristic saves most of the work
+of a full alignment matrix and can miss weak matches.
 
 \begin{defbox}[title={Neighbourhood words}]
 For a protein word $w$, a neighbour $w'$ must meet a threshold on
@@ -8405,6 +8421,9 @@ DNA only.
 
 \section{Sum of Pairs}
 \label{sec:sum-of-pairs}
+
+\recallstar In a single column, count each unordered pair of rows once.
+Try the four-row example in \cref{app:sp-check}.
 
 \begin{defbox}[title={Sum-of-pairs (SP) score}]
 Read off the alignment already implied by each unordered pair of rows.
@@ -9267,12 +9286,9 @@ immediately before the motif.}
 
 \section{Reading a Tree}
 
-Which species share the most recent common ancestor, and when did their
-lineages split? In a rooted tree, the tips are the sampled taxa (organisms
-or groups), internal nodes represent inferred ancestors, and the root
-indicates the oldest common ancestor in the tree. The \textbf{last universal
-common ancestor} (LUCA) is the common ancestor of all cellular life alive
-today. The tree in \cref{fig:phylo-topology} shows just a small clade.
+In a rooted tree, the tips are the sampled taxa and the internal
+nodes represent inferred ancestors. The root is their common ancestor.
+LUCA is the last universal common ancestor of cellular life alive today.
 
 \begin{figure}[htbp]
 \centering
@@ -9292,27 +9308,35 @@ today. The tree in \cref{fig:phylo-topology} shows just a small clade.
     \end{scope}
   }
 \end{tikzpicture}
-\caption{One topology drawn twice. Human and chimpanzee still share the
-more recent common ancestor when those branches are rotated around
-their node. Branch lengths here carry no numerical meaning.}
+\caption{Rotating branches changes the drawing while preserving the
+order of splits. Branch lengths have no numerical meaning here.}
 \label{fig:phylo-topology}
 \end{figure}
 
 \section{From Sequences to Trees}
 
-A molecular phylogeny uses differences at homologous sites as evidence
-(\cref{ch:msa}). A tree from one gene describes the history of the sampled
-copies. A species tree concerns the lineages of the organisms, so compare
-evidence across several genes. A guide tree from \cref{sec:progressive}
-specifies which alignments to merge first.
+A gene tree traces sampled copies of a gene. To infer a species tree,
+compare evidence from several genes. A guide tree specifies which
+alignments to merge first (\cref{sec:progressive}).
 
-Tree-building methods fall into three families: \textbf{parsimony} (fewest changes),
-\textbf{distance methods} (fit a tree to pairwise distances) and
-\textbf{maximum likelihood} (find a tree under which the observed
-alignment has high likelihood given a model of substitutions).
+Parsimony seeks few changes. Distance methods fit a tree to pairwise
+distances. Maximum likelihood evaluates an alignment under a tree
+and a model of substitutions.
 
-\planned{full derivations and examples for parsimony, UPGMA, least squares,
-minimum evolution, neighbour joining and maximum likelihood.}
+\subsection{Tree Distances and Neighbour Joining}
+\label{sec:nj-distances}
+
+\recallstar Path distance adds the branch lengths on the route between
+two tips. For $n$ active taxa, neighbour joining chooses a pair
+minimising $Q(i,j)=(n-2)d(i,j)-r_i-r_j$, where $r_i=\sum_k d(i,k)$.
+After joining $i,j$ at $u$, update the distance to another node $k$.
+\[
+  d(u,k)=\tfrac12\bigl(d(i,k)+d(j,k)-d(i,j)\bigr).
+\]
+With three tips this gives the junction-to-$k$ branch length
+(\cref{app:nj-check}).
+
+\planned{full derivations and examples for the tree-building methods.}
 
 \chapter{Hidden Markov Models}
 \label{ch:hmm}
@@ -9321,17 +9345,204 @@ Markov chains already appeared with PAM (\cref{sec:markov}). Hidden Markov
 models add states that are not observed directly --- for example ``inside a
 gene'' vs ``between genes'', or the positions of a protein family profile.
 
-\planned{states, transition and emission probabilities; the Viterbi algorithm
-(again dynamic programming); profile HMMs for protein families.}
+\section{Forward and Viterbi}
+\label{sec:hmm-forward}
+
+\recallstar The states $u_t$ follow a Markov chain. At each time step
+the current state emits an observation $x_t$. Write $\pi(j)$ for the
+initial state probability, $a_{ij}$ for the transition from $i$ to $j$,
+and $b_j(x)$ for the probability of observing $x$ in state $j$.
+
+The forward value $\alpha_t(j)$ is the joint probability of the
+observation prefix and ending in state $j$. Sum over all possible
+predecessor states, then emit the new observation.
+\[
+\alpha_1(j)=\pi(j)b_j(x_1),\qquad
+\alpha_t(j)=b_j(x_t)\sum_i \alpha_{t-1}(i)a_{ij},
+\qquad p(x_{1:T})=\sum_j\alpha_T(j).
+\]
+
+\recallstar \textbf{Viterbi} replaces the sum over predecessors with a
+maximum. Store the winning predecessor at every step and trace back
+from the state with the largest final value. A single traceback
+returns one most probable state path. Ties can give several equally
+probable paths. To recover all of them, retain tied predecessors and
+tied final states. See \cref{app:hmm-check} for both calculations on
+the same two observations.
+
+\planned{longer HMM examples and profile HMMs for protein families.}
 
 \chapter{AI-Based Biological Sequence Models}
 \label{ch:ai}
 
-These notes end where they began (\cref{ch:intro}): with machine learning on
+These notes end where they began (\cref{ch:intro}), with machine learning on
 the ``languages of life''.
 
-\planned{protein language models; how AlphaFold uses multiple sequence
-alignments; structure prediction and its confidence (\cref{sec:alphafold});
-applications.}
+\section{DNA Models and Self-Supervision}
+\label{sec:dna-ssl}
+
+\recallstar A DNA foundation model learns general-purpose sequence
+representations by pretraining on many sequences. In
+\textbf{self-supervised learning} the sequence supplies the target.
+For example, hide some tokens and predict their original identities.
+This pretraining can use unlabelled DNA. A separate downstream task
+may still need labels or experimental measurements.
+See \href{https://doi.org/10.1038/s41592-024-02523-z}{Dalla Torre et al.}\
+for a masked nucleotide model.
+
+\section{Transformers and Fill-in-the-Middle}
+\label{sec:fim}
+
+\recallstar In a Transformer, self-attention lets a token combine
+information from other tokens. Queries and keys determine which
+values receive weight. Position information gives the model access
+to order. A causal mask permits attention to the current and earlier positions.
+A bidirectional encoder can use context on both sides.
+Architecture and training objective are separate choices.
+See \href{https://arxiv.org/abs/1706.03762}{Vaswani et al.\ (2017)}.
+
+\recallstar \textbf{Fill-in-the-middle} (FIM) trains an autoregressive
+model to infer a missing segment with the surrounding prefix and
+suffix available. For example, put the prefix and suffix first
+with separator tokens, then train the model to generate the middle
+left to right. The model remains causal in this reordered input,
+yet both sides of the gap are available when it predicts the middle.
+See \href{https://arxiv.org/abs/2207.14255}{Bavarian et al.\ (2022)}.
+
+\section{What a \texorpdfstring{$k$}{k}-mer Spectrum Keeps}
+\label{sec:kmer-spectrum}
+
+\recallstar For a DNA string of length $L\geq k$, sliding a window
+one base at a time gives $L-k+1$ occurrences. The \textbf{spectrum}
+records a count for each word. With four bases and without merging
+reverse complements, there are $4^k$ possible words and at most
+$\min(4^k,L-k+1)$ distinct observed ones. Comparing two spectra measures
+shared words or composition. The histogram discards where each word
+occurred, so it cannot reconstruct a positional alignment.
+
+\planned{protein language models, AlphaFold and downstream applications.}
+
+\appendix
+\chapter{Checkpoint Problems}
+\label{app:checkpoints}
+
+Try each calculation before reading its solution. Some problems survive
+only as fragments. The assumptions below make clear which answers
+follow from the given data.
+
+\section{Global Alignment and Traceback}
+\label{app:nw-check}
+
+Use match score $+3$, mismatch score $-1$ and linear gap cost $d=1$.
+Find the optimal global score and all optimal alignments for
+$A=\seq{AGG}$ (rows) and $B=\seq{AG}$ (columns).
+
+\begin{exbox}[title={Two tracebacks with the same score}]
+Initialise the borders with $-id$ and $-jd$. Then fill the cells using
+\cref{sec:nw}.
+\[
+  \begin{array}{c|rrr}
+          & \varepsilon & \mathrm A & \mathrm G \\\hline
+    \varepsilon & 0 & -1 & -2 \\
+    \mathrm A & -1 & 3 & 2 \\
+    \mathrm G & -2 & 2 & 6 \\
+    \mathrm G & -3 & 1 & \mathbf 5
+  \end{array}
+\]
+At $(3,2)$ the diagonal predecessor gives $2+3=5$ and the up
+predecessor gives $6-1=5$. Both predecessors reach the origin.
+The alignments are \seq{AGG/A-G} and \seq{AGG/AG-}.
+The two matches earn 6 points and the gap costs 1.
+\end{exbox}
+
+\paragraph{A shorter sequence as a substring}
+Align \seq{TCT} to \seq{TTCTT} as \seq{-TCT-/TTCTT}. With the
+same scores, three matches earn 9 and two gaps cost 2, giving 7.
+No alignment can earn more than three matches or use fewer than two gaps.
+
+\paragraph{Reading an alignment path}
+For \seq{KEIN--/-E-NDE}, the forward moves are down, diagonal, down,
+diagonal, right, right. Only \seq{E/E} and \seq{N/N} match. With
+match score $m$ and linear gap cost $d$, the four gaps give total
+score $2m-4d$. Numerical scores require the scoring scheme.
+
+\section{One Column of a Multiple Alignment}
+\label{app:sp-check}
+
+Score the column $(\mathrm M,\mathrm W,-,\mathrm M)^\top$ using
+$s(M,M)=3$, $s(W,W)=2$, $s(M,W)=-1$ and letter--gap score $-2$.
+Of the six row pairs, one is $M/M$, two are $M/W$ and three involve
+the gap. Thus $S_{\mathrm{SP}}=3+2(-1)+3(-2)=\boxed{-5}$.
+
+\section{What Can a 2-by-2 Fragment Tell You?}
+\label{app:matrix-fragment}
+
+Suppose the bottom-right entry of this block is an interior cell in an
+ordinary linear-gap alignment score matrix:
+\[
+  \begin{pmatrix}-5 & 4 \\ 4 & 0\end{pmatrix}.
+\]
+The negative entry excludes standard Smith--Waterman, whose scores are
+clamped at zero. Of the two standard algorithms in
+\cref{sec:nw,sec:sw}, the fragment therefore points to Needleman--Wunsch.
+
+The bottom-right entry gives $0=\max\{-5+s,\ 4-d,\ 4-d\}$, where $s$
+is the substitution score for that cell. Thus $s\leq 5$ and $d\geq 4$,
+with at least one equality. A winning diagonal would imply $s=5$.
+A winning gap move would imply $d=4$. The letters and traceback arrows
+are unavailable, so the complete match, mismatch and gap scheme
+cannot be recovered from this fragment.
+
+\section{Three Distances and a Zero-Length Branch}
+\label{app:nj-check}
+
+Two versions of this fragment give $d(A,B)=5$ and swap the 2 and 3
+assigned to $d(A,C)$ and $d(B,C)$. One specifies that the new junction
+$D$ lies at $C$. What is the path distance $d(B,D)$?
+
+In both versions $d(A,B)=d(A,C)+d(C,B)$. For an additive three-tip
+tree the branch from $C$ to the junction has length
+$(d(A,C)+d(B,C)-d(A,B))/2=0$. Hence $d(B,D)=d(B,C)$.
+Read the distance labels carefully. The answer is 3 with
+$(d(A,C),d(B,C))=(2,3)$, and 2 with $(3,2)$. This calculation concerns
+path lengths on the tree. The step that selects a pair to join in a
+larger distance matrix uses the neighbour-joining criterion
+(\cref{sec:nj-distances}).
+
+\section{The Probability of Two Observations}
+\label{app:hmm-check}
+
+The hidden states are \emph{off} and \emph{on}. Their initial
+probabilities are 0.7 and 0.3. Rows of the transition table are
+the previous state, and rows of the emission table are the current state.
+For $x=(\mathrm{normal},\mathrm{atypical})$, find $p(x)$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
+\toprule
+Transition & off & on & Emission & normal & atypical \\
+\midrule
+off & 0.4 & 0.6 & off & 0.9 & 0.1 \\
+on  & 0.2 & 0.8 & on  & 0.2 & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{exbox}[title={Sum over the hidden states}]
+After observing \emph{normal}, the two forward values are
+$0.7(0.9)=0.63$ and $0.3(0.2)=0.06$. For the next observation,
+\[
+\begin{aligned}
+ \alpha_2(\mathrm{off}) &= (0.63\cdot0.4+0.06\cdot0.2)\cdot0.1=0.0264,\\
+ \alpha_2(\mathrm{on})  &= (0.63\cdot0.6+0.06\cdot0.8)\cdot0.8=0.3408,\\
+ p(x) &= 0.0264+0.3408=\boxed{0.3672}.
+\end{aligned}
+\]
+With Viterbi, take the best predecessor at each state and then
+the best final state. The winning path here is $(\mathrm{off},\mathrm{on})$
+with joint probability $0.63\cdot0.6\cdot0.8=0.3024$.
+Its posterior probability given $x$ would be $0.3024/0.3672$.
+\end{exbox}
 
 \end{document}

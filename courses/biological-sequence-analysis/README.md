@@ -4,7 +4,7 @@
 
 English study notes for the JKU lecture *Biological Sequence Analysis* (365.060, WS 2026/27). They assume a computer science background and introduce the biology needed to read alignments, score them and interpret database matches.
 
-Chapters 1–16 cover all eight available lecture sets. Chapter 17 previews phylogenetics from the closing slides of VO08 and the lecture script. Chapters 18–19 outline the upcoming HMM and AI-based sequence-model lectures. Chapters 10–16 use the slides and lecture script. The earlier chapters also draw on the recordings.
+Chapters 1–16 cover all eight available lecture sets. Chapters 17–19 preview phylogenetics, HMMs and AI-based sequence models. They include the concepts needed for the checkpoint problems. Chapters 10–16 use the slides and lecture script. The earlier chapters also draw on the recordings.
 
 ## Chapters and lectures
 
@@ -27,7 +27,8 @@ Chapters 1–16 cover all eight available lecture sets. Chapter 17 previews phyl
 | 15 | Multiple sequence alignment I: uses and scores | VO07 `VO07_multiple-alignment-1` |
 | 16 | Multiple sequence alignment II: algorithms, profiles, PSSMs | VO07 (end) and VO08 `VO08_multiple-alignment-2` |
 | 17 | Reading a tree, LUCA and approaches to inference | VO08 slides 27–30 (preview) |
-| 18–19 | HMMs and AI-based sequence models | Upcoming lectures (outlines) |
+| 18–19 | HMMs, DNA self-supervision, Transformers, FIM and $k$-mer spectra | Preview of selected topics |
+| Appendix A | Checkpoint problems and worked answers | Student recollections |
 
 ## Use the notes with the exercises
 
@@ -39,6 +40,23 @@ Chapters 1–16 cover all eight available lecture sets. Chapter 17 previews phyl
 | UE04 | Needleman–Wunsch (ch. 11) and the four linear/affine global/local variants on the same pair (ch. 12) |
 | UE05 | Database tools (ch. 9), search variants (ch. 13), interpreting and documenting hits, PSI-BLAST (ch. 14) |
 
+## Study priorities from two recollections
+
+Two student recollections provide additional practice. One identifies the third sitting in WS24. The other gives no sitting, and several prompts coincide, so the two accounts may describe the same sitting. Use the outlined star **☆** to find recalled topics. The filled star **★** records course emphasis. The recollections provide neither an official syllabus nor a complete set of questions or answer choices.
+
+| Topic | What to practise | Where |
+|---|---|---|
+| Core biology | Explain Crick’s dogma and the usual expression route, complementary strands, codons, synonymous substitutions, indels and structural similarity. | Chapters 2–4 |
+| Substitution matrices | Build a BLOSUM matrix from blocks. Explain what the number controls and what it says about clustering. | Chapter 8 |
+| Pairwise alignment | Fill a global score table, trace all ties, read the KEIN/ENDE path and distinguish global from local alignment. | Chapters 11–12 and Appendix A |
+| BLAST | Explain word hits, heuristic extension and local alignments. | Chapter 13 |
+| Multiple alignment | Score all six row pairs of a four-row column. | Chapter 15 and Appendix A |
+| Tree distances | Interpret the path metric and check a zero-length edge. | Chapter 17 and Appendix A |
+| HMMs | Sum over paths for observation likelihood. Explain what Viterbi returns when paths tie. | Chapter 18 and Appendix A |
+| Sequence models | Compare self-supervision, causal and bidirectional attention, fill-in-the-middle and $k$-mer spectra. | Chapter 19 |
+
+Appendix A groups the overlapping calculations by topic. The first recollection supplies the HMM parameters, sum-of-pairs scores and AGG/AG scoring scheme. The KEIN/ENDE scoring parameters and the matrix traceback were missing. The two versions of the tree problem swap its distance labels, so the appendix works through each version. The TCT/TTCTT score uses an explicitly stated practice assumption. Multiple-choice fragments are covered through the underlying concepts.
+
 ## Figures and data
 
 All eleven original figure placeholders are filled. New diagrams show the transcription direction and how to read branch order in a phylogenetic tree. The cell, nucleotide, DNA packing and fruit-fly rearrangements are explanatory drawings. The fly panels illustrate the pattern in VO05 slide 28 without claiming measured coordinates. The crystallin alignment is a motif-anchored excerpt from the nine VO08 sequences.
@@ -49,7 +67,7 @@ All eleven original figure placeholders are filled. New diagrams show the transc
 
 ## Notes for editing
 
-- The notes combine the slides with what was said in the recordings, but the PDF reads as standalone notes. It does not refer to slides, recordings, lecturers, exercise sheets or course organisation (see the [house style](../../docs/style-guide.md)). Points the lecturers stressed as exam-relevant are marked with ★ (`\keystar`, `\titlestar`). The source of each chapter is kept in the LaTeX comments and in the table above.
+- The notes combine the slides with what was said in the recordings, but the PDF reads as standalone notes. It does not refer to slides, recordings, lecturers, exercise sheets or course organisation (see the [house style](../../docs/style-guide.md)). Use ★ (`\keystar`, `\titlestar`) for course emphasis and ☆ (`\recallstar`) for student recollections. The source of each chapter is kept in the LaTeX comments and in the table above.
 - Slide errata are corrected in the PDF without pointing at the slide. For readers who compare with the slides:
   - one slide gives 500 Earth–Sun round trips for the stretched-out DNA; 200 matches the cell count (VO01)
   - the genome diagram distinguishes transposable-element DNA from its retroviral subset (VO01 slide 55)
@@ -79,7 +97,7 @@ All eleven original figure placeholders are filled. New diagrams show the transc
   - the guide tree and the center-star example (SP cost 42 vs exact optimum 39)
 ## Build and length
 
-Run `latexmk -pdf summary.tex` from this course folder. The December 11 review condensed checklists and adjusted figure placement to remove short spill pages. This was a layout pass. The exam-driven trim review follows once the exam scope is known. See the [house style](../../docs/style-guide.md).
+Run `latexmk -pdf summary.tex` from this course folder. The December 11 review condensed checklists and adjusted figure placement to remove short spill pages. This was a layout pass. The two recollections guide study emphasis. An exam-driven trim review still needs a confirmed scope. See the [house style](../../docs/style-guide.md).
 
 ## How to help
 
