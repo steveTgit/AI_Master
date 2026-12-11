@@ -3,6 +3,9 @@
 .AppleDouble
 .LSOverride
 
+# ── Local agent / editor settings ─────────────────────────
+.claude/
+
 # ── LaTeX build artifacts ──────────────────────────────────
 # Auxiliary / cross-reference
 *.aux

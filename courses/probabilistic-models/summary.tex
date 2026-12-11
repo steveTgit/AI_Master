@@ -7285,30 +7285,26 @@ still be a good approximation of the hidden distribution $P^*$.
 \label{sec:structure-bma}
 % ----------------------------------------------------------
 
-\textit{(Not exam material in WS 2026.)}
-
-The third family of approaches is fully Bayesian, the structural counterpart of
-parameter model averaging (\cref{sec:bayes-estimation}). Learn a posterior
-distribution over \emph{all} possible graph structures,
+\emph{Outside the WS 2026 exam scope.} Suppose two graphs explain the training records
+almost equally well but disagree about the next case. Bayesian model averaging
+gives each graph a vote. As in \cref{sec:bayes-estimation}, the prior and the
+evidence determine how much each vote counts:
 \[
-P(\mathcal{G} \given \dataset) = \frac{P(\dataset \given \mathcal{G})\, P(\mathcal{G})}{P(\dataset)},
+P(\mathcal{G}\given\dataset)
+  =\frac{P(\dataset\given\mathcal{G})P(\mathcal{G})}{P(\dataset)},
+\qquad
+P(\bx\given\dataset)
+  =\sum_{\mathcal{G}}P(\bx\given\mathcal{G},\dataset)\,P(\mathcal{G}\given\dataset).
 \]
-and when doing inference on a new case $\bx$, consider all possible structures
-along with their posterior probabilities:
-\[
-P(\bx \given \dataset) = \sum_{\mathcal{G}} P(\bx \given \mathcal{G})\, P(\mathcal{G} \given \dataset).
-\]
-With $\bigO{2^{N^2}}$ structures in the sum, ``now this is really getting too
-complex for us here''. The overall message of the lecture is a positive one,
-though: structure and parameter learning together \emph{are} feasible.
+The first equation assigns the weights. The second averages the predictions
+for $\bx$. Even in a fixed order of $N$ variables there are $2^{N(N-1)/2}$
+ways to choose forward edges. This is why searching for one good graph is attractive.
 
 % ----------------------------------------------------------
-\clearpage
 \section{Chapter Checklist}
 % ----------------------------------------------------------
 
-The lecture gives three revision lists, on slide 19 of set 05, slide 39 of
-set 05a and slide 70 of set 05b.
+Use the revision lists on slides 05/19, 05a/39 and 05b/70 to check your answers.
 
 \begin{itemize}
   \item \textbf{Learning from examples (05).} Formulate learning as
@@ -7329,29 +7325,19 @@ set 05a and slide 70 of set 05b.
     encoding the model and the data (the slide's \emph{minimum message length}
     intuition). \Cref{sec:structure-learning} identifies the
     detailed slides marked \emph{Ignore for Exam}.
-  \item \textbf{Searching structures (05b).} Describe the search space
-    of DAGs and its add, delete and reverse moves. Compare three routes:
-    constructing a graph from independence tests, searching all allowed
-    families in a fixed node order, and using local search over DAGs.
-    Explain why the last route can stop at a local optimum.
+  \item \textbf{Searching structures (05b).} Compare building a graph from
+    independence tests, searching all allowed families in a fixed node order
+    and searching DAGs by local edge additions, deletions and reversals.
+    Why can local search stop short of the best graph?
 \end{itemize}
 
 \paragraph{Two zeros with different stories.}
-A binary CPD row has two observations, both false. A second row has no
-observations at all. What does ML say about the probability of true?
-The first estimate is zero. In the second row, any probability gives the
-same training likelihood. Add one pseudocount per outcome and the two
-answers become $1/4$ and $1/2$. Explain how a Beta prior keeps track of
-the difference in evidence (\cref{sec:smoothing,sec:bayes-estimation}).
-
-\paragraph{Would you keep one more arrow?}
-An extra binary parent for a binary root node adds one free parameter.
-Suppose that on 100 records the best log-likelihood rises by 2 natural
-log units. Does BIC favour the new graph? With the higher-is-better
-convention in \cref{sec:bic}, the penalty rises by
-$\tfrac12\ln 100\approx2.30$. The new graph fits the training cases better,
-yet loses about $0.30$ in BIC. That is a decision you can make about one
-move even if the search never reaches the best graph overall.
+One binary CPD row has two observations, both false. Another has none.
+What does ML say about the chance of true? The first estimate is zero.
+In the empty row every probability fits equally well. Add one pseudocount
+per outcome and the estimates become $1/4$ and $1/2$
+(\cref{sec:smoothing,sec:bayes-estimation}). For a BIC decision, try the logbook question in
+\hyperref[practice:projector]{The Blank Projector}.
 
 % ==========================================================
 %  CHAPTER 6 — TEMPORAL MODELS: DYNAMIC BAYESIAN NETWORKS   (VO 9, slide set 6)
@@ -8098,14 +8084,36 @@ those states. Here $Z=0.495+0.0225=0.5175$.
 
 After seeing the GPS report, the \textbf{posterior belief state} for that
 tick is $(0.957,0.043)$. This is the next forward message
-$\mathbf{f}^{(1:t+1)}$. The lecture's \textsc{Forward} operation returns
-the weights in the numerator of (5). Divide by $Z$ to obtain the message.
+$\mathbf{f}^{(1:t+1)}$.
+
+\begin{thmbox}[title={The forward algorithm for filtering (set 06, slides 40--42)}, unbreakable]
+\textbf{Initialise.} Before the first reading, set
+$\mathbf{f}^{(1:0)}=P(\mathbf{S}^{(0)})$.
+
+\textbf{Repeat} for $t=0,\ldots,T-1$. For each possible next state
+$\mathbf{s}^{(t+1)}$, \textsc{Forward} returns one weight:
+\[
+\bigl[\textsc{Forward}(\mathbf{f}^{(1:t)},\mathbf{o}^{(t+1)})\bigr]_{\mathbf{s}^{(t+1)}}
+=
+\underbrace{P(\mathbf{o}^{(t+1)}\given\mathbf{s}^{(t+1)})}_{\text{likelihood of the reading}}
+\underbrace{\sum_{\mathbf{s}^{(t)}}P(\mathbf{s}^{(t+1)}\given\mathbf{s}^{(t)})
+                 \,\mathbf{f}^{(1:t)}_{\mathbf{s}^{(t)}}}_{\text{predicted probability of the state}} .
+\]
+Sum the weights to get $Z_{t+1}$, the probability of the new reading
+given the earlier ones. Normalise once per tick:
+\[
+\mathbf{f}^{(1:t+1)}
+  =\frac{1}{Z_{t+1}}\textsc{Forward}(\mathbf{f}^{(1:t)},\mathbf{o}^{(t+1)}).
+\]
+\textbf{Return} $\mathbf{f}^{(1:T)}=P(\mathbf{S}^{(T)}\given\mathbf{o}^{(1:T)})$,
+the belief about the final state after all $T$ readings.
+\end{thmbox}
 
 \begin{exbox}[title={Forward pass for the moving/stopped car}]
 Use the probabilities from \cref{sec:dbn-example} for the readings
 $(+,-,+,+)$. Each pair below lists moving first and stopped second.
-Before reading the posterior at $t=2$, predict whether the first
-stationary GPS dot will be enough to outweigh the previous evidence.
+At $t=2$ the GPS dot is still where it was at $t=1$. Before looking
+at the posterior, would you now bet that the car has stopped?
 \begin{center}
 \small
 \begin{tabular}{@{}cccccc@{}}
@@ -8142,7 +8150,7 @@ L, F$ as the state and $\vn{Obs}$ as the observation:
     \]
   \item State propagation, with the transition CPDs of $\mathcal{B}_\to$:
     \begin{align*}
-    U &= P(W^{(1)}, V^{(1)}, L^{(1)}, F^{(1)} \given \{\}) \\
+    U &= P(W^{(1)}, V^{(1)}, L^{(1)}, F^{(1)} \given \{\}) \\*
       &= \sum_{w, v, l, f} P(W^{(1)} \given w)\, P(V^{(1)} \given w, v)\, P(L^{(1)} \given v, l)\, P(F^{(1)} \given w, f) \times \mathbf{f}^{(1:0)}_{w, v, l, f}.
     \end{align*}
   \item Conditioning and renormalisation, with the observation CPD:
